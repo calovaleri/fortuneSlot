@@ -25,10 +25,10 @@ export function SlotPage() {
           to="/"
           className="mb-4 inline-flex text-xs tracking-[0.22em] text-[var(--muted)] uppercase transition hover:text-[var(--gold-soft)]"
         >
-          ← Torna alla sala
+          ← Torna ai giochi
         </Link>
         <p className="mb-2 text-[11px] tracking-[0.28em] uppercase" style={{ color: theme.accentSoft }}>
-          Slot · saldo in euro
+          Gioca · saldo in euro
         </p>
         <h1
           className="font-[family-name:var(--font-display)] text-3xl font-black tracking-[0.08em] sm:text-5xl"

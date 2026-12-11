@@ -427,7 +427,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
       </div>
 
       <div className="events-panel">
-        <h3>Eventi di questa sala</h3>
+        <h3>Eventi di questo gioco</h3>
         <ul>
           {roomEvents.map((id) => (
             <li key={id}>

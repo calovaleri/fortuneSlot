@@ -51,7 +51,7 @@ export function Lobby() {
               <div className="env-copy">
                 <h2 style={{ color: theme.accent }}>{theme.name}</h2>
                 <p>{theme.tagline}</p>
-                <span style={{ borderColor: theme.accent, color: theme.accentSoft }}>Entra</span>
+                <span style={{ borderColor: theme.accent, color: theme.accentSoft }}>Gioca</span>
               </div>
             </Link>
           )
