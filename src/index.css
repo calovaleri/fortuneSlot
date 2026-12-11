@@ -37,30 +37,244 @@ button { font: inherit; cursor: pointer; }
 .featured-card { box-shadow: 0 0 0 1px rgba(226, 184, 74, 0.35), 0 18px 50px rgba(0,0,0,0.35); }
 .book-badge { animation: book-float 2.4s ease-in-out infinite; display: inline-block; }
 
-.book-shell {
+.book-shell,
+.temple-shell {
   position: relative;
   overflow: hidden;
   width: 100%;
-  max-width: 52rem;
-  border: 1px solid;
-  padding: 0.85rem;
-  box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 40px var(--slot-glow, transparent);
+  max-width: 54rem;
+  border: 2px solid color-mix(in srgb, var(--slot-accent, var(--gold)) 70%, #8a6a20);
+  padding: 0.9rem 0.75rem 1rem;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--slot-panel) 88%, #000), #070604 100%);
+  box-shadow:
+    0 24px 60px rgba(0,0,0,0.55),
+    0 0 40px var(--slot-glow, transparent),
+    inset 0 0 0 1px rgba(255, 220, 140, 0.2);
 }
 
 .book-shell.in-freespins {
   animation: fs-glow 1.8s ease-in-out infinite;
 }
 
+.temple-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 0.65rem;
+}
+
+.temple-logo h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 3vw, 1.7rem);
+  letter-spacing: 0.08em;
+  color: var(--slot-accent);
+  text-shadow: 0 0 18px var(--slot-glow);
+}
+
+.temple-wing {
+  width: 56px;
+  height: 14px;
+  background: linear-gradient(90deg, transparent, var(--slot-accent), transparent);
+  clip-path: polygon(0 50%, 18% 0, 100% 35%, 100% 65%, 18% 100%);
+  opacity: 0.85;
+}
+
+.temple-wing.mirror {
+  transform: scaleX(-1);
+}
+
+.hud-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--slot-accent) 25%, transparent);
+}
+
+.hud-label {
+  margin: 0;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hud-value {
+  margin: 0.1rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  color: var(--slot-accent-soft);
+}
+
+.hud-value.win { color: var(--win); }
+
+.temple-frame {
+  display: grid;
+  grid-template-columns: 28px 1fr 28px;
+  gap: 0.35rem;
+  align-items: stretch;
+  padding: 0.45rem;
+  border: 2px solid color-mix(in srgb, var(--slot-accent) 75%, #fff);
+  background:
+    linear-gradient(180deg, rgba(40, 28, 10, 0.95), rgba(8, 6, 4, 0.98));
+  box-shadow:
+    inset 0 0 30px rgba(0,0,0,0.65),
+    0 0 24px color-mix(in srgb, var(--slot-accent) 20%, transparent);
+}
+
+.payline-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+}
+
+.payline-rail span {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #1a1004;
+  background: linear-gradient(180deg, #f0d27a, #c7922e);
+  border: 1px solid #8a6418;
+}
+
 .book-reels {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.28rem;
+  padding: 0.35rem;
+  background: #050505;
+  box-shadow: inset 0 0 0 1px rgba(212, 160, 23, 0.35);
+}
+
+.status-line {
+  min-height: 2.4rem;
+  margin: 0.8rem 0 0.6rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: color-mix(in srgb, var(--cream) 90%, transparent);
+}
+
+.bet-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 0.4rem;
-  padding: 0.7rem;
-  border-radius: 2px;
-  background: rgba(0, 0, 0, 0.5);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--slot-accent, var(--gold)) 30%, transparent),
-    0 0 30px color-mix(in srgb, var(--slot-accent, var(--gold)) 12%, transparent);
+  margin-bottom: 0.7rem;
+}
+
+.bet-chip {
+  min-width: 3.2rem;
+  border: 1px solid color-mix(in srgb, var(--slot-accent) 35%, transparent);
+  background: transparent;
+  color: var(--cream);
+  padding: 0.45rem 0.7rem;
+  font-weight: 600;
+}
+
+.bet-chip.is-active {
+  background: var(--slot-accent);
+  border-color: var(--slot-accent);
+  color: #120a04;
+}
+
+.action-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+@media (min-width: 640px) {
+  .action-row { flex-direction: row; }
+}
+
+.spin-book {
+  flex: 1;
+  border: 1px solid var(--slot-accent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--slot-accent) 90%, #fff), var(--slot-accent));
+  color: #120a04;
+  padding: 0.85rem 1rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.spin-book:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.reset-btn {
+  border: 1px solid color-mix(in srgb, var(--slot-accent) 30%, transparent);
+  background: transparent;
+  color: var(--muted);
+  padding: 0.85rem 1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+.paytable-premium {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.1rem;
+}
+
+@media (min-width: 640px) {
+  .paytable-premium { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.paytable-premium h3 {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--slot-accent);
+}
+
+.paytable-premium ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.paytable-premium li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.book-help {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+.book-help img {
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  border: 1px solid color-mix(in srgb, var(--slot-accent) 45%, transparent);
+}
+
+.book-help p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: color-mix(in srgb, var(--cream) 85%, transparent);
 }
 
 .reel-column { min-width: 0; transition: transform 0.35s ease, filter 0.35s ease; }
@@ -111,13 +325,19 @@ button { font: inherit; cursor: pointer; }
 .glyph-art {
   display: grid;
   place-items: center;
-  width: 74%;
-  max-width: 72px;
+  width: 86%;
+  max-width: 78px;
   aspect-ratio: 1;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--slot-accent) 45%, transparent);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--slot-accent) 25%, transparent);
-  background: #120a04;
+  border: 1px solid color-mix(in srgb, var(--slot-accent) 55%, #fff);
+  box-shadow:
+    0 0 12px color-mix(in srgb, var(--slot-accent) 30%, transparent),
+    inset 0 0 0 1px rgba(0,0,0,0.35);
+  background: #0a0704;
+}
+
+.glyph-art.glyph-premium {
+  border-radius: 2px;
 }
 
 .glyph-art img {
@@ -126,22 +346,32 @@ button { font: inherit; cursor: pointer; }
   object-fit: cover;
   display: block;
   transform-origin: center;
+  animation: symbol-idle 2.2s ease-in-out infinite;
+}
+
+.glyph-art.motion-toro img,
+.glyph-art.motion-wild img,
+.glyph-art.motion-warrior img,
+.glyph-art.motion-zeus img,
+.glyph-art.motion-captain img,
+.glyph-art.motion-queen img {
+  animation: symbol-hero 1.35s ease-in-out infinite;
+}
+
+.glyph-art.motion-book img {
+  animation: bull-book 1.8s ease-in-out infinite;
 }
 
 .glyph-art.is-compact,
-.glyph-letter.is-compact,
-.glyph-emoji.is-compact {
-  width: 62%;
-  max-width: 58px;
-  font-size: 1.25rem;
+.glyph-letter.is-compact {
+  width: 40px;
+  max-width: 40px;
+  font-size: 1.1rem;
 }
 
-.glyph-art.bull-charge img { animation: bull-charge 1.1s ease-in-out infinite; }
-.glyph-art.bull-head img { animation: bull-head 1.6s ease-in-out infinite; }
-.glyph-art.bull-paw img { animation: bull-paw 1.25s ease-in-out infinite; }
-.glyph-art.bull-leap img { animation: bull-leap 1.15s ease-in-out infinite; }
-.glyph-art.bull-king img { animation: bull-king 2s ease-in-out infinite; }
-.glyph-art.bull-book img { animation: bull-book 1.8s ease-in-out infinite; }
+.glyph-art.is-compact img {
+  animation: none;
+}
 
 .reel-cell.book {
   background: color-mix(in srgb, var(--slot-accent) 12%, transparent);
@@ -325,30 +555,15 @@ button { font: inherit; cursor: pointer; }
   50% { transform: scale(1.08); filter: drop-shadow(0 0 10px var(--slot-accent)); }
 }
 
-@keyframes bull-charge {
-  0%, 100% { transform: translateX(0) scale(1); }
-  40% { transform: translateX(-4%) scale(1.06); }
-  70% { transform: translateX(5%) scale(1.1); }
-}
-
-@keyframes bull-head {
-  0%, 100% { transform: scale(1) rotate(0deg); }
-  50% { transform: scale(1.08) rotate(-2deg); }
-}
-
-@keyframes bull-paw {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(4%) scale(1.05); }
-}
-
-@keyframes bull-leap {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  45% { transform: translateY(-8%) rotate(3deg) scale(1.08); }
-}
-
-@keyframes bull-king {
+@keyframes symbol-idle {
   0%, 100% { transform: scale(1); filter: brightness(1); }
-  50% { transform: scale(1.06); filter: brightness(1.15); }
+  50% { transform: scale(1.04); filter: brightness(1.08); }
+}
+
+@keyframes symbol-hero {
+  0%, 100% { transform: scale(1) translateY(0); }
+  40% { transform: scale(1.08) translateY(-3%); }
+  70% { transform: scale(1.05) translateY(2%); }
 }
 
 @keyframes bull-book {
@@ -359,6 +574,11 @@ button { font: inherit; cursor: pointer; }
 @keyframes bull-win {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.12); }
+}
+
+@keyframes bull-king {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.06); filter: brightness(1.15); }
 }
 
 @keyframes book-float {
@@ -413,13 +633,15 @@ button { font: inherit; cursor: pointer; }
 }
 
 @media (max-width: 720px) {
-  :root { --symbol-h: 68px; }
-  .book-shell { padding: 0.6rem; }
-  .book-reels { gap: 0.22rem; padding: 0.4rem; }
+  :root { --symbol-h: 70px; }
+  .temple-shell { padding: 0.55rem; }
+  .temple-frame { grid-template-columns: 18px 1fr 18px; gap: 0.2rem; padding: 0.28rem; }
+  .payline-rail span { width: 14px; height: 14px; font-size: 0.5rem; }
+  .book-reels { gap: 0.16rem; padding: 0.22rem; }
   .glyph-letter { font-size: 1.2rem; }
-  .glyph-emoji { font-size: 1.3rem; }
-  .glyph-art { width: 78%; max-width: 58px; }
+  .glyph-art { width: 92%; max-width: 62px; }
   .slot-fx-banner h3 { font-size: 1.25rem; }
+  .temple-wing { width: 36px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -10,11 +10,11 @@ function letters(): SlotSymbol[] {
   ]
 }
 
-function bookSymbol(label: string, glyph = '📖'): SlotSymbol {
+function bookSymbol(label: string): SlotSymbol {
   return {
     id: 'book',
     label,
-    glyph,
+    glyph: 'BOOK',
     kind: 'book',
     weight: 7,
     payouts: [20, 200, 2000],
@@ -22,7 +22,7 @@ function bookSymbol(label: string, glyph = '📖'): SlotSymbol {
 }
 
 function theme(
-  partial: Omit<SlotTheme, 'symbols'> & { highs: Omit<SlotSymbol, 'kind'>[] },
+  partial: Omit<SlotTheme, 'symbols'> & { highs: Omit<SlotSymbol, 'kind' | 'glyph'>[] },
 ): SlotTheme {
   const { highs, bookLabel, ...rest } = partial
   return {
@@ -30,7 +30,7 @@ function theme(
     bookLabel,
     symbols: [
       ...letters(),
-      ...highs.map((s) => ({ ...s, kind: 'theme' as const })),
+      ...highs.map((s) => ({ ...s, glyph: s.label, kind: 'theme' as const })),
       bookSymbol(bookLabel),
     ],
   }
@@ -40,8 +40,8 @@ export const SLOT_THEMES: SlotTheme[] = [
   theme({
     id: 'book-of-toro',
     name: 'Book of Toro',
-    tagline: 'Il libro del toro: scatter, wild e simboli che si espandono',
-    ambience: 'Arena dorata, polvere e ruggito',
+    tagline: 'Il toro del tempio: wild, libri e free spins',
+    ambience: 'Arena dorata egizia',
     bookLabel: 'Libro Toro',
     accent: '#e2a43a',
     accentSoft: '#ffe2a8',
@@ -50,17 +50,15 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 50% 0%, rgba(226,164,58,0.35), transparent 45%), linear-gradient(165deg,#120a04,#2a1808 55%,#1a0c08)',
     highs: [
-      { id: 'cape', label: 'Cappa', glyph: '🧧', weight: 14, payouts: [15, 75, 200] },
-      { id: 'horn', label: 'Corna', glyph: '📯', weight: 12, payouts: [20, 100, 300] },
-      { id: 'arena', label: 'Arena', glyph: '🏟️', weight: 10, payouts: [25, 125, 400] },
-      { id: 'matador', label: 'Matador', glyph: '🕺', weight: 8, payouts: [40, 200, 600] },
-      { id: 'toro', label: 'Toro', glyph: '🐂', weight: 6, payouts: [50, 300, 1000] },
+      { id: 'mummy', label: 'Mummy', weight: 14, payouts: [15, 75, 200] },
+      { id: 'wild', label: 'Wild', weight: 10, payouts: [25, 125, 400] },
+      { id: 'toro', label: 'Toro', weight: 6, payouts: [50, 300, 1000] },
     ],
   }),
   theme({
     id: 'book-of-jungle',
     name: 'Book of Jungle',
-    tagline: 'Idoli nella giungla, free spin espandenti',
+    tagline: 'Idoli e predatori nella giungla',
     ambience: 'Tamburi e liane',
     bookLabel: 'Libro Giungla',
     accent: '#6bcf6b',
@@ -70,18 +68,16 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 30% 20%, rgba(50,120,40,0.35), transparent 50%), linear-gradient(160deg,#061208,#102616 55%,#1a1208)',
     highs: [
-      { id: 'monkey', label: 'Scimmia', glyph: '🐒', weight: 14, payouts: [15, 75, 200] },
-      { id: 'tiger', label: 'Tigre', glyph: '🐅', weight: 12, payouts: [20, 100, 300] },
-      { id: 'croc', label: 'Coccodrillo', glyph: '🐊', weight: 10, payouts: [25, 125, 400] },
-      { id: 'idol', label: 'Idolo', glyph: '🗿', weight: 8, payouts: [40, 200, 600] },
-      { id: 'totem', label: 'Totem', glyph: '🛕', weight: 6, payouts: [50, 300, 1000] },
+      { id: 'monkey', label: 'Monkey', weight: 14, payouts: [15, 75, 200] },
+      { id: 'tiger', label: 'Tiger', weight: 10, payouts: [25, 125, 400] },
+      { id: 'idol', label: 'Idol', weight: 6, payouts: [50, 300, 1000] },
     ],
   }),
   theme({
     id: 'book-of-pharaoh',
     name: 'Book of Pharaoh',
-    tagline: 'Stile Book of Ra: piramidi e geroglifici',
-    ambience: 'Sabbia e oro antico',
+    tagline: 'Stile Book of Ra classico',
+    ambience: 'Sabbia e oro',
     bookLabel: 'Libro Ra',
     accent: '#d4a017',
     accentSoft: '#ffe29a',
@@ -90,18 +86,16 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 70% 10%, rgba(212,160,23,0.3), transparent 45%), linear-gradient(165deg,#120e06,#2a1c0a 60%,#0c0a06)',
     highs: [
-      { id: 'scarab', label: 'Scarabeo', glyph: '🪲', weight: 14, payouts: [15, 75, 200] },
-      { id: 'ankh', label: 'Ankh', glyph: '☥', weight: 12, payouts: [20, 100, 300] },
-      { id: 'eye', label: 'Occhio Ra', glyph: '👁️', weight: 10, payouts: [25, 125, 400] },
-      { id: 'statue', label: 'Statua', glyph: '🗿', weight: 8, payouts: [40, 200, 600] },
-      { id: 'pharaoh', label: 'Faraone', glyph: '🔱', weight: 6, payouts: [50, 300, 1000] },
+      { id: 'explorer', label: 'Explorer', weight: 14, payouts: [15, 75, 200] },
+      { id: 'scarab', label: 'Scarab', weight: 10, payouts: [25, 125, 400] },
+      { id: 'pharaoh', label: 'Pharaoh', weight: 6, payouts: [50, 300, 1000] },
     ],
   }),
   theme({
     id: 'book-of-vikings',
     name: 'Book of Vikings',
-    tagline: 'Rune che si espandono tra i fiordi',
-    ambience: 'Venti del nord',
+    tagline: 'Rune e guerrieri del nord',
+    ambience: 'Fiordi gelidi',
     bookLabel: 'Libro Runico',
     accent: '#8eb6d9',
     accentSoft: '#d9ecff',
@@ -110,18 +104,16 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 50% 0%, rgba(140,180,220,0.28), transparent 50%), linear-gradient(170deg,#070b10,#14202c 55%,#1a1210)',
     highs: [
-      { id: 'raven', label: 'Corvo', glyph: '🐦‍⬛', weight: 14, payouts: [15, 75, 200] },
-      { id: 'axe', label: 'Ascia', glyph: '🪓', weight: 12, payouts: [20, 100, 300] },
-      { id: 'rune', label: 'Runa', glyph: 'ᚱ', weight: 10, payouts: [25, 125, 400] },
-      { id: 'helm', label: 'Elmo', glyph: '🪖', weight: 8, payouts: [40, 200, 600] },
-      { id: 'ship', label: 'Drakkar', glyph: '🚢', weight: 6, payouts: [50, 300, 1000] },
+      { id: 'raven', label: 'Raven', weight: 14, payouts: [15, 75, 200] },
+      { id: 'rune', label: 'Rune', weight: 10, payouts: [25, 125, 400] },
+      { id: 'warrior', label: 'Warrior', weight: 6, payouts: [50, 300, 1000] },
     ],
   }),
   theme({
     id: 'book-of-west',
     name: 'Book of West',
-    tagline: 'Duelli, pepite e free spin nel deserto',
-    ambience: 'Tramonto sul Far West',
+    tagline: 'Duelli e stelle da sceriffo',
+    ambience: 'Tramonto nel deserto',
     bookLabel: 'Libro West',
     accent: '#e09a3e',
     accentSoft: '#ffd7a8',
@@ -130,18 +122,16 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 80% 30%, rgba(200,90,40,0.3), transparent 45%), linear-gradient(160deg,#140c06,#2a1810 55%,#1a0e08)',
     highs: [
-      { id: 'cactus', label: 'Cactus', glyph: '🌵', weight: 14, payouts: [15, 75, 200] },
-      { id: 'hat', label: 'Cappello', glyph: '🤠', weight: 12, payouts: [20, 100, 300] },
-      { id: 'badge', label: 'Sceriffo', glyph: '⭐', weight: 10, payouts: [25, 125, 400] },
-      { id: 'gold', label: 'Pepita', glyph: '🪙', weight: 8, payouts: [40, 200, 600] },
-      { id: 'wagon', label: 'Carro', glyph: '🛞', weight: 6, payouts: [50, 300, 1000] },
+      { id: 'badge', label: 'Badge', weight: 14, payouts: [15, 75, 200] },
+      { id: 'skull', label: 'Skull', weight: 10, payouts: [25, 125, 400] },
+      { id: 'cowboy', label: 'Cowboy', weight: 6, payouts: [50, 300, 1000] },
     ],
   }),
   theme({
     id: 'book-of-ocean',
     name: 'Book of Ocean',
-    tagline: 'Perle espandenti negli abissi',
-    ambience: 'Blu profondo',
+    tagline: 'Re del mare e perle',
+    ambience: 'Abissi blu',
     bookLabel: 'Libro Mare',
     accent: '#3ec6d4',
     accentSoft: '#b8f4fa',
@@ -150,18 +140,16 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 40% 80%, rgba(20,100,140,0.4), transparent 50%), linear-gradient(180deg,#031018,#0a2430 60%,#061018)',
     highs: [
-      { id: 'shell', label: 'Conchiglia', glyph: '🐚', weight: 14, payouts: [15, 75, 200] },
-      { id: 'fish', label: 'Pesce', glyph: '🐠', weight: 12, payouts: [20, 100, 300] },
-      { id: 'anchor', label: 'Ancora', glyph: '⚓', weight: 10, payouts: [25, 125, 400] },
-      { id: 'pearl', label: 'Perla', glyph: '🫧', weight: 8, payouts: [40, 200, 600] },
-      { id: 'chest', label: 'Tesoro', glyph: '🧰', weight: 6, payouts: [50, 300, 1000] },
+      { id: 'pearl', label: 'Pearl', weight: 14, payouts: [15, 75, 200] },
+      { id: 'shark', label: 'Shark', weight: 10, payouts: [25, 125, 400] },
+      { id: 'king', label: 'King', weight: 6, payouts: [50, 300, 1000] },
     ],
   }),
   theme({
     id: 'book-of-circus',
     name: 'Book of Circus',
-    tagline: 'Numeri da circo e libri magici',
-    ambience: 'Tenda rossa',
+    tagline: 'Leoni e magia sotto il tendone',
+    ambience: 'Fanfara rossa',
     bookLabel: 'Libro Circo',
     accent: '#ff5c5c',
     accentSoft: '#ffc7c7',
@@ -170,17 +158,15 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 50% 0%, rgba(255,80,80,0.28), transparent 45%), linear-gradient(165deg,#12060a,#2a1018 55%,#18080c)',
     highs: [
-      { id: 'ticket', label: 'Biglietto', glyph: '🎟️', weight: 14, payouts: [15, 75, 200] },
-      { id: 'drum', label: 'Tamburo', glyph: '🥁', weight: 12, payouts: [20, 100, 300] },
-      { id: 'lion', label: 'Leone', glyph: '🦁', weight: 10, payouts: [25, 125, 400] },
-      { id: 'fire', label: 'Fiamma', glyph: '🔥', weight: 8, payouts: [40, 200, 600] },
-      { id: 'tent', label: 'Circo', glyph: '🎪', weight: 6, payouts: [50, 300, 1000] },
+      { id: 'ticket', label: 'Ticket', weight: 14, payouts: [15, 75, 200] },
+      { id: 'lion', label: 'Lion', weight: 10, payouts: [25, 125, 400] },
+      { id: 'master', label: 'Master', weight: 6, payouts: [50, 300, 1000] },
     ],
   }),
   theme({
     id: 'book-of-sakura',
     name: 'Book of Sakura',
-    tagline: 'Petali, lame e libri sakura',
+    tagline: 'Samurai e draghi tra i petali',
     ambience: 'Ciliegi al vento',
     bookLabel: 'Libro Sakura',
     accent: '#f0a0c0',
@@ -190,17 +176,15 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 20% 30%, rgba(220,100,140,0.3), transparent 45%), linear-gradient(160deg,#10080e,#24141e 55%,#120a10)',
     highs: [
-      { id: 'fan', label: 'Ventaglio', glyph: '🪭', weight: 14, payouts: [15, 75, 200] },
-      { id: 'lantern', label: 'Lanterna', glyph: '🏮', weight: 12, payouts: [20, 100, 300] },
-      { id: 'sakura', label: 'Sakura', glyph: '🌸', weight: 10, payouts: [25, 125, 400] },
-      { id: 'katana', label: 'Katana', glyph: '🗡️', weight: 8, payouts: [40, 200, 600] },
-      { id: 'dragon', label: 'Drago', glyph: '🐉', weight: 6, payouts: [50, 300, 1000] },
+      { id: 'flower', label: 'Sakura', weight: 14, payouts: [15, 75, 200] },
+      { id: 'samurai', label: 'Samurai', weight: 10, payouts: [25, 125, 400] },
+      { id: 'dragon', label: 'Dragon', weight: 6, payouts: [50, 300, 1000] },
     ],
   }),
   theme({
     id: 'book-of-mines',
     name: 'Book of Mines',
-    tagline: 'Gemme che riempiono i rulli',
+    tagline: 'Diamanti e dinamite',
     ambience: 'Gallerie dorate',
     bookLabel: 'Libro Miniera',
     accent: '#e2b84a',
@@ -210,17 +194,15 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 60% 70%, rgba(180,120,20,0.3), transparent 50%), linear-gradient(170deg,#0c0a06,#1e160c 55%,#120e08)',
     highs: [
-      { id: 'pick', label: 'Piccone', glyph: '⛏️', weight: 14, payouts: [15, 75, 200] },
-      { id: 'cart', label: 'Carrello', glyph: '🛒', weight: 12, payouts: [20, 100, 300] },
-      { id: 'gem', label: 'Gemma', glyph: '💎', weight: 10, payouts: [25, 125, 400] },
-      { id: 'dynamite', label: 'Dinamite', glyph: '🧨', weight: 8, payouts: [40, 200, 600] },
-      { id: 'nugget', label: 'Pepita XXL', glyph: '🟨', weight: 6, payouts: [50, 300, 1000] },
+      { id: 'dynamite', label: 'Dynamite', weight: 14, payouts: [15, 75, 200] },
+      { id: 'diamond', label: 'Diamond', weight: 10, payouts: [25, 125, 400] },
+      { id: 'miner', label: 'Miner', weight: 6, payouts: [50, 300, 1000] },
     ],
   }),
   theme({
     id: 'book-of-vegas',
     name: 'Book of Vegas',
-    tagline: 'Neon, chip e jackpot da libro',
+    tagline: 'Neon, dadi e jackpot',
     ambience: 'Strip di mezzanotte',
     bookLabel: 'Libro Vegas',
     accent: '#2ee6a6',
@@ -230,18 +212,16 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 50% 0%, rgba(40,200,160,0.25), transparent 40%), radial-gradient(ellipse at 90% 80%, rgba(200,40,80,0.22), transparent 40%), linear-gradient(160deg,#050a0c,#0c1a18 55%,#140810)',
     highs: [
-      { id: 'dice', label: 'Dadi', glyph: '🎲', weight: 14, payouts: [15, 75, 200] },
-      { id: 'chip', label: 'Chip', glyph: '🃏', weight: 12, payouts: [20, 100, 300] },
-      { id: 'neon', label: 'Neon', glyph: '💡', weight: 10, payouts: [25, 125, 400] },
-      { id: 'cocktail', label: 'Cocktail', glyph: '🍸', weight: 8, payouts: [40, 200, 600] },
-      { id: 'seven', label: 'Seven', glyph: '7️⃣', weight: 6, payouts: [50, 300, 1000] },
+      { id: 'dice', label: 'Dice', weight: 14, payouts: [15, 75, 200] },
+      { id: 'seven', label: 'Seven', weight: 10, payouts: [25, 125, 400] },
+      { id: 'star', label: 'Star', weight: 6, payouts: [50, 300, 1000] },
     ],
   }),
   theme({
     id: 'book-of-forest',
     name: 'Book of Forest',
-    tagline: 'Magia che si espande tra i funghi',
-    ambience: 'Lucciole nella notte',
+    tagline: 'Magia nella notte incantata',
+    ambience: 'Lucciole e cristalli',
     bookLabel: 'Libro Magico',
     accent: '#9b7ede',
     accentSoft: '#ddd0ff',
@@ -250,17 +230,15 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 30% 40%, rgba(100,70,180,0.3), transparent 50%), linear-gradient(165deg,#0a0812,#181228 55%,#0e1010)',
     highs: [
-      { id: 'mushroom', label: 'Fungo', glyph: '🍄', weight: 14, payouts: [15, 75, 200] },
-      { id: 'owl', label: 'Gufo', glyph: '🦉', weight: 12, payouts: [20, 100, 300] },
-      { id: 'crystal', label: 'Cristallo', glyph: '🔮', weight: 10, payouts: [25, 125, 400] },
-      { id: 'potion', label: 'Pozione', glyph: '🧪', weight: 8, payouts: [40, 200, 600] },
-      { id: 'moon', label: 'Luna', glyph: '🌙', weight: 6, payouts: [50, 300, 1000] },
+      { id: 'crystal', label: 'Crystal', weight: 14, payouts: [15, 75, 200] },
+      { id: 'owl', label: 'Owl', weight: 10, payouts: [25, 125, 400] },
+      { id: 'witch', label: 'Witch', weight: 6, payouts: [50, 300, 1000] },
     ],
   }),
   theme({
     id: 'book-of-olympus',
     name: 'Book of Olympus',
-    tagline: 'Fulmini espandenti sull’Olimpo',
+    tagline: 'Fulmini degli dei',
     ambience: 'Nuvole dorate',
     bookLabel: 'Libro Olimpo',
     accent: '#f0c75e',
@@ -270,17 +248,15 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 50% 0%, rgba(240,200,100,0.3), transparent 45%), linear-gradient(170deg,#100c06,#221c10 55%,#0e1018)',
     highs: [
-      { id: 'column', label: 'Colonna', glyph: '🏛️', weight: 14, payouts: [15, 75, 200] },
-      { id: 'grape', label: 'Uva', glyph: '🍇', weight: 12, payouts: [20, 100, 300] },
-      { id: 'eagle', label: 'Aquila', glyph: '🦅', weight: 10, payouts: [25, 125, 400] },
-      { id: 'bolt', label: 'Fulmine', glyph: '⚡', weight: 8, payouts: [40, 200, 600] },
-      { id: 'ambrosia', label: 'Anfora', glyph: '🏺', weight: 6, payouts: [50, 300, 1000] },
+      { id: 'bolt', label: 'Bolt', weight: 14, payouts: [15, 75, 200] },
+      { id: 'eagle', label: 'Eagle', weight: 10, payouts: [25, 125, 400] },
+      { id: 'zeus', label: 'Zeus', weight: 6, payouts: [50, 300, 1000] },
     ],
   }),
   theme({
     id: 'book-of-cosmos',
     name: 'Book of Cosmos',
-    tagline: 'Pianeti e libri stellari',
+    tagline: 'Alieni e stelle lontane',
     ambience: 'Silenzio galattico',
     bookLabel: 'Libro Cosmo',
     accent: '#7eb6ff',
@@ -290,18 +266,16 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 70% 20%, rgba(80,120,220,0.32), transparent 45%), linear-gradient(180deg,#050814,#0c1428 60%,#100818)',
     highs: [
-      { id: 'planet', label: 'Pianeta', glyph: '🪐', weight: 14, payouts: [15, 75, 200] },
-      { id: 'rocket', label: 'Razzo', glyph: '🚀', weight: 12, payouts: [20, 100, 300] },
-      { id: 'comet', label: 'Cometa', glyph: '☄️', weight: 10, payouts: [25, 125, 400] },
-      { id: 'alien', label: 'Alieno', glyph: '👽', weight: 8, payouts: [40, 200, 600] },
-      { id: 'blackhole', label: 'Buco nero', glyph: '🕳️', weight: 6, payouts: [50, 300, 1000] },
+      { id: 'planet', label: 'Planet', weight: 14, payouts: [15, 75, 200] },
+      { id: 'astro', label: 'Astro', weight: 10, payouts: [25, 125, 400] },
+      { id: 'alien', label: 'Alien', weight: 6, payouts: [50, 300, 1000] },
     ],
   }),
   theme({
     id: 'book-of-pirates',
     name: 'Book of Pirates',
-    tagline: 'Il libro del tesoro dei Caraibi',
-    ambience: 'Onde e banane di rum',
+    tagline: 'Capitani e tesori caraibici',
+    ambience: 'Onde e rum',
     bookLabel: 'Libro Pirata',
     accent: '#c45c2a',
     accentSoft: '#ffc9a8',
@@ -310,18 +284,16 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 20% 80%, rgba(20,80,120,0.35), transparent 45%), linear-gradient(165deg,#0a1014,#1a140e 55%,#120c08)',
     highs: [
-      { id: 'compass', label: 'Bussola', glyph: '🧭', weight: 14, payouts: [15, 75, 200] },
-      { id: 'parrot', label: 'Pappagallo', glyph: '🦜', weight: 12, payouts: [20, 100, 300] },
-      { id: 'rum', label: 'Rum', glyph: '🍾', weight: 10, payouts: [25, 125, 400] },
-      { id: 'skull', label: 'Teschio', glyph: '☠️', weight: 8, payouts: [40, 200, 600] },
-      { id: 'booty', label: 'Forziere', glyph: '🏴‍☠️', weight: 6, payouts: [50, 300, 1000] },
+      { id: 'parrot', label: 'Parrot', weight: 14, payouts: [15, 75, 200] },
+      { id: 'skull', label: 'Skull', weight: 10, payouts: [25, 125, 400] },
+      { id: 'captain', label: 'Captain', weight: 6, payouts: [50, 300, 1000] },
     ],
   }),
   theme({
     id: 'book-of-ice',
     name: 'Book of Ice',
-    tagline: 'Aurore e simboli di ghiaccio espandenti',
-    ambience: 'Vento bianco',
+    tagline: 'Regina dei ghiacci e lupi',
+    ambience: 'Aurora gelida',
     bookLabel: 'Libro Ghiaccio',
     accent: '#9fd8ff',
     accentSoft: '#e8f6ff',
@@ -330,11 +302,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 50% 10%, rgba(160,210,255,0.3), transparent 45%), linear-gradient(180deg,#081018,#122028 55%,#0c1018)',
     highs: [
-      { id: 'flake', label: 'Fiocco', glyph: '❄️', weight: 14, payouts: [15, 75, 200] },
-      { id: 'wolf', label: 'Lupo', glyph: '🐺', weight: 12, payouts: [20, 100, 300] },
-      { id: 'ice', label: 'Cristallo', glyph: '🧊', weight: 10, payouts: [25, 125, 400] },
-      { id: 'bear', label: 'Orso', glyph: '🐻‍❄️', weight: 8, payouts: [40, 200, 600] },
-      { id: 'aurora', label: 'Aurora', glyph: '✨', weight: 6, payouts: [50, 300, 1000] },
+      { id: 'crystal', label: 'Ice', weight: 14, payouts: [15, 75, 200] },
+      { id: 'wolf', label: 'Wolf', weight: 10, payouts: [25, 125, 400] },
+      { id: 'queen', label: 'Queen', weight: 6, payouts: [50, 300, 1000] },
     ],
   }),
 ]

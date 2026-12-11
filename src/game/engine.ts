@@ -31,7 +31,7 @@ export function emptyGrid(theme: SlotTheme): Grid {
 }
 
 function isWild(symbol: SlotSymbol): boolean {
-  return symbol.kind === 'book'
+  return symbol.kind === 'book' || symbol.id === 'wild'
 }
 
 export type LineWin = {
