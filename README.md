@@ -1,8 +1,19 @@
-# Fortune Slot
+# Fortune Hall
 
-Slot machine demo gratuita in italiano: tre rulli, puntata virtuale e tabella vincite.
+Sala slot demo in italiano: una lobby con **6 macchine**, ognuna con animazioni diverse e crediti virtuali condivisi.
 
-**Nessun denaro reale.** I crediti sono finti e servono solo a giocare in locale o online come prototipo.
+**Nessun denaro reale.** Nessun deposito, nessun prelievo.
+
+## Slot disponibili
+
+| Slot | Animazione |
+| --- | --- |
+| Fortune Classic | Blur spin |
+| Neon Circuit | Neon pulse |
+| Fruit Carnival | Bounce land |
+| Pharaoh Vault | Cascade drop |
+| Star Drift | Orbit zoom |
+| Wild Flip | Flip 3D |
 
 ## Avvio locale
 
@@ -11,21 +22,19 @@ npm install
 npm run dev
 ```
 
-Apri l’URL mostrato dal terminale (di default `http://127.0.0.1:4317`).
+Apri l’URL del terminale (default `http://127.0.0.1:4317`).
 
-## Build produzione
+## Build
 
 ```bash
 npm install
 npm run build
 ```
 
-La cartella da pubblicare è `dist/`.
+Cartella da pubblicare: `dist/`.
 
-## Deploy su Render (Static Site)
+## Render (Static Site)
 
 - **Build Command:** `npm install && npm run build`
 - **Publish Directory:** `dist`
 - **Branch:** `main`
-
-A ogni push su `main`, Render aggiorna il sito.
