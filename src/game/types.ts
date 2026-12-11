@@ -1,15 +1,15 @@
 export type LetterId = '10' | 'J' | 'Q' | 'K' | 'A'
 
-export type SymbolId = LetterId | string
+export type SymbolId = LetterId | 'book' | string
 
 export type SlotSymbol = {
   id: SymbolId
   label: string
   glyph: string
-  kind: 'letter' | 'theme'
+  kind: 'letter' | 'theme' | 'book'
   weight: number
-  /** Multipliers for 3 / 4 / 5 / 6 of a kind on a payline */
-  payouts: [number, number, number, number]
+  /** Multipliers for 3 / 4 / 5 of a kind on a payline */
+  payouts: [number, number, number]
 }
 
 export type SlotTheme = {
@@ -22,13 +22,30 @@ export type SlotTheme = {
   panel: string
   glow: string
   backdrop: string
+  bookLabel: string
   symbols: SlotSymbol[]
 }
 
-export type Grid = SlotSymbol[][] // [reel][row] — 6 reels × 3 rows
+/** grid[reel][row] — 5 reels × 3 rows */
+export type Grid = SlotSymbol[][]
 
-export const REEL_COUNT = 6
+export const REEL_COUNT = 5
 export const ROW_COUNT = 3
+export const FREE_SPINS_AWARD = 10
 export const BET_OPTIONS = [10, 25, 50, 100, 250] as const
 export const STARTING_CREDITS = 2500
-export const SYMBOL_HEIGHT = 84
+export const SYMBOL_HEIGHT = 88
+
+/** 10 paylines Book-style (5×3) */
+export const PAYLINES: number[][] = [
+  [1, 1, 1, 1, 1], // centro
+  [0, 0, 0, 0, 0], // alto
+  [2, 2, 2, 2, 2], // basso
+  [0, 1, 2, 1, 0], // V
+  [2, 1, 0, 1, 2], // ^
+  [0, 0, 1, 2, 2],
+  [2, 2, 1, 0, 0],
+  [1, 0, 0, 0, 1],
+  [1, 2, 2, 2, 1],
+  [0, 1, 1, 1, 0],
+]

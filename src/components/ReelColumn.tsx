@@ -7,7 +7,9 @@ type ReelColumnProps = {
   symbols: SlotSymbol[]
   spinning: boolean
   stopDelayMs: number
-  highlightRows: number[]
+  highlightCells: number[]
+  expanded: boolean
+  expanding: boolean
   reelIndex: number
   onStopped: (reelIndex: number) => void
 }
@@ -17,12 +19,14 @@ export function ReelColumn({
   symbols,
   spinning,
   stopDelayMs,
-  highlightRows,
+  highlightCells,
+  expanded,
+  expanding,
   reelIndex,
   onStopped,
 }: ReelColumnProps) {
   const [phase, setPhase] = useState<'idle' | 'spin' | 'land'>('idle')
-  const blurStrip = useMemo(() => buildStrip(theme, 18), [theme, spinning])
+  const blurStrip = useMemo(() => buildStrip(theme, 20), [theme, spinning])
 
   useEffect(() => {
     if (!spinning) {
@@ -40,14 +44,14 @@ export function ReelColumn({
   }, [spinning, stopDelayMs, onStopped, reelIndex])
 
   return (
-    <div className="reel-column">
+    <div className={`reel-column ${expanded ? 'is-expanded' : ''} ${expanding ? 'is-expanding' : ''}`}>
       <div className="reel-window">
         {phase === 'spin' ? (
           <div className="reel-strip is-spinning" aria-hidden="true">
             {[...blurStrip, ...blurStrip].map((symbol, index) => (
               <div
                 key={`spin-${index}`}
-                className={`reel-cell ${symbol.kind === 'letter' ? 'is-letter' : 'is-theme'}`}
+                className={`reel-cell ${symbol.kind}`}
               >
                 <span className="reel-glyph">{symbol.glyph}</span>
               </div>
@@ -57,11 +61,13 @@ export function ReelColumn({
           <div className={`reel-strip ${phase === 'land' ? 'is-landing' : ''}`}>
             {symbols.map((symbol, row) => (
               <div
-                key={`${symbol.id}-${row}-${symbol.glyph}`}
+                key={`${symbol.id}-${row}-${symbol.glyph}-${expanded}`}
                 className={[
                   'reel-cell',
-                  symbol.kind === 'letter' ? 'is-letter' : 'is-theme',
-                  highlightRows.includes(row) ? 'is-win' : '',
+                  symbol.kind,
+                  highlightCells.includes(row) ? 'is-win' : '',
+                  symbol.kind === 'book' ? 'is-book-pulse' : '',
+                  expanded ? 'is-expand-cell' : '',
                 ].join(' ')}
               >
                 <span className="reel-glyph">{symbol.glyph}</span>
@@ -71,9 +77,8 @@ export function ReelColumn({
           </div>
         )}
         <div className="reel-shine" aria-hidden="true" />
-        <div className="reel-line reel-line-top" aria-hidden="true" />
-        <div className="reel-line reel-line-mid" aria-hidden="true" />
-        <div className="reel-line reel-line-bot" aria-hidden="true" />
+        <div className="reel-line reel-line-a" aria-hidden="true" />
+        <div className="reel-line reel-line-b" aria-hidden="true" />
       </div>
     </div>
   )

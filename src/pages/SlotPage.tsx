@@ -22,6 +22,9 @@ export function SlotPage() {
         >
           ← Torna alla sala
         </Link>
+        <p className="mb-2 text-[11px] tracking-[0.28em] uppercase" style={{ color: theme.accentSoft }}>
+          Book-style slot
+        </p>
         <h1
           className="font-[family-name:var(--font-display)] text-3xl font-black tracking-[0.08em] sm:text-5xl"
           style={{ color: theme.accent }}
@@ -29,20 +32,14 @@ export function SlotPage() {
           {theme.name}
         </h1>
         <p className="mx-auto mt-2 max-w-xl text-sm text-[var(--cream)]/80">{theme.tagline}</p>
-        <p className="mx-auto mt-1 max-w-xl text-xs tracking-[0.08em] text-[var(--muted)]">
-          {theme.ambience}
-        </p>
       </header>
 
-      <main
-        className="rise-in flex flex-1 flex-col items-center justify-center px-3 py-8 sm:px-4"
-        style={{ animationDelay: '50ms' }}
-      >
+      <main className="rise-in flex flex-1 flex-col items-center justify-center px-3 py-8 sm:px-4" style={{ animationDelay: '50ms' }}>
         <SlotMachine theme={theme} />
       </main>
 
       <footer className="px-4 pb-8 text-center text-xs text-[var(--muted)]">
-        Rulli 6×3 · lettere + simboli a tema · crediti virtuali
+        5×3 · 10 payline · Libro wild/scatter · free spins con espansione
       </footer>
     </div>
   )

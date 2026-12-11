@@ -1,45 +1,45 @@
-# Fortune Hall
+# Fortune Hall — Book Style
 
-Sala slot demo in italiano con **15 ambienti**, griglia **6 rulli × 3 righe**, lettere classiche (`10 J Q K A`) e simboli a tema.
+15 slot in stile **Book of Ra / Book of Toro**:
 
-**Nessun denaro reale prelevabile.** I crediti/bonus sono virtuali.
+- Griglia **5×3**
+- **10 payline**
+- Lettere `10 J Q K A` + simboli a tema
+- **Libro** = wild + scatter
+- **3+ libri** → 10 free spins con simbolo espandente
+- Animazioni: rulli, libri, espansioni, big win, free spins
 
-## Ambienti
+## Sale
 
-1. Giungla Selvaggia  
-2. Egitto Dorato  
-3. Vichinghi del Nord  
-4. Far West  
-5. Fondale Marino  
-6. Circo Magico  
-7. Sakura Empire  
-8. Miniera d’Oro  
-9. Notte di Las Vegas  
-10. Foresta Incantata  
-11. Olimpo Divino  
-12. Spazio Profondo  
-13. Caraibi Pirata  
-14. Regno di Ghiaccio  
-15. Tempio Maya  
+1. Book of Toro (in evidenza)  
+2. Book of Jungle  
+3. Book of Pharaoh  
+4. Book of Vikings  
+5. Book of West  
+6. Book of Ocean  
+7. Book of Circus  
+8. Book of Sakura  
+9. Book of Mines  
+10. Book of Vegas  
+11. Book of Forest  
+12. Book of Olympus  
+13. Book of Cosmos  
+14. Book of Pirates  
+15. Book of Ice  
 
-## Regole rapide
-
-- 3 payline orizzontali (alto, centro, basso)
-- Vincita con 3+ simboli uguali da sinistra
-- Multiplicatori diversi per 3 / 4 / 5 / 6 di un pezzo
-
-## Avvio locale
+## Avvio
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Build / Render
+## Render
 
 ```bash
 npm install && npm run build
 ```
 
-- Publish directory: `dist`
-- SPA rewrite: `/* → /index.html`
+Publish directory: `dist` · rewrite SPA `/* → /index.html`
+
+Bonus virtuali non prelevabili.

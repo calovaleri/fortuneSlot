@@ -1,13 +1,21 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useCredits } from '../context/CreditsContext'
-import { emptyGrid, evaluateGrid, spinGrid } from '../game/engine'
-import type { Grid, SlotTheme } from '../game/types'
+import {
+  chooseExpandingSymbol,
+  emptyGrid,
+  resolveSpin,
+  type SpinOutcome,
+} from '../game/engine'
+import type { Grid, SlotSymbol, SlotTheme } from '../game/types'
 import { BET_OPTIONS, REEL_COUNT } from '../game/types'
 import { ReelColumn } from './ReelColumn'
+import { SlotFX } from './SlotFX'
 
 type SlotMachineProps = {
   theme: SlotTheme
 }
+
+type FxMode = 'none' | 'win' | 'bigwin' | 'freespins' | 'expand' | 'scatter'
 
 export function SlotMachine({ theme }: SlotMachineProps) {
   const { credits, setCredits, resetCredits } = useCredits()
@@ -15,46 +23,106 @@ export function SlotMachine({ theme }: SlotMachineProps) {
   const [grid, setGrid] = useState<Grid>(() => emptyGrid(theme))
   const [spinning, setSpinning] = useState(false)
   const [stoppedReels, setStoppedReels] = useState<number[]>([])
-  const [message, setMessage] = useState('6 rulli × 3 linee. Gira quando vuoi.')
+  const [message, setMessage] = useState('5 rulli · 10 linee · Libro = wild + scatter')
   const [lastWin, setLastWin] = useState(0)
-  const [winRows, setWinRows] = useState<number[]>([])
-  const [pendingWin, setPendingWin] = useState(0)
-  const [pendingRows, setPendingRows] = useState<number[]>([])
+  const [highlight, setHighlight] = useState<Array<{ reel: number; row: number }>>([])
+  const [expandedReels, setExpandedReels] = useState<number[]>([])
+  const [expandingAnim, setExpandingAnim] = useState(false)
+  const [pending, setPending] = useState<SpinOutcome | null>(null)
+  const [freeSpins, setFreeSpins] = useState(0)
+  const [expandingSymbol, setExpandingSymbol] = useState<SlotSymbol | null>(null)
+  const [fx, setFx] = useState<FxMode>('none')
+  const [fxAmount, setFxAmount] = useState(0)
+  const [autoSpinLeft, setAutoSpinLeft] = useState(0)
 
   useEffect(() => {
     setGrid(emptyGrid(theme))
     setSpinning(false)
     setStoppedReels([])
     setLastWin(0)
-    setWinRows([])
-    setPendingWin(0)
-    setPendingRows([])
-    setMessage(`${theme.name} — ${theme.ambience}`)
+    setHighlight([])
+    setExpandedReels([])
+    setExpandingAnim(false)
+    setPending(null)
+    setFreeSpins(0)
+    setExpandingSymbol(null)
+    setFx('none')
+    setAutoSpinLeft(0)
+    setMessage(`${theme.name} — stile Book: libri, free spin, espansioni`)
   }, [theme])
 
   const stopDelays = useMemo(
-    () => Array.from({ length: REEL_COUNT }, (_, i) => 900 + i * 280),
+    () => Array.from({ length: REEL_COUNT }, (_, i) => 800 + i * 320),
     [],
   )
 
-  useEffect(() => {
-    if (!spinning) return
-    if (stoppedReels.length < REEL_COUNT) return
+  const clearFxSoon = useCallback((ms = 1800) => {
+    window.setTimeout(() => setFx('none'), ms)
+  }, [])
 
+  const finishSpin = useCallback(
+    (outcome: SpinOutcome) => {
+      const applyResult = () => {
+        setGrid(outcome.displayGrid)
+        setExpandedReels(outcome.expandedReels)
+        setLastWin(outcome.totalWin)
+        setHighlight(outcome.lineWins.flatMap((w) => w.positions))
+
+        if (outcome.totalWin > 0) {
+          setCredits((value) => value + outcome.totalWin)
+          const big = outcome.totalWin >= bet * 20
+          setFx(big ? 'bigwin' : 'win')
+          setFxAmount(outcome.totalWin)
+          clearFxSoon(big ? 2400 : 1600)
+          setMessage(
+            big
+              ? `BIG WIN Book-style! +${outcome.totalWin}`
+              : `Linee premiate: +${outcome.totalWin}`,
+          )
+        } else if (outcome.freeSpinsTriggered) {
+          setMessage('Free spins attivati dal Libro!')
+        } else {
+          setMessage('Nessuna linea. Il Libro può cambiare tutto.')
+        }
+
+        if (outcome.freeSpinsTriggered > 0) {
+          const special = chooseExpandingSymbol(theme)
+          setExpandingSymbol(special)
+          setFreeSpins((n) => n + outcome.freeSpinsTriggered)
+          setFx('freespins')
+          clearFxSoon(2200)
+          window.setTimeout(() => {
+            setFx('expand')
+            clearFxSoon(2000)
+          }, 900)
+          setAutoSpinLeft((n) => n + outcome.freeSpinsTriggered)
+        }
+      }
+
+      if (outcome.expandedReels.length > 0) {
+        setGrid(outcome.baseGrid)
+        setExpandedReels(outcome.expandedReels)
+        setExpandingAnim(true)
+        setFx('expand')
+        clearFxSoon(1400)
+        window.setTimeout(() => {
+          setExpandingAnim(false)
+          applyResult()
+        }, 900)
+      } else {
+        applyResult()
+      }
+    },
+    [bet, clearFxSoon, setCredits, theme],
+  )
+
+  useEffect(() => {
+    if (!spinning || !pending) return
+    if (stoppedReels.length < REEL_COUNT) return
     setSpinning(false)
-    setLastWin(pendingWin)
-    setWinRows(pendingRows)
-    if (pendingWin > 0) {
-      setCredits((value) => value + pendingWin)
-      setMessage(
-        pendingWin >= bet * 40
-          ? `Grande combinazione! +${pendingWin} crediti`
-          : `Vincita sulle linee: +${pendingWin}`,
-      )
-    } else {
-      setMessage('Nessuna linea premiata. Ritenta.')
-    }
-  }, [stoppedReels, spinning, pendingWin, pendingRows, bet, setCredits])
+    finishSpin(pending)
+    setPending(null)
+  }, [stoppedReels, spinning, pending, finishSpin])
 
   const onReelStopped = useCallback((reelIndex: number) => {
     setStoppedReels((current) =>
@@ -62,45 +130,79 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     )
   }, [])
 
-  function spin() {
+  const spin = useCallback(() => {
     if (spinning) return
-    if (credits < bet) {
-      setMessage('Crediti insufficienti. Riduci la puntata o ripristina i crediti.')
+
+    const inFree = freeSpins > 0
+    if (!inFree && credits < bet) {
+      setMessage('Crediti insufficienti.')
       return
     }
 
-    const nextGrid = spinGrid(theme)
-    const result = evaluateGrid(nextGrid, bet)
+    if (!inFree) {
+      setCredits((value) => value - bet)
+    } else {
+      setFreeSpins((n) => Math.max(0, n - 1))
+      setAutoSpinLeft((n) => Math.max(0, n - 1))
+    }
 
-    setCredits((value) => value - bet)
-    setGrid(nextGrid)
+    const outcome = resolveSpin(theme, bet, {
+      expandingSymbol: inFree ? expandingSymbol : null,
+    })
+
+    setPending(outcome)
+    setGrid(outcome.baseGrid)
     setLastWin(0)
-    setWinRows([])
-    setPendingWin(result.totalWin)
-    setPendingRows(result.lineWins.map((line) => line.row))
+    setHighlight([])
+    setExpandedReels([])
+    setExpandingAnim(false)
     setStoppedReels([])
     setSpinning(true)
-    setMessage('I rulli stanno girando...')
-  }
+    setMessage(inFree ? `Free spin… resta ${Math.max(0, freeSpins - 1)}` : 'I rulli Book stanno girando...')
 
-  const canSpin = !spinning && credits >= bet
+    if (outcome.scatterCount >= 2) {
+      setFx('scatter')
+      clearFxSoon(900)
+    }
+  }, [
+    spinning,
+    freeSpins,
+    credits,
+    bet,
+    theme,
+    expandingSymbol,
+    setCredits,
+    clearFxSoon,
+  ])
+
+  // Auto-continue free spins
+  useEffect(() => {
+    if (spinning || autoSpinLeft <= 0 || freeSpins <= 0) return
+    const t = window.setTimeout(() => spin(), 1400)
+    return () => window.clearTimeout(t)
+  }, [spinning, autoSpinLeft, freeSpins, spin, lastWin, fx])
+
+  const canSpin = !spinning && (freeSpins > 0 || credits >= bet)
   const letterSymbols = theme.symbols.filter((s) => s.kind === 'letter')
   const themeSymbols = theme.symbols.filter((s) => s.kind === 'theme')
+  const book = theme.symbols.find((s) => s.kind === 'book')!
 
   return (
     <div
-      className="slot-shell w-full max-w-4xl border p-3 shadow-[0_24px_60px_rgba(0,0,0,0.5)] sm:p-5"
+      className={`slot-shell book-shell ${freeSpins > 0 ? 'in-freespins' : ''} ${fx !== 'none' ? 'has-fx' : ''}`}
       style={
         {
           '--slot-accent': theme.accent,
           '--slot-accent-soft': theme.accentSoft,
           '--slot-panel': theme.panel,
           '--slot-glow': theme.glow,
-          borderColor: 'color-mix(in srgb, var(--slot-accent) 42%, transparent)',
+          borderColor: 'color-mix(in srgb, var(--slot-accent) 48%, transparent)',
           background: 'color-mix(in srgb, var(--slot-panel) 94%, black)',
         } as CSSProperties
       }
     >
+      <SlotFX mode={fx} expandingSymbol={expandingSymbol} amount={fxAmount} />
+
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3 border-b pb-3" style={{ borderColor: 'color-mix(in srgb, var(--slot-accent) 22%, transparent)' }}>
         <div>
           <p className="text-[11px] tracking-[0.2em] text-[var(--muted)] uppercase">Crediti</p>
@@ -109,8 +211,15 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           </p>
         </div>
         <div className="text-center">
-          <p className="text-[11px] tracking-[0.2em] text-[var(--muted)] uppercase">Griglia</p>
-          <p className="text-sm text-[var(--cream)]/80">6 × 3 · 3 payline</p>
+          <p className="text-[11px] tracking-[0.2em] text-[var(--muted)] uppercase">Free spins</p>
+          <p className="font-[family-name:var(--font-display)] text-xl" style={{ color: freeSpins ? 'var(--slot-accent)' : 'var(--muted)' }}>
+            {freeSpins}
+          </p>
+          {expandingSymbol && freeSpins > 0 && (
+            <p className="text-xs text-[var(--cream)]/70">
+              Expand: {expandingSymbol.glyph} {expandingSymbol.label}
+            </p>
+          )}
         </div>
         <div className="text-right">
           <p className="text-[11px] tracking-[0.2em] text-[var(--muted)] uppercase">Ultima vincita</p>
@@ -120,19 +229,24 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         </div>
       </div>
 
-      <div className="reel-bank mb-4" role="group" aria-label={`Rulli ${theme.name}`}>
-        {grid.map((column, reelIndex) => (
-          <ReelColumn
-            key={`${theme.id}-reel-${reelIndex}`}
-            theme={theme}
-            symbols={column}
-            spinning={spinning}
-            stopDelayMs={stopDelays[reelIndex]}
-            highlightRows={!spinning ? winRows : []}
-            reelIndex={reelIndex}
-            onStopped={onReelStopped}
-          />
-        ))}
+      <div className="reel-bank book-reels mb-4" role="group" aria-label={`Rulli ${theme.name}`}>
+        {grid.map((column, reelIndex) => {
+          const rows = highlight.filter((h) => h.reel === reelIndex).map((h) => h.row)
+          return (
+            <ReelColumn
+              key={`${theme.id}-reel-${reelIndex}`}
+              theme={theme}
+              symbols={column}
+              spinning={spinning}
+              stopDelayMs={stopDelays[reelIndex]}
+              highlightCells={!spinning ? rows : []}
+              expanded={!expandingAnim && expandedReels.includes(reelIndex)}
+              expanding={expandingAnim && expandedReels.includes(reelIndex)}
+              reelIndex={reelIndex}
+              onStopped={onReelStopped}
+            />
+          )
+        })}
       </div>
 
       <p className="mb-4 min-h-10 text-center text-sm text-[var(--cream)]/90" aria-live="polite">
@@ -148,7 +262,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
               <button
                 key={value}
                 type="button"
-                disabled={spinning}
+                disabled={spinning || freeSpins > 0}
                 onClick={() => setBet(value)}
                 className="min-w-14 border px-3 py-2 text-sm font-semibold transition disabled:opacity-60"
                 style={
@@ -167,12 +281,12 @@ export function SlotMachine({ theme }: SlotMachineProps) {
       <div className="flex flex-col gap-2 sm:flex-row">
         <button
           type="button"
-          className="flex-1 border px-4 py-3 font-[family-name:var(--font-display)] text-lg tracking-[0.18em] uppercase transition enabled:hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+          className="spin-book flex-1 border px-4 py-3 font-[family-name:var(--font-display)] text-lg tracking-[0.18em] uppercase transition enabled:hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           style={{ borderColor: 'var(--slot-accent)', background: 'var(--slot-accent)', color: '#07140f' }}
           disabled={!canSpin}
           onClick={spin}
         >
-          {spinning ? 'Rulli in moto...' : 'Gira'}
+          {spinning ? 'Girando...' : freeSpins > 0 ? 'Free spin' : 'Gira'}
         </button>
         <button
           type="button"
@@ -182,7 +296,9 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           onClick={() => {
             resetCredits()
             setLastWin(0)
-            setWinRows([])
+            setFreeSpins(0)
+            setExpandingSymbol(null)
+            setAutoSpinLeft(0)
             setMessage('Crediti ripristinati.')
           }}
         >
@@ -190,7 +306,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         </button>
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">
         <div>
           <h3 className="mb-2 font-[family-name:var(--font-display)] text-sm tracking-[0.18em] uppercase" style={{ color: 'var(--slot-accent)' }}>
             Lettere
@@ -206,7 +322,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         </div>
         <div>
           <h3 className="mb-2 font-[family-name:var(--font-display)] text-sm tracking-[0.18em] uppercase" style={{ color: 'var(--slot-accent)' }}>
-            Simboli tema
+            Simboli
           </h3>
           <ul className="space-y-1 text-sm">
             {themeSymbols.map((symbol) => (
@@ -219,6 +335,15 @@ export function SlotMachine({ theme }: SlotMachineProps) {
               </li>
             ))}
           </ul>
+        </div>
+        <div>
+          <h3 className="mb-2 font-[family-name:var(--font-display)] text-sm tracking-[0.18em] uppercase" style={{ color: 'var(--slot-accent)' }}>
+            Libro
+          </h3>
+          <p className="text-sm text-[var(--cream)]/85">
+            <span className="mr-2 text-xl" aria-hidden="true">{book.glyph}</span>
+            {book.label}: <strong>wild</strong> + <strong>scatter</strong>. 3+ libri = 10 free spins con simbolo espandente.
+          </p>
         </div>
       </div>
     </div>
