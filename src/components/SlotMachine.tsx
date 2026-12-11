@@ -39,7 +39,7 @@ const LINE_NUMBERS_LEFT = [1, 2, 3, 4, 5]
 const LINE_NUMBERS_RIGHT = [6, 7, 8, 9, 10]
 
 export function SlotMachine({ theme }: SlotMachineProps) {
-  const { credits, setCredits, resetCredits } = useCredits()
+  const { credits, setCredits } = useCredits()
   const [bet, setBet] = useState(1)
   const [turbo, setTurbo] = useState(false)
   const [grid, setGrid] = useState<Grid>(() => emptyGrid(theme))
@@ -118,6 +118,10 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           win = Number((win * sideEvent.mult).toFixed(2))
           showEventFx(`Tempesta ×${sideEvent.mult}`)
         }
+        if (sideEvent?.id === 'tide_surge' && win > 0) {
+          win = Number((win * sideEvent.mult).toFixed(2))
+          showEventFx(`Marea ×${sideEvent.mult}`)
+        }
 
         if (auroraLeft > 0 && win > 0) {
           win = Number((win * 1.5).toFixed(2))
@@ -127,6 +131,22 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         if (sideEvent?.id === 'coin_rain') {
           win = Number((win + sideEvent.amount).toFixed(2))
           showEventFx(`Pioggia d’Oro +${formatEuro(sideEvent.amount)}`)
+        }
+        if (sideEvent?.id === 'duel_strike') {
+          win = Number((win + sideEvent.amount).toFixed(2))
+          showEventFx(
+            sideEvent.amount > 0
+              ? `Duello vinto +${formatEuro(sideEvent.amount)}`
+              : 'Duello mancato',
+          )
+        }
+        if (sideEvent?.id === 'jackpot_tease') {
+          win = Number((win + sideEvent.amount).toFixed(2))
+          showEventFx(`Teaser +${formatEuro(sideEvent.amount)}`)
+        }
+        if (sideEvent?.id === 'ember_burst') {
+          win = Number((win + sideEvent.amount).toFixed(2))
+          showEventFx(`Scoppio +${formatEuro(sideEvent.amount)}`)
         }
 
         setLastWin(win)
@@ -160,6 +180,9 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         }
         if (sideEvent?.id === 'sticky_wilds') {
           showEventFx(`Wild ×${sideEvent.count}`)
+        }
+        if (sideEvent?.id === 'mirror_reels') {
+          showEventFx('Specchio!')
         }
 
         if (outcome.freeSpinsTriggered > 0) {
@@ -241,6 +264,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
       expandingSymbol: inFeature ? expandingSymbol : null,
       mysteryMerge: sideEvent?.id === 'mystery_merge',
       stickyWilds: sideEvent?.id === 'sticky_wilds' ? sideEvent.count : 0,
+      mirrorReels: sideEvent?.id === 'mirror_reels',
     })
 
     setPending(outcome)
@@ -388,22 +412,6 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           onClick={() => setTurbo((value) => !value)}
         >
           {turbo ? 'Veloce ON' : 'Veloce'}
-        </button>
-        <button
-          type="button"
-          className="reset-btn"
-          disabled={spinning}
-          onClick={() => {
-            resetCredits()
-            setLastWin(0)
-            setFreeSpins(0)
-            setExpandingSymbol(null)
-            setAutoSpinLeft(0)
-            setAuroraLeft(0)
-            setMessage('Saldo ripristinato a €100,00.')
-          }}
-        >
-          Reset saldo
         </button>
       </div>
 

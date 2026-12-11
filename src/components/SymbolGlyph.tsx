@@ -1,4 +1,5 @@
 import { resolveArt } from '../game/artMap'
+import { THEME_LETTER_STYLES } from '../game/letterStyles'
 import type { SlotSymbol } from '../game/types'
 
 type SymbolGlyphProps = {
@@ -8,8 +9,22 @@ type SymbolGlyphProps = {
 }
 
 export function SymbolGlyph({ symbol, themeId, compact = false }: SymbolGlyphProps) {
-  const src = resolveArt(themeId, symbol.id)
+  if (symbol.kind === 'letter') {
+    const palette = THEME_LETTER_STYLES[themeId]
+    const color = palette?.colors[symbol.id as '10' | 'J' | 'Q' | 'K' | 'A'] ?? '#f6df9a'
+    const skin = palette?.skin ?? 'carved'
+    return (
+      <span
+        className={`glyph-letter letter-skin-${skin} ${compact ? 'is-compact' : ''}`}
+        style={{ color, textShadow: `0 0 12px ${color}88` }}
+        aria-hidden="true"
+      >
+        {symbol.glyph}
+      </span>
+    )
+  }
 
+  const src = resolveArt(themeId, symbol.id)
   if (src) {
     return (
       <span
@@ -17,15 +32,6 @@ export function SymbolGlyph({ symbol, themeId, compact = false }: SymbolGlyphPro
         aria-hidden="true"
       >
         <img src={src} alt="" draggable={false} />
-      </span>
-    )
-  }
-
-  // Fallback tipografico solo se manca l'asset
-  if (symbol.kind === 'letter') {
-    return (
-      <span className={`glyph-letter ${compact ? 'is-compact' : ''}`} aria-hidden="true">
-        {symbol.glyph}
       </span>
     )
   }

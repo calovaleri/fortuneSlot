@@ -167,6 +167,13 @@ export function applyStickyWilds(grid: Grid, theme: SlotTheme, count: number, ra
   return next
 }
 
+export function applyMirrorReels(grid: Grid): Grid {
+  const next = grid.map((reel) => reel.map((cell) => cell))
+  next[4] = next[0].map((cell) => cell)
+  next[3] = next[1].map((cell) => cell)
+  return next
+}
+
 export function resolveSpin(
   theme: SlotTheme,
   bet: number,
@@ -174,6 +181,7 @@ export function resolveSpin(
     expandingSymbol?: SlotSymbol | null
     mysteryMerge?: boolean
     stickyWilds?: number
+    mirrorReels?: boolean
   },
 ): SpinOutcome {
   const baseGrid = spinGrid(theme)
@@ -187,6 +195,9 @@ export function resolveSpin(
   }
   if (options?.stickyWilds && options.stickyWilds > 0) {
     displayGrid = applyStickyWilds(displayGrid, theme, options.stickyWilds)
+  }
+  if (options?.mirrorReels) {
+    displayGrid = applyMirrorReels(displayGrid)
   }
 
   if (expandingSymbol) {
