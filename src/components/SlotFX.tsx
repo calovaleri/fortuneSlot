@@ -1,12 +1,14 @@
 import type { SlotSymbol } from '../game/types'
+import { SymbolGlyph } from './SymbolGlyph'
 
 type SlotFXProps = {
   mode: 'none' | 'win' | 'bigwin' | 'freespins' | 'expand' | 'scatter'
+  themeId?: string
   expandingSymbol?: SlotSymbol | null
   amount?: number
 }
 
-export function SlotFX({ mode, expandingSymbol, amount = 0 }: SlotFXProps) {
+export function SlotFX({ mode, themeId = '', expandingSymbol, amount = 0 }: SlotFXProps) {
   if (mode === 'none') return null
 
   return (
@@ -23,8 +25,8 @@ export function SlotFX({ mode, expandingSymbol, amount = 0 }: SlotFXProps) {
       {mode === 'expand' && expandingSymbol && (
         <div className="slot-fx-banner">
           <p className="slot-fx-kicker">SIMBOLO ESPANDENTE</p>
-          <h3>
-            <span aria-hidden="true">{expandingSymbol.glyph}</span> {expandingSymbol.label}
+          <h3 className="slot-fx-expand-symbol">
+            <SymbolGlyph symbol={expandingSymbol} themeId={themeId} />
           </h3>
         </div>
       )}

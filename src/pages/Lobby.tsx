@@ -63,14 +63,27 @@ export function Lobby() {
               {theme.name}
             </h2>
             <p className="relative mt-2 text-sm text-[var(--cream)]/75">{theme.tagline}</p>
-            <div className="relative mt-4 flex flex-wrap items-center gap-2 text-xl" aria-hidden="true">
-              <span className="book-badge">📖</span>
-              {theme.symbols
-                .filter((s) => s.kind === 'theme')
-                .slice(0, 4)
-                .map((symbol) => (
-                  <span key={symbol.id}>{symbol.glyph}</span>
-                ))}
+            <div className="relative mt-4 flex flex-wrap items-center gap-2" aria-hidden="true">
+              {theme.id === 'book-of-toro' ? (
+                <>
+                  <img className="lobby-thumb" src="/symbols/toro/toro-book.jpg" alt="" />
+                  <img className="lobby-thumb" src="/symbols/toro/toro-king.jpg" alt="" />
+                  <img className="lobby-thumb" src="/symbols/toro/toro-charge.jpg" alt="" />
+                  <img className="lobby-thumb" src="/symbols/toro/toro-leap.jpg" alt="" />
+                </>
+              ) : (
+                <>
+                  <span className="book-badge text-xl">📖</span>
+                  {theme.symbols
+                    .filter((s) => s.kind === 'theme')
+                    .slice(0, 4)
+                    .map((symbol) => (
+                      <span key={symbol.id} className="text-xl">
+                        {symbol.glyph}
+                      </span>
+                    ))}
+                </>
+              )}
             </div>
             <span
               className="relative mt-5 inline-flex border px-3 py-1.5 text-xs tracking-[0.16em] uppercase"

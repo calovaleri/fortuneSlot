@@ -201,7 +201,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         } as CSSProperties
       }
     >
-      <SlotFX mode={fx} expandingSymbol={expandingSymbol} amount={fxAmount} />
+      <SlotFX mode={fx} themeId={theme.id} expandingSymbol={expandingSymbol} amount={fxAmount} />
 
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3 border-b pb-3" style={{ borderColor: 'color-mix(in srgb, var(--slot-accent) 22%, transparent)' }}>
         <div>
@@ -216,9 +216,30 @@ export function SlotMachine({ theme }: SlotMachineProps) {
             {freeSpins}
           </p>
           {expandingSymbol && freeSpins > 0 && (
-            <p className="text-xs text-[var(--cream)]/70">
-              Expand: {expandingSymbol.glyph} {expandingSymbol.label}
-            </p>
+            <div className="mt-1 flex justify-center">
+              <span className="paytable-thumb" aria-label="Simbolo espandente">
+                {theme.id === 'book-of-toro' && expandingSymbol.kind !== 'letter' ? (
+                  <img
+                    src={
+                      expandingSymbol.id === 'cape'
+                        ? '/symbols/toro/toro-paw.jpg'
+                        : expandingSymbol.id === 'horn'
+                          ? '/symbols/toro/toro-head.jpg'
+                          : expandingSymbol.id === 'arena'
+                            ? '/symbols/toro/toro-charge.jpg'
+                            : expandingSymbol.id === 'matador'
+                              ? '/symbols/toro/toro-leap.jpg'
+                              : expandingSymbol.id === 'book'
+                                ? '/symbols/toro/toro-book.jpg'
+                                : '/symbols/toro/toro-king.jpg'
+                    }
+                    alt=""
+                  />
+                ) : (
+                  <span className="text-lg">{expandingSymbol.glyph}</span>
+                )}
+              </span>
+            </div>
           )}
         </div>
         <div className="text-right">
@@ -326,10 +347,26 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           </h3>
           <ul className="space-y-1 text-sm">
             {themeSymbols.map((symbol) => (
-              <li key={symbol.id} className="flex justify-between border-b border-white/5 py-1">
-                <span>
-                  <span className="mr-2" aria-hidden="true">{symbol.glyph}</span>
-                  {symbol.label}
+              <li key={symbol.id} className="flex items-center justify-between gap-2 border-b border-white/5 py-1">
+                <span className="paytable-thumb" aria-label={symbol.label}>
+                  {theme.id === 'book-of-toro' ? (
+                    <img
+                      src={
+                        symbol.id === 'cape'
+                          ? '/symbols/toro/toro-paw.jpg'
+                          : symbol.id === 'horn'
+                            ? '/symbols/toro/toro-head.jpg'
+                          : symbol.id === 'arena'
+                            ? '/symbols/toro/toro-charge.jpg'
+                          : symbol.id === 'matador'
+                            ? '/symbols/toro/toro-leap.jpg'
+                            : '/symbols/toro/toro-king.jpg'
+                      }
+                      alt=""
+                    />
+                  ) : (
+                    <span aria-hidden="true">{symbol.glyph}</span>
+                  )}
                 </span>
                 <span className="text-[var(--muted)]">×{symbol.payouts.join('/')}</span>
               </li>
@@ -341,8 +378,12 @@ export function SlotMachine({ theme }: SlotMachineProps) {
             Libro
           </h3>
           <p className="text-sm text-[var(--cream)]/85">
-            <span className="mr-2 text-xl" aria-hidden="true">{book.glyph}</span>
-            {book.label}: <strong>wild</strong> + <strong>scatter</strong>. 3+ libri = 10 free spins con simbolo espandente.
+            {theme.id === 'book-of-toro' ? (
+              <img className="paytable-book inline-block" src="/symbols/toro/toro-book.jpg" alt="" />
+            ) : (
+              <span className="mr-2 text-xl" aria-hidden="true">{book.glyph}</span>
+            )}{' '}
+            Wild + scatter. 3+ libri = 10 free spins con simbolo espandente.
           </p>
         </div>
       </div>

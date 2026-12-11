@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { buildStrip } from '../game/engine'
 import type { SlotSymbol, SlotTheme } from '../game/types'
+import { SymbolGlyph } from './SymbolGlyph'
 
 type ReelColumnProps = {
   theme: SlotTheme
@@ -49,11 +50,8 @@ export function ReelColumn({
         {phase === 'spin' ? (
           <div className="reel-strip is-spinning" aria-hidden="true">
             {[...blurStrip, ...blurStrip].map((symbol, index) => (
-              <div
-                key={`spin-${index}`}
-                className={`reel-cell ${symbol.kind}`}
-              >
-                <span className="reel-glyph">{symbol.glyph}</span>
+              <div key={`spin-${index}`} className={`reel-cell ${symbol.kind}`}>
+                <SymbolGlyph symbol={symbol} themeId={theme.id} compact />
               </div>
             ))}
           </div>
@@ -61,7 +59,7 @@ export function ReelColumn({
           <div className={`reel-strip ${phase === 'land' ? 'is-landing' : ''}`}>
             {symbols.map((symbol, row) => (
               <div
-                key={`${symbol.id}-${row}-${symbol.glyph}-${expanded}`}
+                key={`${symbol.id}-${row}-${expanded}`}
                 className={[
                   'reel-cell',
                   symbol.kind,
@@ -69,9 +67,9 @@ export function ReelColumn({
                   symbol.kind === 'book' ? 'is-book-pulse' : '',
                   expanded ? 'is-expand-cell' : '',
                 ].join(' ')}
+                aria-label={symbol.label}
               >
-                <span className="reel-glyph">{symbol.glyph}</span>
-                <span className="reel-name">{symbol.label}</span>
+                <SymbolGlyph symbol={symbol} themeId={theme.id} />
               </div>
             ))}
           </div>
