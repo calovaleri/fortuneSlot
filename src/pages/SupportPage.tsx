@@ -13,7 +13,7 @@ export function SupportPage() {
         <ul className="faq-list">
           <li>
             <strong>Perché non gira la slot?</strong>
-            <span>Serve registrazione, documenti inviati e almeno un versamento.</span>
+            <span>Serve registrazione, documenti inviati e almeno un versamento. Controlla anche Limiti e sessione.</span>
           </li>
           <li>
             <strong>Posso prelevare?</strong>
@@ -22,6 +22,14 @@ export function SupportPage() {
           <li>
             <strong>Il versamento è reale?</strong>
             <span>In questa demo è simulato in locale. Stripe si potrà collegare dopo.</span>
+          </li>
+          <li>
+            <strong>Dove vedo le giocate?</strong>
+            <span>Nella sezione Storico. Le notifiche arrivano in Notifiche.</span>
+          </li>
+          <li>
+            <strong>Come attivo una promo?</strong>
+            <span>Apri Promozioni e riscatta l’offerta o inserisci un codice.</span>
           </li>
         </ul>
       </main>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { AppNav } from '../components/AppNav'
 import { useAccount } from '../context/AccountContext'
 import { useCredits } from '../context/CreditsContext'
+import { useHub } from '../context/HubContext'
 import { formatEuro } from '../game/money'
 
 const AMOUNTS = [10, 20, 50, 100]
@@ -10,6 +11,7 @@ const AMOUNTS = [10, 20, 50, 100]
 export function DepositPage() {
   const { kycStatus, hasDeposited, deposits, recordDeposit } = useAccount()
   const { credits, addCredits } = useCredits()
+  const { trackDepositToday, pushNotification } = useHub()
   const [amount, setAmount] = useState(20)
   const [custom, setCustom] = useState('')
   const [doneMsg, setDoneMsg] = useState('')
@@ -29,8 +31,18 @@ export function DepositPage() {
       setError('Importo minimo €5.')
       return
     }
+    const limitCheck = trackDepositToday(resolved)
+    if (!limitCheck.ok) {
+      setError(limitCheck.reason ?? 'Limite deposito raggiunto.')
+      return
+    }
     recordDeposit({ amount: resolved, method: 'Simulazione carta', demo: true })
     addCredits(resolved)
+    pushNotification({
+      title: 'Versamento riuscito',
+      body: `Hai caricato ${formatEuro(resolved)} di bonus non prelevabile.`,
+      href: '/',
+    })
     setDoneMsg(`Versamento simulato di ${formatEuro(resolved)} accreditato come bonus non prelevabile.`)
     setCustom('')
   }

@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AppNav } from '../components/AppNav'
 import { useAccount } from '../context/AccountContext'
+import { useHub } from '../context/HubContext'
 
 export function VerifyPage() {
   const { kycStatus, kycDocName, submitKyc } = useAccount()
+  const { pushNotification } = useHub()
   const [docName, setDocName] = useState('')
   const [selfieName, setSelfieName] = useState('')
   const [error, setError] = useState('')
@@ -18,6 +20,11 @@ export function VerifyPage() {
       return
     }
     submitKyc({ docName, selfieName })
+    pushNotification({
+      title: 'Identità verificata',
+      body: 'Documenti ricevuti. Puoi procedere con un versamento.',
+      href: '/versamenti',
+    })
   }
 
   return (

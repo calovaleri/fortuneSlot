@@ -5,6 +5,8 @@ Sala con **25 slot** premium (5×3, 10 linee, free spins).
 Per giocare: **registrazione** → **verifica documenti** → **versamento**.
 Il **saldo è in euro** (bonus di gioco) e **non è prelevabile**. La pagina Prelievi esiste ma non esegue trasferimenti.
 
+Menu: Home, Verifica, Versamenti, Prelievi, Storico, Promo, Limiti, Notifiche, Profilo, Impostazioni, Supporto.
+
 ## Sale
 
 1. El Dorado del Toro  
