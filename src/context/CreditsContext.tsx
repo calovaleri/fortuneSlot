@@ -6,9 +6,9 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { STARTING_CREDITS } from '../game/symbols'
+import { STARTING_CREDITS } from '../game/types'
 
-const STORAGE_KEY = 'fortune-slot-credits'
+const STORAGE_KEY = 'fortune-hall-credits-v2'
 
 type CreditsContextValue = {
   credits: number
@@ -36,7 +36,7 @@ export function CreditsProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(STORAGE_KEY, String(credits))
     } catch {
-      // ignore quota / private mode
+      // ignore
     }
   }, [credits])
 
