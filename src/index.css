@@ -162,28 +162,167 @@ button { font: inherit; cursor: pointer; }
   color: color-mix(in srgb, var(--cream) 90%, transparent);
 }
 
-.bet-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.4rem;
-  margin-bottom: 0.7rem;
+.bet-control {
+  position: relative;
+  margin: 0 auto 0.85rem;
+  width: min(100%, 280px);
+  text-align: center;
 }
 
-.bet-chip {
-  min-width: 3.2rem;
-  border: 1px solid color-mix(in srgb, var(--slot-accent) 35%, transparent);
+.bet-control-label {
+  margin: 0 0 0.35rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.bet-control-row {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.bet-lever,
+.bet-value {
+  border: 1px solid color-mix(in srgb, var(--slot-accent) 45%, transparent);
+  background: rgba(0,0,0,0.35);
+  color: var(--cream);
+  min-height: 48px;
+}
+
+.bet-lever {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.bet-value {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: var(--slot-accent-soft);
+}
+
+.bet-lever:disabled,
+.bet-value:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bet-popover {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  width: min(92vw, 320px);
+  max-height: 220px;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.3rem;
+  padding: 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--slot-accent) 50%, transparent);
+  background: rgba(8, 6, 4, 0.96);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+}
+
+.bet-popover button {
+  border: 1px solid color-mix(in srgb, var(--slot-accent) 25%, transparent);
   background: transparent;
   color: var(--cream);
-  padding: 0.45rem 0.7rem;
-  font-weight: 600;
+  padding: 0.4rem 0.2rem;
+  font-size: 0.78rem;
 }
 
-.bet-chip.is-active {
+.bet-popover button.is-active {
   background: var(--slot-accent);
-  border-color: var(--slot-accent);
   color: #120a04;
+  border-color: var(--slot-accent);
 }
+
+.events-panel {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid color-mix(in srgb, var(--slot-accent) 20%, transparent);
+}
+
+.events-panel h3 {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--slot-accent);
+}
+
+.events-panel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.events-panel li {
+  display: grid;
+  gap: 0.1rem;
+  font-size: 0.8rem;
+}
+
+.events-panel li strong {
+  color: var(--slot-accent-soft);
+}
+
+.events-panel li span {
+  color: var(--muted);
+}
+
+.frame-neon .temple-frame {
+  border-color: #2ee6a6;
+  box-shadow: 0 0 28px rgba(46, 230, 166, 0.28), inset 0 0 30px rgba(0,0,0,0.65);
+}
+
+.frame-ice .temple-frame {
+  border-color: #9fd8ff;
+  background: linear-gradient(180deg, rgba(20, 40, 60, 0.95), rgba(6, 10, 18, 0.98));
+}
+
+.frame-wood .temple-frame {
+  border-color: #8b5a2b;
+  background: linear-gradient(180deg, rgba(40, 24, 12, 0.95), rgba(10, 6, 4, 0.98));
+}
+
+.frame-metal .temple-frame {
+  border-color: #a8b4c4;
+  background: linear-gradient(180deg, rgba(28, 32, 40, 0.95), rgba(8, 8, 12, 0.98));
+}
+
+.frame-ocean .temple-frame {
+  border-color: #3ec6d4;
+  background: linear-gradient(180deg, rgba(8, 30, 40, 0.95), rgba(4, 10, 16, 0.98));
+}
+
+.frame-ember .temple-frame {
+  border-color: #e07a3e;
+  background: linear-gradient(180deg, rgba(40, 16, 8, 0.95), rgba(10, 4, 2, 0.98));
+}
+
+.frame-neon .glyph-art.theme,
+.frame-neon .glyph-art.book { filter: saturate(1.25) contrast(1.05); }
+.frame-ice .glyph-art.theme,
+.frame-ice .glyph-art.book { filter: saturate(0.9) brightness(1.08) contrast(1.05); }
+.frame-wood .glyph-art.theme,
+.frame-wood .glyph-art.book { filter: sepia(0.2) saturate(1.05); }
+.frame-ocean .glyph-art.theme,
+.frame-ocean .glyph-art.book { filter: saturate(1.15) brightness(1.05); }
+.frame-ember .glyph-art.theme,
+.frame-ember .glyph-art.book { filter: sepia(0.22) saturate(1.2); }
+.frame-metal .glyph-art.theme,
+.frame-metal .glyph-art.book { filter: grayscale(0.12) contrast(1.1); }
+.frame-temple .glyph-art.theme,
+.frame-temple .glyph-art.book { filter: saturate(1.08) contrast(1.04); }
 
 .action-row {
   display: flex;

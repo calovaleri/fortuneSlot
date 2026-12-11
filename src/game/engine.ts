@@ -133,10 +133,48 @@ export function chooseExpandingSymbol(theme: SlotTheme, random = Math.random): S
   return pool[Math.floor(random() * pool.length)]
 }
 
+export function applyMysteryMerge(grid: Grid, theme: SlotTheme, random = Math.random): Grid {
+  const target = pickSymbol(theme.symbols.filter((s) => s.kind !== 'book'))
+  const next = grid.map((reel) => reel.map((cell) => cell))
+  let changes = 0
+  for (let reel = 0; reel < REEL_COUNT; reel += 1) {
+    for (let row = 0; row < ROW_COUNT; row += 1) {
+      if (random() < 0.28) {
+        next[reel][row] = target
+        changes += 1
+      }
+    }
+  }
+  return changes > 0 ? next : grid
+}
+
+export function applyStickyWilds(grid: Grid, theme: SlotTheme, count: number, random = Math.random): Grid {
+  const wild =
+    theme.symbols.find((s) => s.id === 'wild') ??
+    theme.symbols.find((s) => s.kind === 'book')!
+  const next = grid.map((reel) => reel.map((cell) => cell))
+  const spots: Array<[number, number]> = []
+  for (let reel = 0; reel < REEL_COUNT; reel += 1) {
+    for (let row = 0; row < ROW_COUNT; row += 1) spots.push([reel, row])
+  }
+  for (let i = spots.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1))
+    ;[spots[i], spots[j]] = [spots[j], spots[i]]
+  }
+  spots.slice(0, count).forEach(([reel, row]) => {
+    next[reel][row] = wild
+  })
+  return next
+}
+
 export function resolveSpin(
   theme: SlotTheme,
   bet: number,
-  options?: { expandingSymbol?: SlotSymbol | null },
+  options?: {
+    expandingSymbol?: SlotSymbol | null
+    mysteryMerge?: boolean
+    stickyWilds?: number
+  },
 ): SpinOutcome {
   const baseGrid = spinGrid(theme)
   const expandingSymbol = options?.expandingSymbol ?? null
@@ -144,8 +182,15 @@ export function resolveSpin(
   let displayGrid = baseGrid
   let expandedReels: number[] = []
 
+  if (options?.mysteryMerge) {
+    displayGrid = applyMysteryMerge(displayGrid, theme)
+  }
+  if (options?.stickyWilds && options.stickyWilds > 0) {
+    displayGrid = applyStickyWilds(displayGrid, theme, options.stickyWilds)
+  }
+
   if (expandingSymbol) {
-    const expanded = applyExpansion(baseGrid, expandingSymbol)
+    const expanded = applyExpansion(displayGrid, expandingSymbol)
     displayGrid = expanded.grid
     expandedReels = expanded.expandedReels
   }

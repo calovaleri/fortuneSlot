@@ -17,7 +17,7 @@ export function Lobby() {
           FORTUNE HALL
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-sm text-[var(--cream)]/80 sm:text-base">
-          Scegli una sala e gioca. Il saldo è in euro per il prototipo e non è prelevabile.
+          Scegli un gioco. Saldo in euro (non prelevabile). Ogni titolo ha eventi diversi.
         </p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-sm">
           <span className="border border-[var(--gold)]/40 px-3 py-1.5 text-[var(--gold-soft)]">
@@ -52,11 +52,8 @@ export function Lobby() {
                 className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full opacity-40 blur-2xl transition group-hover:opacity-75"
                 style={{ background: theme.accent }}
               />
-              <p className="relative text-[11px] tracking-[0.2em] uppercase" style={{ color: theme.accentSoft }}>
-                Sala {index + 1}/15
-              </p>
               <h2
-                className="relative mt-2 font-[family-name:var(--font-display)] text-xl tracking-[0.06em] sm:text-2xl"
+                className="relative font-[family-name:var(--font-display)] text-xl tracking-[0.06em] sm:text-2xl"
                 style={{ color: theme.accent }}
               >
                 {theme.name}
