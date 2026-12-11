@@ -2,7 +2,8 @@
 
 Sala con **25 slot** premium (5×3, 10 linee, free spins).
 
-Il **saldo è in euro** per il prototipo e **non è prelevabile**.
+Per giocare: **registrazione** → **verifica documenti** → **versamento**.
+Il **saldo è in euro** (bonus di gioco) e **non è prelevabile**. La pagina Prelievi esiste ma non esegue trasferimenti.
 
 ## Sale
 

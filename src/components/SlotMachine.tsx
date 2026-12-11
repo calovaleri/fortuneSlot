@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { Link } from 'react-router-dom'
+import { useAccount } from '../context/AccountContext'
 import { useCredits } from '../context/CreditsContext'
 import { resolveArt } from '../game/artMap'
 import {
@@ -40,6 +42,7 @@ const LINE_NUMBERS_RIGHT = [6, 7, 8, 9, 10]
 
 export function SlotMachine({ theme }: SlotMachineProps) {
   const { credits, setCredits } = useCredits()
+  const { canPlay, playBlockReason, kycStatus, hasDeposited, registered } = useAccount()
   const [bet, setBet] = useState(1)
   const [turbo, setTurbo] = useState(false)
   const [grid, setGrid] = useState<Grid>(() => emptyGrid(theme))
@@ -255,6 +258,11 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     const inGratis = autoSpinLeft > 0 && freeSpins <= 0
     const freePlay = inFeature || inGratis
 
+    if (!freePlay && !canPlay) {
+      setMessage(playBlockReason ?? 'Completa registrazione, documenti e versamento.')
+      return
+    }
+
     if (!freePlay && credits < bet) {
       setMessage('Saldo insufficiente.')
       return
@@ -308,15 +316,20 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     expandingSymbol,
     setCredits,
     clearFxSoon,
+    canPlay,
+    playBlockReason,
   ])
 
   useEffect(() => {
     if (spinning || autoSpinLeft <= 0) return
+    if (!canPlay && freeSpins <= 0) return
     const t = window.setTimeout(() => spin(), turboActive ? 450 : 1400)
     return () => window.clearTimeout(t)
-  }, [spinning, autoSpinLeft, spin, lastWin, fx, turboActive])
+  }, [spinning, autoSpinLeft, spin, lastWin, fx, turboActive, canPlay, freeSpins])
 
-  const canSpin = !spinning && (freeSpins > 0 || autoSpinLeft > 0 || credits >= bet)
+  const canSpin =
+    !spinning &&
+    (freeSpins > 0 || autoSpinLeft > 0 || (canPlay && credits >= bet))
   const letterSymbols = theme.symbols.filter((s) => s.kind === 'letter')
   const themeSymbols = theme.symbols.filter((s) => s.kind === 'theme')
   const book = theme.symbols.find((s) => s.kind === 'book')!
@@ -409,7 +422,18 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         {message}
       </p>
 
-      <BetControl value={bet} disabled={spinning || freeSpins > 0} onChange={setBet} />
+      {!canPlay && freeSpins <= 0 ? (
+        <div className="play-gate">
+          <p>{playBlockReason}</p>
+          <div className="play-gate-links">
+            {!registered ? <Link to="/registrati">Registrati</Link> : null}
+            {kycStatus === 'none' ? <Link to="/verifica">Verifica identità</Link> : null}
+            {!hasDeposited ? <Link to="/versamenti">Versamenti</Link> : null}
+          </div>
+        </div>
+      ) : null}
+
+      <BetControl value={bet} disabled={spinning || freeSpins > 0 || !canPlay} onChange={setBet} />
 
       <div className="action-row">
         <button type="button" className="spin-book" disabled={!canSpin} onClick={spin}>

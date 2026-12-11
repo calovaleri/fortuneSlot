@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
+import { AppNav } from '../components/AppNav'
 import { SlotMachine } from '../components/SlotMachine'
 import { getTheme } from '../game/themes'
 
@@ -20,7 +21,11 @@ export function SlotPage() {
       className="relative mx-auto flex min-h-svh w-full max-w-5xl flex-col"
       style={{ backgroundImage: theme.backdrop, backgroundAttachment: 'fixed' }}
     >
-      <header className="rise-in px-4 pt-8 text-center sm:pt-10">
+      <div className="px-4 pt-2">
+        <AppNav />
+      </div>
+
+      <header className="rise-in px-4 pt-4 text-center sm:pt-6">
         <Link
           to="/"
           className="mb-4 inline-flex text-xs tracking-[0.22em] text-[var(--muted)] uppercase transition hover:text-[var(--gold-soft)]"

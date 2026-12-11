@@ -6,14 +6,14 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { STARTING_BALANCE } from '../game/types'
 
-const STORAGE_KEY = 'fortune-hall-balance-eur-v1'
+/** Saldo parte da 0: si gioca solo dopo un versamento */
+const STORAGE_KEY = 'fortune-hall-balance-eur-v2'
 
 type CreditsContextValue = {
   credits: number
   setCredits: (value: number | ((prev: number) => number)) => void
-  resetCredits: () => void
+  addCredits: (amount: number) => void
 }
 
 const CreditsContext = createContext<CreditsContextValue | null>(null)
@@ -21,11 +21,11 @@ const CreditsContext = createContext<CreditsContextValue | null>(null)
 function readBalance(): number {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return STARTING_BALANCE
+    if (!raw) return 0
     const parsed = Number(raw)
-    return Number.isFinite(parsed) && parsed >= 0 ? parsed : STARTING_BALANCE
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0
   } catch {
-    return STARTING_BALANCE
+    return 0
   }
 }
 
@@ -44,7 +44,8 @@ export function CreditsProvider({ children }: { children: ReactNode }) {
     () => ({
       credits,
       setCredits,
-      resetCredits: () => setCredits(STARTING_BALANCE),
+      addCredits: (amount: number) =>
+        setCredits((prev) => Number((prev + amount).toFixed(2))),
     }),
     [credits],
   )
