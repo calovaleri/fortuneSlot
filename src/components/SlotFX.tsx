@@ -1,3 +1,4 @@
+import { formatEuro } from '../game/money'
 import type { SlotSymbol } from '../game/types'
 import { SymbolGlyph } from './SymbolGlyph'
 
@@ -39,7 +40,7 @@ export function SlotFX({ mode, themeId = '', expandingSymbol, amount = 0 }: Slot
       {(mode === 'win' || mode === 'bigwin') && (
         <div className="slot-fx-banner">
           <p className="slot-fx-kicker">{mode === 'bigwin' ? 'BIG WIN' : 'VINCITA'}</p>
-          <h3>+{amount}</h3>
+          <h3>+{formatEuro(amount)}</h3>
         </div>
       )}
     </div>

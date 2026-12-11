@@ -1,31 +1,32 @@
-# Fortune Hall — Book Style
+# Fortune Hall
 
-15 slot in stile **Book of Ra / Book of Toro**:
+Sala con **15 slot** premium (5×3, 10 linee, free spins).
 
-- Griglia **5×3**
-- **10 payline**
-- Lettere `10 J Q K A` + simboli a tema
-- **Libro** = wild + scatter
-- **3+ libri** → 10 free spins con simbolo espandente
-- Animazioni: rulli, libri, espansioni, big win, free spins
+Il **saldo è in euro** per il prototipo e **non è prelevabile**.
 
 ## Sale
 
-1. Book of Toro (in evidenza)  
-2. Book of Jungle  
-3. Book of Pharaoh  
-4. Book of Vikings  
-5. Book of West  
-6. Book of Ocean  
-7. Book of Circus  
-8. Book of Sakura  
-9. Book of Mines  
-10. Book of Vegas  
-11. Book of Forest  
-12. Book of Olympus  
-13. Book of Cosmos  
-14. Book of Pirates  
-15. Book of Ice  
+1. El Dorado del Toro  
+2. Cuore di Smeraldo  
+3. Occhio di Ra  
+4. Saga dei Ghiacci  
+5. Mezzogiorno Rosso  
+6. Sirena di Corallo  
+7. Tenda Cremisi  
+8. Petalo di Katana  
+9. Vena Imperiale  
+10. Medianotte Neon  
+11. Luna delle Streghe  
+12. Trono di Zeus  
+13. Nebulosa Nera  
+14. Marea del Kraken  
+15. Regina Boreale  
+
+## Controlli
+
+- Puntata in euro  
+- Pulsante **Veloce** per spin più rapidi  
+- Free spins con simbolo espandente  
 
 ## Avvio
 
@@ -34,12 +35,10 @@ npm install
 npm run dev
 ```
 
-## Render
+## Build / Render
 
 ```bash
 npm install && npm run build
 ```
 
-Publish directory: `dist` · rewrite SPA `/* → /index.html`
-
-Bonus virtuali non prelevabili.
+Publish directory: `dist`

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useCredits } from '../context/CreditsContext'
 import { resolveArt, THEME_ART } from '../game/artMap'
+import { formatEuro } from '../game/money'
 import { SLOT_THEMES } from '../game/themes'
 
 export function Lobby() {
@@ -10,25 +11,24 @@ export function Lobby() {
     <div className="relative mx-auto flex min-h-svh w-full max-w-6xl flex-col px-4 pb-10">
       <header className="rise-in pt-8 text-center sm:pt-12">
         <p className="mb-2 text-xs tracking-[0.35em] text-[var(--muted)] uppercase">
-          Stile Book premium · 5×3 · 10 linee
+          15 sale · 5×3 · saldo in euro
         </p>
         <h1 className="font-[family-name:var(--font-display)] text-4xl font-black tracking-[0.12em] text-[var(--gold)] sm:text-6xl">
           FORTUNE HALL
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-sm text-[var(--cream)]/80 sm:text-base">
-          Tutte le sale hanno grafica Book-style: lettere gemma, personaggi illustrati, cornice dorata.
-          Niente nomi sotto i simboli.
+          Scegli una sala e gioca. Il saldo è in euro per il prototipo e non è prelevabile.
         </p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-sm">
           <span className="border border-[var(--gold)]/40 px-3 py-1.5 text-[var(--gold-soft)]">
-            Crediti: <strong>{credits}</strong>
+            Saldo: <strong>{formatEuro(credits)}</strong>
           </span>
           <button
             type="button"
             onClick={resetCredits}
             className="border border-[var(--panel-edge)] px-3 py-1.5 text-[var(--muted)] transition hover:border-[var(--gold)]/50 hover:text-[var(--cream)]"
           >
-            Ripristina crediti
+            Reset saldo
           </button>
         </div>
       </header>
@@ -41,7 +41,7 @@ export function Lobby() {
             <Link
               key={theme.id}
               to={`/slot/${theme.id}`}
-              className={`game-card group relative overflow-hidden border p-4 transition duration-300 hover:-translate-y-1 ${index === 0 ? 'featured-card' : ''}`}
+              className="game-card group relative overflow-hidden border p-4 transition duration-300 hover:-translate-y-1"
               style={{
                 borderColor: `color-mix(in srgb, ${theme.accent} 50%, transparent)`,
                 background: theme.backdrop,
@@ -52,16 +52,8 @@ export function Lobby() {
                 className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full opacity-40 blur-2xl transition group-hover:opacity-75"
                 style={{ background: theme.accent }}
               />
-              {index === 0 && (
-                <span
-                  className="relative mb-2 inline-block border px-2 py-0.5 text-[10px] tracking-[0.2em] uppercase"
-                  style={{ borderColor: theme.accent, color: theme.accentSoft }}
-                >
-                  In evidenza
-                </span>
-              )}
               <p className="relative text-[11px] tracking-[0.2em] uppercase" style={{ color: theme.accentSoft }}>
-                Book {index + 1}/15
+                Sala {index + 1}/15
               </p>
               <h2
                 className="relative mt-2 font-[family-name:var(--font-display)] text-xl tracking-[0.06em] sm:text-2xl"
@@ -80,7 +72,7 @@ export function Lobby() {
                 className="relative mt-5 inline-flex border px-3 py-1.5 text-xs tracking-[0.16em] uppercase"
                 style={{ borderColor: theme.accent, color: theme.accentSoft }}
               >
-                Apri il libro
+                Entra
               </span>
             </Link>
           )
@@ -88,7 +80,7 @@ export function Lobby() {
       </section>
 
       <footer className="mt-auto pt-10 text-center text-xs text-[var(--muted)]">
-        Prototipo dimostrativo. Bonus virtuali non prelevabili.
+        Prototipo dimostrativo. Saldo in euro non prelevabile.
       </footer>
     </div>
   )

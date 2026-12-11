@@ -23,7 +23,7 @@ export function SlotPage() {
           ← Torna alla sala
         </Link>
         <p className="mb-2 text-[11px] tracking-[0.28em] uppercase" style={{ color: theme.accentSoft }}>
-          Book-style slot
+          Slot · saldo in euro
         </p>
         <h1
           className="font-[family-name:var(--font-display)] text-3xl font-black tracking-[0.08em] sm:text-5xl"
@@ -39,7 +39,7 @@ export function SlotPage() {
       </main>
 
       <footer className="px-4 pb-8 text-center text-xs text-[var(--muted)]">
-        5×3 · 10 payline · Libro wild/scatter · free spins con espansione
+        5×3 · 10 payline · free spins · saldo non prelevabile
       </footer>
     </div>
   )

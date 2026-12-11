@@ -7,6 +7,7 @@ import {
   resolveSpin,
   type SpinOutcome,
 } from '../game/engine'
+import { formatEuro } from '../game/money'
 import type { Grid, SlotSymbol, SlotTheme } from '../game/types'
 import { BET_OPTIONS, REEL_COUNT } from '../game/types'
 import { ReelColumn } from './ReelColumn'
@@ -24,11 +25,12 @@ const LINE_NUMBERS_RIGHT = [6, 7, 8, 9, 10]
 
 export function SlotMachine({ theme }: SlotMachineProps) {
   const { credits, setCredits, resetCredits } = useCredits()
-  const [bet, setBet] = useState<(typeof BET_OPTIONS)[number]>(25)
+  const [bet, setBet] = useState<(typeof BET_OPTIONS)[number]>(1)
+  const [turbo, setTurbo] = useState(false)
   const [grid, setGrid] = useState<Grid>(() => emptyGrid(theme))
   const [spinning, setSpinning] = useState(false)
   const [stoppedReels, setStoppedReels] = useState<number[]>([])
-  const [message, setMessage] = useState('5 rulli · 10 linee · Libro = wild + scatter')
+  const [message, setMessage] = useState('5 rulli · 10 linee · saldo in euro (non prelevabile)')
   const [lastWin, setLastWin] = useState(0)
   const [highlight, setHighlight] = useState<Array<{ reel: number; row: number }>>([])
   const [expandedReels, setExpandedReels] = useState<number[]>([])
@@ -53,20 +55,24 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     setExpandingSymbol(null)
     setFx('none')
     setAutoSpinLeft(0)
-    setMessage(`${theme.name} — stile Book premium`)
+    setMessage(`${theme.name} — saldo in euro, non prelevabile`)
   }, [theme])
 
   const stopDelays = useMemo(
-    () => Array.from({ length: REEL_COUNT }, (_, i) => 800 + i * 320),
-    [],
+    () =>
+      Array.from({ length: REEL_COUNT }, (_, i) =>
+        turbo ? 220 + i * 90 : 800 + i * 320,
+      ),
+    [turbo],
   )
 
   const clearFxSoon = useCallback((ms = 1800) => {
-    window.setTimeout(() => setFx('none'), ms)
-  }, [])
+    window.setTimeout(() => setFx('none'), turbo ? Math.max(400, ms * 0.45) : ms)
+  }, [turbo])
 
   const finishSpin = useCallback(
     (outcome: SpinOutcome) => {
+      const expandWait = turbo ? 320 : 900
       const applyResult = () => {
         setGrid(outcome.displayGrid)
         setExpandedReels(outcome.expandedReels)
@@ -79,11 +85,15 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           setFx(big ? 'bigwin' : 'win')
           setFxAmount(outcome.totalWin)
           clearFxSoon(big ? 2400 : 1600)
-          setMessage(big ? `BIG WIN! +${outcome.totalWin}` : `Vincita: +${outcome.totalWin}`)
+          setMessage(
+            big
+              ? `BIG WIN! +${formatEuro(outcome.totalWin)}`
+              : `Vincita: +${formatEuro(outcome.totalWin)}`,
+          )
         } else if (outcome.freeSpinsTriggered) {
-          setMessage('Free spins attivati dal Libro!')
+          setMessage('Free spins attivati!')
         } else {
-          setMessage('Nessuna linea. Cerca i Libri.')
+          setMessage('Nessuna linea. Ritenta.')
         }
 
         if (outcome.freeSpinsTriggered > 0) {
@@ -95,7 +105,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           window.setTimeout(() => {
             setFx('expand')
             clearFxSoon(2000)
-          }, 900)
+          }, turbo ? 350 : 900)
           setAutoSpinLeft((n) => n + outcome.freeSpinsTriggered)
         }
       }
@@ -109,12 +119,12 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         window.setTimeout(() => {
           setExpandingAnim(false)
           applyResult()
-        }, 900)
+        }, expandWait)
       } else {
         applyResult()
       }
     },
-    [bet, clearFxSoon, setCredits, theme],
+    [bet, clearFxSoon, setCredits, theme, turbo],
   )
 
   useEffect(() => {
@@ -135,7 +145,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     if (spinning) return
     const inFree = freeSpins > 0
     if (!inFree && credits < bet) {
-      setMessage('Crediti insufficienti.')
+      setMessage('Saldo insufficiente.')
       return
     }
 
@@ -167,9 +177,9 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
   useEffect(() => {
     if (spinning || autoSpinLeft <= 0 || freeSpins <= 0) return
-    const t = window.setTimeout(() => spin(), 1400)
+    const t = window.setTimeout(() => spin(), turbo ? 450 : 1400)
     return () => window.clearTimeout(t)
-  }, [spinning, autoSpinLeft, freeSpins, spin, lastWin, fx])
+  }, [spinning, autoSpinLeft, freeSpins, spin, lastWin, fx, turbo])
 
   const canSpin = !spinning && (freeSpins > 0 || credits >= bet)
   const letterSymbols = theme.symbols.filter((s) => s.kind === 'letter')
@@ -199,8 +209,8 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
       <div className="hud-row">
         <div>
-          <p className="hud-label">Crediti</p>
-          <p className="hud-value">{credits}</p>
+          <p className="hud-label">Saldo</p>
+          <p className="hud-value">{formatEuro(credits)}</p>
         </div>
         <div className="text-center">
           <p className="hud-label">Free spins</p>
@@ -215,7 +225,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         </div>
         <div className="text-right">
           <p className="hud-label">Vincita</p>
-          <p className="hud-value win">{lastWin}</p>
+          <p className="hud-value win">{formatEuro(lastWin)}</p>
         </div>
       </div>
 
@@ -268,7 +278,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
               onClick={() => setBet(value)}
               className={`bet-chip ${active ? 'is-active' : ''}`}
             >
-              {value}
+              {formatEuro(value)}
             </button>
           )
         })}
@@ -280,6 +290,14 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         </button>
         <button
           type="button"
+          className={`turbo-btn ${turbo ? 'is-active' : ''}`}
+          disabled={spinning}
+          onClick={() => setTurbo((value) => !value)}
+        >
+          {turbo ? 'Veloce ON' : 'Veloce'}
+        </button>
+        <button
+          type="button"
           className="reset-btn"
           disabled={spinning}
           onClick={() => {
@@ -288,10 +306,10 @@ export function SlotMachine({ theme }: SlotMachineProps) {
             setFreeSpins(0)
             setExpandingSymbol(null)
             setAutoSpinLeft(0)
-            setMessage('Crediti ripristinati.')
+            setMessage('Saldo ripristinato a €100,00.')
           }}
         >
-          Ripristina
+          Reset saldo
         </button>
       </div>
 

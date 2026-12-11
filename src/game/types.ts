@@ -32,8 +32,8 @@ export type Grid = SlotSymbol[][]
 export const REEL_COUNT = 5
 export const ROW_COUNT = 3
 export const FREE_SPINS_AWARD = 10
-export const BET_OPTIONS = [10, 25, 50, 100, 250] as const
-export const STARTING_CREDITS = 2500
+export const BET_OPTIONS = [0.5, 1, 2, 5, 10] as const
+export const STARTING_BALANCE = 100
 export const SYMBOL_HEIGHT = 88
 
 /** 10 paylines Book-style (5×3) */

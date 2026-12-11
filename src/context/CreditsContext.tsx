@@ -6,9 +6,9 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { STARTING_CREDITS } from '../game/types'
+import { STARTING_BALANCE } from '../game/types'
 
-const STORAGE_KEY = 'fortune-hall-credits-v2'
+const STORAGE_KEY = 'fortune-hall-balance-eur-v1'
 
 type CreditsContextValue = {
   credits: number
@@ -18,19 +18,19 @@ type CreditsContextValue = {
 
 const CreditsContext = createContext<CreditsContextValue | null>(null)
 
-function readCredits(): number {
+function readBalance(): number {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return STARTING_CREDITS
+    if (!raw) return STARTING_BALANCE
     const parsed = Number(raw)
-    return Number.isFinite(parsed) && parsed >= 0 ? parsed : STARTING_CREDITS
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : STARTING_BALANCE
   } catch {
-    return STARTING_CREDITS
+    return STARTING_BALANCE
   }
 }
 
 export function CreditsProvider({ children }: { children: ReactNode }) {
-  const [credits, setCredits] = useState(readCredits)
+  const [credits, setCredits] = useState(readBalance)
 
   useEffect(() => {
     try {
@@ -44,7 +44,7 @@ export function CreditsProvider({ children }: { children: ReactNode }) {
     () => ({
       credits,
       setCredits,
-      resetCredits: () => setCredits(STARTING_CREDITS),
+      resetCredits: () => setCredits(STARTING_BALANCE),
     }),
     [credits],
   )
