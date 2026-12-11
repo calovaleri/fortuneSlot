@@ -1,6 +1,6 @@
 # Fortune Hall
 
-Sala con **15 slot** premium (5×3, 10 linee, free spins).
+Sala con **25 slot** premium (5×3, 10 linee, free spins).
 
 Il **saldo è in euro** per il prototipo e **non è prelevabile**.
 
@@ -21,11 +21,22 @@ Il **saldo è in euro** per il prototipo e **non è prelevabile**.
 13. Nebulosa Nera  
 14. Marea del Kraken  
 15. Regina Boreale  
+16. Drago Cremisi  
+17. Valle dei Lupi  
+18. Città di Rame  
+19. Isola del Miraggio  
+20. Cattedrale d’Ombra  
+21. Orizzonte di Marte  
+22. Mercato delle Spezie  
+23. Grotta degli Specchi  
+24. Stazione Fantasma  
+25. Giardino di Giada  
 
 ## Controlli
 
 - Puntata in euro  
-- Pulsante **Veloce** per spin più rapidi  
+- Pulsante **Veloce** per spin più rapidi (disattivato durante i free spins)  
+- Legenda chiusa all’apertura della sala  
 - Free spins con simbolo espandente  
 
 ## Avvio

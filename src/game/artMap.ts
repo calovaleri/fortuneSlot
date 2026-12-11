@@ -99,6 +99,66 @@ export const THEME_ART: Record<string, Record<string, string>> = {
     crystal: '/symbols/ice/ice-crystal.jpg',
     book: '/symbols/ice/ice-book.jpg',
   },
+  'book-of-dragon': {
+    boss: '/symbols/dragon/dragon-boss.jpg',
+    lantern: '/symbols/dragon/dragon-lantern.jpg',
+    seal: '/symbols/dragon/dragon-seal.jpg',
+    book: '/symbols/dragon/dragon-book.jpg',
+  },
+  'book-of-wolves': {
+    alpha: '/symbols/wolves/wolves-alpha.jpg',
+    moon: '/symbols/wolves/wolves-moon.jpg',
+    claw: '/symbols/wolves/wolves-claw.jpg',
+    book: '/symbols/wolves/wolves-book.jpg',
+  },
+  'book-of-copper': {
+    inventor: '/symbols/copper/copper-inventor.jpg',
+    gear: '/symbols/copper/copper-gear.jpg',
+    valve: '/symbols/copper/copper-valve.jpg',
+    book: '/symbols/copper/copper-book.jpg',
+  },
+  'book-of-mirage': {
+    goddess: '/symbols/mirage/mirage-goddess.jpg',
+    drink: '/symbols/mirage/mirage-drink.jpg',
+    sun: '/symbols/mirage/mirage-sun.jpg',
+    book: '/symbols/mirage/mirage-book.jpg',
+  },
+  'book-of-cathedral': {
+    saint: '/symbols/cathedral/cathedral-saint.jpg',
+    rose: '/symbols/cathedral/cathedral-rose.jpg',
+    bell: '/symbols/cathedral/cathedral-bell.jpg',
+    book: '/symbols/cathedral/cathedral-book.jpg',
+  },
+  'book-of-mars': {
+    explorer: '/symbols/mars/mars-explorer.jpg',
+    rover: '/symbols/mars/mars-rover.jpg',
+    crystal: '/symbols/mars/mars-crystal.jpg',
+    book: '/symbols/mars/mars-book.jpg',
+  },
+  'book-of-spice': {
+    merchant: '/symbols/spice/spice-merchant.jpg',
+    jar: '/symbols/spice/spice-jar.jpg',
+    cinnamon: '/symbols/spice/spice-cinnamon.jpg',
+    book: '/symbols/spice/spice-book.jpg',
+  },
+  'book-of-mirrors': {
+    mask: '/symbols/mirrors/mirrors-mask.jpg',
+    glass: '/symbols/mirrors/mirrors-glass.jpg',
+    prism: '/symbols/mirrors/mirrors-prism.jpg',
+    book: '/symbols/mirrors/mirrors-book.jpg',
+  },
+  'book-of-station': {
+    conductor: '/symbols/station/station-conductor.jpg',
+    train: '/symbols/station/station-train.jpg',
+    watch: '/symbols/station/station-watch.jpg',
+    book: '/symbols/station/station-book.jpg',
+  },
+  'book-of-jade': {
+    emperor: '/symbols/jade/jade-emperor.jpg',
+    phoenix: '/symbols/jade/jade-phoenix.jpg',
+    seal: '/symbols/jade/jade-seal.jpg',
+    book: '/symbols/jade/jade-book.jpg',
+  },
 }
 
 export function resolveArt(themeId: string, symbolId: string): string | null {

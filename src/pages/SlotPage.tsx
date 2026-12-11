@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { SlotMachine } from '../components/SlotMachine'
 import { getTheme } from '../game/themes'
@@ -5,6 +6,10 @@ import { getTheme } from '../game/themes'
 export function SlotPage() {
   const { slotId } = useParams()
   const theme = slotId ? getTheme(slotId) : undefined
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [slotId])
 
   if (!theme) {
     return <Navigate to="/" replace />
@@ -34,7 +39,11 @@ export function SlotPage() {
         <p className="mx-auto mt-2 max-w-xl text-sm text-[var(--cream)]/80">{theme.tagline}</p>
       </header>
 
-      <main className="rise-in flex flex-1 flex-col items-center justify-center px-3 py-8 sm:px-4" style={{ animationDelay: '50ms' }}>
+      <main
+        id="slot-machine"
+        className="rise-in flex flex-1 flex-col items-center justify-start px-3 py-6 sm:px-4 sm:py-8"
+        style={{ animationDelay: '50ms' }}
+      >
         <SlotMachine theme={theme} />
       </main>
 

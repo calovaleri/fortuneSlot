@@ -11,7 +11,7 @@ export function Lobby() {
     <div className="relative mx-auto flex min-h-svh w-full max-w-6xl flex-col px-4 pb-10">
       <header className="rise-in pt-8 text-center sm:pt-12">
         <p className="mb-2 text-xs tracking-[0.35em] text-[var(--muted)] uppercase">
-          15 mondi · saldo in euro
+          25 mondi · saldo in euro
         </p>
         <h1 className="font-[family-name:var(--font-display)] text-4xl font-black tracking-[0.12em] text-[var(--gold)] sm:text-6xl">
           FORTUNE HALL

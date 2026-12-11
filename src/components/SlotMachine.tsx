@@ -59,9 +59,12 @@ export function SlotMachine({ theme }: SlotMachineProps) {
   const [fxEventLabel, setFxEventLabel] = useState('')
   const [autoSpinLeft, setAutoSpinLeft] = useState(0)
   const [auroraLeft, setAuroraLeft] = useState(0)
+  const [paytableOpen, setPaytableOpen] = useState(false)
 
   const frame = THEME_FRAMES[theme.id] ?? 'temple'
   const roomEvents = THEME_EVENTS[theme.id] ?? ['book_expand']
+  const inBonus = freeSpins > 0
+  const turboActive = turbo && !inBonus
 
   useEffect(() => {
     setGrid(emptyGrid(theme))
@@ -78,22 +81,28 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     setFx('none')
     setAutoSpinLeft(0)
     setAuroraLeft(0)
+    setPaytableOpen(false)
+    setTurbo(false)
     setMessage(`${theme.name} · eventi speciali attivi`)
   }, [theme])
+
+  useEffect(() => {
+    if (inBonus && turbo) setTurbo(false)
+  }, [inBonus, turbo])
 
   const stopDelays = useMemo(
     () =>
       Array.from({ length: REEL_COUNT }, (_, i) =>
-        turbo ? 220 + i * 90 : 800 + i * 320,
+        turboActive ? 220 + i * 90 : 800 + i * 320,
       ),
-    [turbo],
+    [turboActive],
   )
 
   const clearFxSoon = useCallback(
     (ms = 1800) => {
-      window.setTimeout(() => setFx('none'), turbo ? Math.max(400, ms * 0.45) : ms)
+      window.setTimeout(() => setFx('none'), turboActive ? Math.max(400, ms * 0.45) : ms)
     },
-    [turbo],
+    [turboActive],
   )
 
   const showEventFx = useCallback(
@@ -107,7 +116,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
   const finishSpin = useCallback(
     (outcome: SpinOutcome, sideEvent: TriggeredEvent) => {
-      const expandWait = turbo ? 320 : 900
+      const expandWait = turboActive ? 320 : 900
 
       const applyResult = () => {
         setGrid(outcome.displayGrid)
@@ -165,7 +174,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           setMessage('Respin! Un nuovo giro gratis...')
           window.setTimeout(() => {
             setAutoSpinLeft((n) => n + 1)
-          }, turbo ? 400 : 900)
+          }, turboActive ? 400 : 900)
         } else {
           setMessage('Nessuna linea. Ritenta.')
         }
@@ -188,13 +197,14 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         if (outcome.freeSpinsTriggered > 0) {
           const special = chooseExpandingSymbol(theme)
           setExpandingSymbol(special)
+          setTurbo(false)
           setFreeSpins((n) => n + outcome.freeSpinsTriggered)
           setFx('freespins')
           clearFxSoon(2200)
           window.setTimeout(() => {
             setFx('expand')
             clearFxSoon(2000)
-          }, turbo ? 350 : 900)
+          }, turboActive ? 350 : 900)
           setAutoSpinLeft((n) => n + outcome.freeSpinsTriggered)
         }
       }
@@ -218,7 +228,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
       clearFxSoon,
       setCredits,
       theme,
-      turbo,
+      turboActive,
       auroraLeft,
       showEventFx,
     ],
@@ -302,9 +312,9 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
   useEffect(() => {
     if (spinning || autoSpinLeft <= 0) return
-    const t = window.setTimeout(() => spin(), turbo ? 450 : 1400)
+    const t = window.setTimeout(() => spin(), turboActive ? 450 : 1400)
     return () => window.clearTimeout(t)
-  }, [spinning, autoSpinLeft, spin, lastWin, fx, turbo])
+  }, [spinning, autoSpinLeft, spin, lastWin, fx, turboActive])
 
   const canSpin = !spinning && (freeSpins > 0 || autoSpinLeft > 0 || credits >= bet)
   const letterSymbols = theme.symbols.filter((s) => s.kind === 'letter')
@@ -407,11 +417,12 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         </button>
         <button
           type="button"
-          className={`turbo-btn ${turbo ? 'is-active' : ''}`}
-          disabled={spinning}
+          className={`turbo-btn ${turboActive ? 'is-active' : ''}`}
+          disabled={spinning || inBonus}
+          title={inBonus ? 'Non disponibile durante il bonus' : undefined}
           onClick={() => setTurbo((value) => !value)}
         >
-          {turbo ? 'Veloce ON' : 'Veloce'}
+          {inBonus ? 'Veloce bloccato' : turboActive ? 'Veloce ON' : 'Veloce'}
         </button>
       </div>
 
@@ -427,39 +438,51 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         </ul>
       </div>
 
-      <div className="paytable-premium">
-        <div>
-          <h3>Lettere</h3>
-          <ul>
-            {letterSymbols.map((symbol) => (
-              <li key={symbol.id}>
-                <SymbolGlyph symbol={symbol} themeId={theme.id} compact />
-                <span>×{symbol.payouts.join('/')}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h3>Simboli</h3>
-          <ul>
-            {themeSymbols.map((symbol) => (
-              <li key={symbol.id}>
-                <SymbolGlyph symbol={symbol} themeId={theme.id} compact />
-                <span>×{symbol.payouts.join('/')}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h3>Libro</h3>
-          <div className="book-help">
-            {bookArt ? <img src={bookArt} alt="" /> : null}
-            <p>
-              <strong>{book.label}</strong>: wild + scatter. 3+ libri = free spins con simbolo
-              espandente.
-            </p>
+      <div className="paytable-wrap">
+        <button
+          type="button"
+          className="paytable-toggle"
+          aria-expanded={paytableOpen}
+          onClick={() => setPaytableOpen((open) => !open)}
+        >
+          {paytableOpen ? 'Nascondi legenda' : 'Apri legenda'}
+        </button>
+        {paytableOpen ? (
+          <div className="paytable-premium">
+            <div>
+              <h3>Lettere</h3>
+              <ul>
+                {letterSymbols.map((symbol) => (
+                  <li key={symbol.id}>
+                    <SymbolGlyph symbol={symbol} themeId={theme.id} compact />
+                    <span>×{symbol.payouts.join('/')}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3>Simboli</h3>
+              <ul>
+                {themeSymbols.map((symbol) => (
+                  <li key={symbol.id}>
+                    <SymbolGlyph symbol={symbol} themeId={theme.id} compact />
+                    <span>×{symbol.payouts.join('/')}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3>Libro</h3>
+              <div className="book-help">
+                {bookArt ? <img src={bookArt} alt="" /> : null}
+                <p>
+                  <strong>{book.label}</strong>: wild + scatter. 3+ libri = free spins con simbolo
+                  espandente.
+                </p>
+              </div>
+            </div>
           </div>
-        </div>
+        ) : null}
       </div>
     </div>
   )

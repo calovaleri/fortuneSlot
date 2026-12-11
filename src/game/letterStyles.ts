@@ -65,6 +65,46 @@ export const THEME_LETTER_STYLES: Record<string, LetterPalette> = {
     skin: 'frost',
     colors: { '10': '#ade8f4', J: '#90e0ef', Q: '#caf0f8', K: '#48cae4', A: '#ffffff' },
   },
+  'book-of-dragon': {
+    skin: 'ember',
+    colors: { '10': '#ff6b35', J: '#ef233c', Q: '#ffba08', K: '#d90429', A: '#ffd6a5' },
+  },
+  'book-of-wolves': {
+    skin: 'silver',
+    colors: { '10': '#adb5bd', J: '#ced4da', Q: '#6c757d', K: '#dee2e6', A: '#f8f9fa' },
+  },
+  'book-of-copper': {
+    skin: 'brass',
+    colors: { '10': '#b5651d', J: '#cd853f', Q: '#daa520', K: '#e09f3e', A: '#f4d35e' },
+  },
+  'book-of-mirage': {
+    skin: 'lagoon',
+    colors: { '10': '#2a9d8f', J: '#48cae4', Q: '#f4a261', K: '#e9c46a', A: '#80ffdb' },
+  },
+  'book-of-cathedral': {
+    skin: 'stained',
+    colors: { '10': '#7b2cbf', J: '#c77dff', Q: '#e0aaff', K: '#9d4edd', A: '#f8f7ff' },
+  },
+  'book-of-mars': {
+    skin: 'oxide',
+    colors: { '10': '#e76f51', J: '#f4a261', Q: '#e9c46a', K: '#bc4749', A: '#ffddd2' },
+  },
+  'book-of-spice': {
+    skin: 'saffron',
+    colors: { '10': '#bc6c25', J: '#dda15e', Q: '#e9c46a', K: '#f4a261', A: '#faedcd' },
+  },
+  'book-of-mirrors': {
+    skin: 'chrome',
+    colors: { '10': '#90e0ef', J: '#ade8f4', Q: '#caf0f8', K: '#48cae4', A: '#ffffff' },
+  },
+  'book-of-station': {
+    skin: 'smoke',
+    colors: { '10': '#a98467', J: '#d4a373', Q: '#6c584c', K: '#f0ead2', A: '#adc178' },
+  },
+  'book-of-jade': {
+    skin: 'jade',
+    colors: { '10': '#2d6a4f', J: '#40916c', Q: '#52b788', K: '#95d5b2', A: '#d8f3dc' },
+  },
 }
 
 export const ENV_ART: Record<string, string> = {
@@ -83,4 +123,14 @@ export const ENV_ART: Record<string, string> = {
   'book-of-cosmos': '/symbols/env/env-cosmos.jpg',
   'book-of-pirates': '/symbols/env/env-pirate.jpg',
   'book-of-ice': '/symbols/env/env-ice.jpg',
+  'book-of-dragon': '/symbols/env/env-dragon.jpg',
+  'book-of-wolves': '/symbols/env/env-wolves.jpg',
+  'book-of-copper': '/symbols/env/env-copper.jpg',
+  'book-of-mirage': '/symbols/env/env-mirage.jpg',
+  'book-of-cathedral': '/symbols/env/env-cathedral.jpg',
+  'book-of-mars': '/symbols/env/env-mars.jpg',
+  'book-of-spice': '/symbols/env/env-spice.jpg',
+  'book-of-mirrors': '/symbols/env/env-mirrors.jpg',
+  'book-of-station': '/symbols/env/env-station.jpg',
+  'book-of-jade': '/symbols/env/env-jade.jpg',
 }

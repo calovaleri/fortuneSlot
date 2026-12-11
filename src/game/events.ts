@@ -98,6 +98,16 @@ export const THEME_EVENTS: Record<string, EventId[]> = {
   'book-of-cosmos': ['book_expand', 'mirror_reels', 'aurora_boost'],
   'book-of-pirates': ['book_expand', 'tide_surge', 'coin_rain'],
   'book-of-ice': ['book_expand', 'aurora_boost', 'respins'],
+  'book-of-dragon': ['book_expand', 'ember_burst', 'sticky_wilds'],
+  'book-of-wolves': ['book_expand', 'duel_strike', 'aurora_boost'],
+  'book-of-copper': ['book_expand', 'respins', 'coin_rain'],
+  'book-of-mirage': ['book_expand', 'tide_surge', 'mystery_merge'],
+  'book-of-cathedral': ['book_expand', 'mirror_reels', 'jackpot_tease'],
+  'book-of-mars': ['book_expand', 'multiplier_storm', 'ember_burst'],
+  'book-of-spice': ['book_expand', 'coin_rain', 'duel_strike'],
+  'book-of-mirrors': ['book_expand', 'mirror_reels', 'mystery_merge'],
+  'book-of-station': ['book_expand', 'respins', 'tide_surge'],
+  'book-of-jade': ['book_expand', 'sticky_wilds', 'aurora_boost'],
 }
 
 export type FrameStyle =
@@ -116,6 +126,16 @@ export type FrameStyle =
   | 'olympus'
   | 'pirate'
   | 'west'
+  | 'dragon'
+  | 'wolves'
+  | 'copper'
+  | 'mirage'
+  | 'cathedral'
+  | 'mars'
+  | 'spice'
+  | 'mirrors'
+  | 'station'
+  | 'jade'
 
 /** Cornice unica per ogni sala */
 export const THEME_FRAMES: Record<string, FrameStyle> = {
@@ -134,6 +154,16 @@ export const THEME_FRAMES: Record<string, FrameStyle> = {
   'book-of-cosmos': 'cosmos',
   'book-of-pirates': 'pirate',
   'book-of-ice': 'ice',
+  'book-of-dragon': 'dragon',
+  'book-of-wolves': 'wolves',
+  'book-of-copper': 'copper',
+  'book-of-mirage': 'mirage',
+  'book-of-cathedral': 'cathedral',
+  'book-of-mars': 'mars',
+  'book-of-spice': 'spice',
+  'book-of-mirrors': 'mirrors',
+  'book-of-station': 'station',
+  'book-of-jade': 'jade',
 }
 
 export type TriggeredEvent =
