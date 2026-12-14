@@ -15,7 +15,8 @@ export function useCountUp(target: number, active: boolean, durationMs = 700) {
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / durationMs)
       const eased = 1 - Math.pow(1 - t, 3)
-      setValue(Number((from + (target - from) * eased).toFixed(2)))
+      const next = Number((from + (target - from) * eased).toFixed(2))
+      setValue(Math.max(0, next))
       if (t < 1) frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)

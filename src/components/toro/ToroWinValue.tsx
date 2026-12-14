@@ -16,7 +16,7 @@ export function ToroWinValue({ value, counting }: ToroWinValueProps) {
       animate={{ scale: 1, opacity: 1 }}
       transition={{ duration: 0.65, ease: 'easeOut' }}
     >
-      {formatEuro(value)}
+      {formatEuro(Math.max(0, value))}
     </motion.p>
   )
 }
