@@ -1,5 +1,5 @@
+import { Minus, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { BET_STEPS, clampBetIndex, nearestBetIndex } from '../game/bets'
 import { formatEuro } from '../game/money'
 import { MAX_BET, MIN_BET } from '../game/types'
 
@@ -9,11 +9,20 @@ type BetControlProps = {
   onChange: (value: number) => void
   min?: number
   max?: number
+  /** Saldo disponibile: MAX non supera questo */
+  balance?: number
+  onClickSound?: () => void
 }
 
 function clampBet(raw: number, min: number, max: number) {
   if (!Number.isFinite(raw)) return min
   return Math.min(max, Math.max(min, Number(raw.toFixed(2))))
+}
+
+function smartStep(value: number): number {
+  if (value < 1) return 0.1
+  if (value <= 10) return 0.5
+  return 1
 }
 
 export function BetControl({
@@ -22,22 +31,18 @@ export function BetControl({
   onChange,
   min = MIN_BET,
   max = MAX_BET,
+  balance,
+  onClickSound,
 }: BetControlProps) {
-  const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
-  const index = nearestBetIndex(value)
-  const rootRef = useRef<HTMLDivElement>(null)
+  const [pulse, setPulse] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const onDoc = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', onDoc)
-    return () => document.removeEventListener('mousedown', onDoc)
-  }, [open])
+  const effectiveMax = clampBet(
+    balance != null ? Math.min(max, Math.max(min, balance)) : max,
+    min,
+    max,
+  )
 
   useEffect(() => {
     if (!editing) return
@@ -46,55 +51,89 @@ export function BetControl({
   }, [editing])
 
   useEffect(() => {
-    if (disabled) {
-      setEditing(false)
-      setOpen(false)
-    }
+    if (disabled) setEditing(false)
   }, [disabled])
 
-  function step(delta: number) {
-    const next = clampBetIndex(index + delta)
-    onChange(clampBet(BET_STEPS[next], min, max))
+  function bump(next: number) {
+    const clamped = clampBet(next, min, effectiveMax)
+    if (clamped === value) return
+    onClickSound?.()
+    onChange(clamped)
+    setPulse(true)
+    window.setTimeout(() => setPulse(false), 220)
+  }
+
+  function increaseBet() {
+    if (disabled || value >= effectiveMax) return
+    bump(value + smartStep(value))
+  }
+
+  function decreaseBet() {
+    if (disabled || value <= min) return
+    const step = smartStep(Math.max(min, value - 0.01))
+    bump(value - step)
+  }
+
+  function setHalf() {
+    if (disabled) return
+    bump(value / 2)
+  }
+
+  function setDouble() {
+    if (disabled) return
+    bump(value * 2)
+  }
+
+  function setMin() {
+    if (disabled) return
+    bump(min)
+  }
+
+  function setMaxBet() {
+    if (disabled) return
+    bump(effectiveMax)
   }
 
   function commitDraft() {
-    const parsed = Number(draft.replace(',', '.'))
-    const next = clampBet(parsed, min, max)
-    onChange(next)
+    const parsed = Number(String(draft).replace(',', '.'))
+    bump(parsed)
     setEditing(false)
     setDraft('')
   }
 
   function startEdit() {
     if (disabled) return
-    setOpen(false)
+    onClickSound?.()
     setDraft(String(value))
     setEditing(true)
   }
 
+  const atMin = value <= min
+  const atMax = value >= effectiveMax
+
   return (
-    <div className="bet-control" ref={rootRef}>
+    <div className="bet-control bet-control-pro">
       <p className="bet-control-label">Puntata</p>
       <div className="bet-control-row">
         <button
           type="button"
           className="bet-lever"
-          disabled={disabled || index <= 0 || value <= min}
-          onClick={() => step(-1)}
+          disabled={disabled || atMin}
+          onClick={decreaseBet}
           aria-label="Diminuisci puntata"
         >
-          −
+          <Minus size={22} strokeWidth={2.5} aria-hidden />
         </button>
 
         {editing ? (
           <input
             ref={inputRef}
-            className="bet-value bet-value-input"
+            className={`bet-value bet-value-input${pulse ? ' is-pulse' : ''}`}
             type="number"
             inputMode="decimal"
             min={min}
-            max={max}
-            step={0.2}
+            max={effectiveMax}
+            step={0.1}
             value={draft}
             aria-label="Puntata personalizzata"
             onChange={(event) => setDraft(event.target.value)}
@@ -113,12 +152,9 @@ export function BetControl({
         ) : (
           <button
             type="button"
-            className="bet-value"
+            className={`bet-value${pulse ? ' is-pulse' : ''}`}
             disabled={disabled}
             onClick={startEdit}
-            onDoubleClick={() => {
-              if (!disabled) setOpen(true)
-            }}
             title="Clicca per inserire un importo"
             aria-label={`Puntata ${formatEuro(value)}. Clicca per modificare`}
           >
@@ -129,33 +165,28 @@ export function BetControl({
         <button
           type="button"
           className="bet-lever"
-          disabled={disabled || index >= BET_STEPS.length - 1 || value >= max}
-          onClick={() => step(1)}
+          disabled={disabled || atMax}
+          onClick={increaseBet}
           aria-label="Aumenta puntata"
         >
-          +
+          <Plus size={22} strokeWidth={2.5} aria-hidden />
         </button>
       </div>
 
-      {open && !editing && (
-        <div className="bet-popover" role="listbox" aria-label="Scegli puntata">
-          {BET_STEPS.filter((stepValue) => stepValue >= min && stepValue <= max).map((stepValue) => (
-            <button
-              key={stepValue}
-              type="button"
-              role="option"
-              aria-selected={stepValue === value}
-              className={stepValue === value ? 'is-active' : ''}
-              onClick={() => {
-                onChange(stepValue)
-                setOpen(false)
-              }}
-            >
-              {formatEuro(stepValue)}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="bet-quick-row" role="group" aria-label="Puntate rapide">
+        <button type="button" className="bet-quick" disabled={disabled || atMin} onClick={setMin}>
+          MIN
+        </button>
+        <button type="button" className="bet-quick" disabled={disabled || atMin} onClick={setHalf}>
+          ½
+        </button>
+        <button type="button" className="bet-quick" disabled={disabled || atMax} onClick={setDouble}>
+          ×2
+        </button>
+        <button type="button" className="bet-quick" disabled={disabled || atMax} onClick={setMaxBet}>
+          MAX
+        </button>
+      </div>
     </div>
   )
 }

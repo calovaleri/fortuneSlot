@@ -19,6 +19,8 @@ type ReelColumnProps = {
   expanding: boolean
   reelIndex: number
   soundEnabled?: boolean
+  /** Suono stop dedicato (Howler); se assente usa fallback Web Audio */
+  onReelStopSound?: (reelIndex: number) => void
   onStopped: (reelIndex: number) => void
 }
 
@@ -34,6 +36,7 @@ export function ReelColumn({
   expanding,
   reelIndex,
   soundEnabled = true,
+  onReelStopSound,
   onStopped,
 }: ReelColumnProps) {
   const [phase, setPhase] = useState<'idle' | 'spin' | 'land'>('idle')
@@ -42,7 +45,8 @@ export function ReelColumn({
 
   const landReel = () => {
     setPhase('land')
-    playReelStop(soundEnabled, reelIndex)
+    if (onReelStopSound) onReelStopSound(reelIndex)
+    else playReelStop(soundEnabled, reelIndex)
     onStopped(reelIndex)
   }
 

@@ -1,3 +1,4 @@
+import { Volume2, VolumeX } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { useAccount } from '../context/AccountContext'
@@ -27,6 +28,7 @@ import {
   stopReelLoop,
   vibrateWin,
 } from '../game/sounds'
+import { useSlotAudio } from '../hooks/useSlotAudio'
 import type { Grid, SlotSymbol, SlotTheme } from '../game/types'
 import { MAX_BET, MIN_BET, REEL_COUNT } from '../game/types'
 import { topWinTier, type WinTier } from '../game/winSpectacle'
@@ -94,7 +96,46 @@ export function SlotMachine({ theme }: SlotMachineProps) {
   } = useHub()
   const gatesOff = isDemo
   const soundOn = settings.sound
-  const [bet, setBet] = useState(1)
+  const {
+    muted: audioMuted,
+    volume: audioVolume,
+    setVolume: setAudioVolume,
+    toggleMute,
+    playClick,
+    playSpin,
+    stopSpin,
+    playReelStop,
+    playWinSmall,
+    playWinBig,
+    playWinMega,
+  } = useSlotAudio(theme.id, soundOn)
+  const BET_KEY = 'fortune-hall-last-bet-v1'
+  const [bet, setBet] = useState(() => {
+    try {
+      const raw = localStorage.getItem(BET_KEY)
+      const n = raw == null ? 1 : Number(raw)
+      if (Number.isFinite(n) && n >= MIN_BET && n <= MAX_BET) return Number(n.toFixed(2))
+    } catch {
+      // ignore
+    }
+    return 1
+  })
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(BET_KEY, String(bet))
+    } catch {
+      // ignore
+    }
+  }, [bet])
+
+  const applyBet = useCallback(
+    (value: number) => {
+      const capped = gatesOff ? value : Math.min(value, limits.maxBet)
+      setBet(Number(Math.max(MIN_BET, Math.min(MAX_BET, capped)).toFixed(2)))
+    },
+    [gatesOff, limits.maxBet],
+  )
   const [turbo, setTurbo] = useState(false)
   const [grid, setGrid] = useState<Grid>(() => emptyGrid(theme))
   const [spinning, setSpinning] = useState(false)
@@ -328,6 +369,9 @@ export function SlotMachine({ theme }: SlotMachineProps) {
             playWinChime(soundOn, premiumKind === 'mega' ? 5 : premiumKind === 'big' ? 3 : 1)
             playCoinDrop(soundOn, countMs)
             vibrateWin(premiumKind === 'normal' ? 'small' : premiumKind === 'big' ? 'medium' : 'mega')
+            if (premiumKind === 'mega') playWinMega()
+            else if (premiumKind === 'big') playWinBig()
+            else playWinSmall()
             setSpectacle(null)
 
             if (premiumKind === 'big') {
@@ -356,10 +400,13 @@ export function SlotMachine({ theme }: SlotMachineProps) {
                 soundOn,
                 tier >= 200 ? 5 : tier >= 100 ? 4 : tier >= 50 ? 3 : tier >= 20 ? 2 : tier >= 10 ? 1 : 0,
               )
+              if (big) playWinBig()
+              else playWinSmall()
               clearFxSoon(tier >= 100 ? 3200 : tier >= 50 ? 2600 : 2000)
               window.setTimeout(() => setSpectacle(null), tier >= 100 ? 3000 : 2200)
             } else {
               setSpectacle(null)
+              playWinSmall()
               clearFxSoon(big ? 2400 : 1600)
             }
             setMessage(
@@ -448,6 +495,9 @@ export function SlotMachine({ theme }: SlotMachineProps) {
       soundOn,
       isPremium,
       megaAt,
+      playWinMega,
+      playWinBig,
+      playWinSmall,
     ],
   )
 
@@ -455,18 +505,26 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     if (!spinning || !pending) return
     if (stoppedReels.length < REEL_COUNT) return
     stopReelLoop()
+    stopSpin()
     setSpinning(false)
     setReelSpinning(allReels(false))
     finishSpin(pending, pendingEvent)
     setPending(null)
     setPendingEvent(null)
-  }, [stoppedReels, spinning, pending, pendingEvent, finishSpin])
+  }, [stoppedReels, spinning, pending, pendingEvent, finishSpin, stopSpin])
 
   const onReelStopped = useCallback((reelIndex: number) => {
     setStoppedReels((current) =>
       current.includes(reelIndex) ? current : [...current, reelIndex],
     )
   }, [])
+
+  const onReelStopSound = useCallback(
+    (_reelIndex: number) => {
+      playReelStop()
+    },
+    [playReelStop],
+  )
 
   const spin = useCallback(() => {
     if (spinning || winFxLock) return
@@ -498,7 +556,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     }
 
     if (!freePlay && credits < bet) {
-      setMessage(gatesOff ? 'Saldo demo insufficiente. Ricarica dalla Demo Hall.' : 'Saldo insufficiente.')
+      setMessage('Saldo insufficiente')
       return
     }
 
@@ -537,6 +595,8 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     setReelSpinning(allReels(true))
     playSpinClick(soundOn)
     playReelStart(soundOn)
+    playClick()
+    playSpin()
     setMessage(
       inFeature
         ? `Free spin… resta ${Math.max(0, freeSpins - 1)}`
@@ -574,6 +634,8 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     soundOn,
     runToroSequentialStops,
     isPremium,
+    playClick,
+    playSpin,
   ])
 
   useEffect(() => {
@@ -642,7 +704,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           winAmount={toroWinFx.winAmount}
           betAmount={toroWinFx.betAmount}
           active={winFxLock}
-          soundEnabled={soundOn}
+          soundEnabled={false}
           onComplete={clearToroWinFx}
           megaAt={megaAt}
           confettiColors={[
@@ -713,6 +775,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
                 expanding={expandingAnim && expandedReels.includes(reelIndex)}
                 reelIndex={reelIndex}
                 soundEnabled={soundOn}
+                onReelStopSound={onReelStopSound}
                 onStopped={onReelStopped}
               />
             )
@@ -748,12 +811,35 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         </div>
       ) : null}
 
+      <div className="slot-audio-bar">
+        <button
+          type="button"
+          className="slot-audio-mute"
+          aria-label={audioMuted ? 'Attiva audio' : 'Disattiva audio'}
+          onClick={() => toggleMute()}
+        >
+          {audioMuted || !soundOn ? <VolumeX size={18} /> : <Volume2 size={18} />}
+        </button>
+        <input
+          className="slot-audio-vol"
+          type="range"
+          min={0}
+          max={1}
+          step={0.05}
+          value={audioVolume}
+          aria-label="Volume slot"
+          onChange={(e) => setAudioVolume(Number(e.target.value))}
+        />
+      </div>
+
       <BetControl
         value={bet}
         min={MIN_BET}
         max={gatesOff ? MAX_BET : Math.min(MAX_BET, limits.maxBet)}
+        balance={credits}
         disabled={spinning || freeSpins > 0 || (!gatesOff && (!canPlay || sessionExpired))}
-        onChange={(value) => setBet(gatesOff ? value : Math.min(value, limits.maxBet))}
+        onChange={applyBet}
+        onClickSound={playClick}
       />
 
       <div className="action-row">
@@ -761,7 +847,10 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           type="button"
           className={`spin-book${isPremium ? ' toro-spin' : ''}${spinning || winFxLock ? ' is-spinning' : ''}`}
           disabled={!canSpin}
-          onClick={spin}
+          onClick={() => {
+            playClick()
+            spin()
+          }}
         >
           {spinning ? 'Stop' : winFxLock ? '…' : freeSpins > 0 ? 'Free spin' : 'Gira'}
         </button>
