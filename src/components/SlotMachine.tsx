@@ -535,7 +535,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
       }
     >
       <SlotFX
-        mode={spectacle ? 'none' : fx}
+        mode={spectacle || toroBanner ? 'none' : fx}
         themeId={theme.id}
         expandingSymbol={expandingSymbol}
         amount={fxAmount}
