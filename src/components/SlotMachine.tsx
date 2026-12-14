@@ -21,12 +21,13 @@ import {
 import { formatEuro } from '../game/money'
 import { playFanfare, playReelStart, playWinChime, stopReelLoop } from '../game/sounds'
 import type { Grid, SlotSymbol, SlotTheme } from '../game/types'
-import { REEL_COUNT } from '../game/types'
+import { MAX_BET, MIN_BET, REEL_COUNT } from '../game/types'
 import { topWinTier, type WinTier } from '../game/winSpectacle'
 import { BetControl } from './BetControl'
 import { ReelColumn } from './ReelColumn'
 import { SlotFX } from './SlotFX'
 import { SymbolGlyph } from './SymbolGlyph'
+import { EventIcon } from './toro/EventIcon'
 import { PaylineGlow } from './toro/PaylineGlow'
 import { ToroWinBanner } from './toro/ToroWinBanner'
 import { useCountUp } from './toro/useCountUp'
@@ -649,13 +650,20 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
       <BetControl
         value={bet}
+        min={MIN_BET}
+        max={gatesOff ? MAX_BET : Math.min(MAX_BET, limits.maxBet)}
         disabled={spinning || freeSpins > 0 || (!gatesOff && (!canPlay || sessionExpired))}
         onChange={(value) => setBet(gatesOff ? value : Math.min(value, limits.maxBet))}
       />
 
       <div className="action-row">
-        <button type="button" className="spin-book" disabled={!canSpin} onClick={spin}>
-          {spinning ? 'Girando...' : freeSpins > 0 ? 'Free spin' : 'Gira'}
+        <button
+          type="button"
+          className={`spin-book${toroPremium ? ' toro-spin' : ''}${spinning ? ' is-spinning' : ''}`}
+          disabled={!canSpin}
+          onClick={spin}
+        >
+          {spinning ? 'Stop' : freeSpins > 0 ? 'Free spin' : 'Gira'}
         </button>
         <button
           type="button"
@@ -668,12 +676,15 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         </button>
       </div>
 
-      <div className="events-panel">
+      <div className={`events-panel${toroPremium ? ' toro-events' : ''}`}>
         <h3>Eventi di questo gioco</h3>
         <ul>
           {roomEvents.map((id) => (
             <li key={id}>
-              <strong>{EVENT_CATALOG[id].name}</strong>
+              <div className="event-title-row">
+                {toroPremium ? <EventIcon id={id} /> : null}
+                <strong>{EVENT_CATALOG[id].name}</strong>
+              </div>
               <span>{EVENT_CATALOG[id].blurb}</span>
             </li>
           ))}
