@@ -917,8 +917,8 @@
 
 .cr-progress-track {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 0.3rem;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 0.22rem;
   margin-top: 0.4rem;
 }
 
@@ -1335,110 +1335,161 @@
   }
 }
 
-/* Ali d’Oro */
+/* Ali d’Oro v2 — prato, montagne, parallax altitudine */
 .ali-sky {
   position: relative;
-  width: min(100%, 720px);
-  min-height: 420px;
+  width: min(100%, 760px);
+  min-height: 440px;
   aspect-ratio: 16 / 10;
   border-radius: 0.85rem;
   overflow: hidden;
-  background: linear-gradient(180deg, #07141f 0%, #1e3a5f 42%, #c2410c 100%);
   border: 1px solid rgba(212, 175, 55, 0.22);
+  --ali-alt: 0;
 }
 
-.ali-sky.is-idle {
+.ali-sky.ali-v2 {
+  background: #071018;
+}
+
+.ali-parallax {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ali-sky-grad {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #020617 0%,
+    #1e3a5f calc(28% + var(--ali-alt) * 20%),
+    #ea580c calc(62% + var(--ali-alt) * 18%),
+    #fda4af calc(78% + var(--ali-alt) * 10%),
+    #86efac 100%
+  );
+  transition: background 0.15s linear;
+}
+
+.ali-mountains {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: calc(18% - var(--ali-alt) * 70%);
+  height: 42%;
+  opacity: calc(1 - var(--ali-alt) * 1.15);
   background:
-    linear-gradient(180deg, rgba(7, 20, 31, 0.35), rgba(194, 65, 12, 0.15)),
-    linear-gradient(180deg, #0b1c2e 0%, #1e3a5f 40%, #9a3412 78%, #431407 100%);
+    linear-gradient(180deg, transparent 0%, rgba(15, 23, 42, 0.2) 100%),
+    linear-gradient(165deg, transparent 30%, #334155 30%, #1e293b 55%, #0f172a 100%);
+  clip-path: polygon(
+    0 100%,
+    0 48%,
+    12% 28%,
+    22% 52%,
+    34% 18%,
+    48% 44%,
+    58% 12%,
+    72% 40%,
+    84% 22%,
+    100% 46%,
+    100% 100%
+  );
+  transition:
+    bottom 0.12s linear,
+    opacity 0.12s linear;
 }
 
-.ali-sun {
-  position: absolute;
-  right: 12%;
-  top: 14%;
-  width: 70px;
-  height: 70px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fde68a 0%, #f59e0b 45%, transparent 72%);
-  opacity: 0.55;
-  pointer-events: none;
-}
-
-.ali-launchpad {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 42%;
-  height: 46%;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.ali-cliff {
+.ali-meadow {
   position: absolute;
   left: 0;
-  bottom: 0;
+  right: 0;
+  bottom: calc(0% - var(--ali-alt) * 55%);
+  height: 28%;
+  opacity: calc(1 - var(--ali-alt) * 1.25);
+  background: linear-gradient(180deg, #4ade80 0%, #166534 55%, #14532d 100%);
+  transition:
+    bottom 0.12s linear,
+    opacity 0.12s linear;
+}
+
+.ali-grass-line {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 18%;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(20, 83, 45, 0.35) 0 8px,
+    rgba(74, 222, 128, 0.25) 8px 14px
+  );
+}
+
+.ali-trees {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8%;
   width: 100%;
   height: 70%;
+}
+
+.ali-clouds {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ali-clouds-a {
   background:
-    linear-gradient(115deg, #1c1917 0%, #44403c 38%, #292524 70%, #0c0a09 100%);
-  clip-path: polygon(0 35%, 18% 28%, 34% 40%, 52% 22%, 68% 36%, 82% 18%, 100% 30%, 100% 100%, 0 100%);
-  box-shadow: inset 0 12px 24px rgba(212, 175, 55, 0.08);
+    radial-gradient(ellipse 18% 10% at 20% 30%, rgba(255, 255, 255, 0.22), transparent),
+    radial-gradient(ellipse 22% 12% at 68% 42%, rgba(255, 255, 255, 0.14), transparent);
+  animation: ali-drift 18s linear infinite;
+  opacity: calc(0.85 + var(--ali-alt) * 0.4);
 }
 
-.ali-nest {
-  position: absolute;
-  left: 10%;
-  bottom: 18%;
-  width: 92px;
-  height: 34px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, #78350f 0%, #451a03 70%, #1c0a00 100%);
-  box-shadow: 0 0 18px rgba(212, 175, 55, 0.25);
+.ali-clouds-b {
+  background: radial-gradient(ellipse 16% 9% at 48% 22%, rgba(253, 230, 138, 0.18), transparent);
+  animation: ali-drift 26s linear infinite reverse;
 }
 
-.ali-nest-twigs {
-  position: absolute;
-  inset: 4px 6px;
-  border-radius: 50%;
-  border: 2px dashed rgba(212, 175, 55, 0.35);
-}
-
-.ali-nest-glow {
-  position: absolute;
-  inset: -8px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.28), transparent 70%);
-  animation: nestPulse 2.4s ease-in-out infinite;
-}
-
-@keyframes nestPulse {
-  0%,
-  100% {
-    opacity: 0.45;
+@keyframes ali-drift {
+  from {
+    transform: translateX(0);
   }
-  50% {
-    opacity: 1;
+  to {
+    transform: translateX(-12%);
   }
 }
 
 .ali-ready-label {
   position: absolute;
-  left: 8%;
-  bottom: 8%;
+  left: 6%;
+  bottom: 10%;
+  z-index: 3;
   font-size: 0.68rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(253, 230, 138, 0.75);
-}
-
-.ali-sky.is-flying .ali-launchpad {
-  opacity: 0.55;
+  color: rgba(253, 230, 138, 0.85);
 }
 
 .ali-sky.is-crash {
   animation: whiteFlash 0.55s ease;
+}
+
+.ali-sky.is-flash::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: rgba(255, 255, 255, 0.72);
+  animation: aliFlashOut 0.4s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes aliFlashOut {
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes whiteFlash {
@@ -1456,7 +1507,7 @@
   top: 0.65rem;
   left: 0.65rem;
   right: 0.65rem;
-  z-index: 3;
+  z-index: 5;
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem;
@@ -1478,35 +1529,27 @@
   color: #fca5a5;
 }
 
-.ali-clouds {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 22% 12% at 18% 28%, rgba(246, 223, 154, 0.2), transparent),
-    radial-gradient(ellipse 26% 14% at 72% 48%, rgba(255, 255, 255, 0.1), transparent);
-  animation: ali-drift 14s linear infinite;
-}
-
-@keyframes ali-drift {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-10%);
-  }
-}
-
 .ali-chart {
   position: absolute;
-  inset: 12% 3% 10%;
-  opacity: 0.9;
+  inset: 14% 3% 8%;
+  z-index: 2;
+  opacity: 0.92;
+}
+
+.ali-trail {
+  position: absolute;
+  inset: 14% 3% 8%;
+  z-index: 2;
+  pointer-events: none;
 }
 
 .ali-eagle {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   filter: drop-shadow(0 0 12px rgba(212, 175, 55, 0.55));
   transform-origin: center;
+  margin-left: -28px;
+  margin-top: -24px;
 }
 
 .ali-eagle.waiting .ali-eagle-svg {
@@ -1515,6 +1558,18 @@
 
 .ali-eagle.flying {
   filter: drop-shadow(0 0 18px rgba(255, 220, 120, 0.9));
+}
+
+.ali-eagle.far .ali-eagle-dot {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: #fde68a;
+  box-shadow: 0 0 16px #fbbf24;
 }
 
 @keyframes eagleIdle {
@@ -1537,14 +1592,6 @@
 
 .ali-eagle-svg.is-flying .wing-r {
   animation: wingFlapR 0.28s ease-in-out infinite;
-}
-
-.ali-eagle-svg.is-flying .eagle-wake {
-  opacity: 1;
-}
-
-.ali-eagle-svg .eagle-wake {
-  opacity: 0.15;
 }
 
 @keyframes wingFlapL {
@@ -1577,7 +1624,7 @@
   color: rgba(255, 255, 255, 0.88);
   text-shadow: 0 0 24px rgba(0, 0, 0, 0.45);
   pointer-events: none;
-  z-index: 1;
+  z-index: 4;
 }
 
 .ali-mult-center.live {
@@ -1590,7 +1637,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  z-index: 4;
+  z-index: 6;
   font-family: var(--font-display);
   font-size: clamp(1.4rem, 4vw, 2.2rem);
   color: #fecaca;

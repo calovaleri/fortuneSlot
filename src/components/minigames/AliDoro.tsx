@@ -1,31 +1,25 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { getMiniGame, type MiniHistoryItem } from '../../data/minigames'
 import { formatEuro } from '../../game/money'
+import { sampleAviatorCrash } from '../../game/miniMath'
 import { useMiniGameBalance } from '../../hooks/useMiniGameBalance'
 import { MiniGameShell } from './MiniGameShell'
 import { haptic, miniBet, miniCrash, playOutcome, screenShake } from './miniSounds'
-
-function randomCrash(): number {
-  const r = Math.random()
-  if (r < 0.42) return Number((1 + Math.random() * 0.7).toFixed(2))
-  if (r < 0.72) return Number((1.7 + Math.random() * 1.8).toFixed(2))
-  if (r < 0.9) return Number((3.5 + Math.random() * 4).toFixed(2))
-  return Number((8 + Math.random() * 28).toFixed(2))
-}
 
 function histId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
 }
 
-/** Aquila dorata stilizzata (SVG) */
-function GoldenEagle({ flying }: { flying: boolean }) {
+function GoldenEagle({ flying, tiny }: { flying: boolean; tiny?: boolean }) {
+  const w = tiny ? 28 : 88
+  const h = tiny ? 21 : 66
   return (
     <svg
-      className={`ali-eagle-svg ${flying ? 'is-flying' : ''}`}
+      className={`ali-eagle-svg ${flying ? 'is-flying' : ''} ${tiny ? 'is-tiny' : ''}`}
       viewBox="0 0 120 90"
-      width="88"
-      height="66"
+      width={w}
+      height={h}
       aria-hidden
     >
       <defs>
@@ -38,51 +32,45 @@ function GoldenEagle({ flying }: { flying: boolean }) {
           <stop offset="0%" stopColor="#f6e27a" />
           <stop offset="100%" stopColor="#b8860b" />
         </linearGradient>
-        <filter id="eagleGlow" x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="2.2" result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
       </defs>
-
-      {/* Ala sinistra */}
       <path
         className="wing wing-l"
         d="M58 42 C38 34 18 28 6 38 C18 30 34 36 48 48 Z"
         fill="url(#eagleWing)"
-        filter="url(#eagleGlow)"
       />
-      {/* Ala destra */}
       <path
         className="wing wing-r"
         d="M62 42 C82 30 102 22 116 30 C100 28 84 36 70 48 Z"
         fill="url(#eagleWing)"
-        filter="url(#eagleGlow)"
       />
-      {/* Corpo */}
-      <ellipse cx="60" cy="48" rx="14" ry="18" fill="url(#eagleGold)" filter="url(#eagleGlow)" />
-      {/* Collo / testa */}
-      <path
-        d="M60 34 C58 26 62 18 70 16 C66 22 68 30 66 36 Z"
-        fill="url(#eagleGold)"
-      />
-      {/* Becco */}
+      <ellipse cx="60" cy="48" rx="14" ry="18" fill="url(#eagleGold)" />
+      <path d="M60 34 C58 26 62 18 70 16 C66 22 68 30 66 36 Z" fill="url(#eagleGold)" />
       <path d="M70 18 L82 20 L70 24 Z" fill="#f59e0b" />
-      {/* Occhio */}
       <circle cx="68" cy="20" r="1.6" fill="#1a1208" />
-      {/* Coda */}
       <path d="M52 62 L46 78 L60 68 L74 78 L68 62 Z" fill="url(#eagleWing)" />
-      {/* Scia luminosa */}
-      <path
-        className="eagle-wake"
-        d="M8 50 C28 54 40 52 52 48"
-        fill="none"
-        stroke="rgba(255,220,140,0.55)"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
+    </svg>
+  )
+}
+
+function Trees() {
+  return (
+    <svg className="ali-trees" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden>
+      {[
+        [30, 90, 28],
+        [70, 95, 22],
+        [110, 88, 32],
+        [160, 92, 24],
+        [210, 96, 20],
+        [260, 90, 30],
+        [320, 94, 26],
+        [370, 91, 22],
+      ].map(([x, y, s], i) => (
+        <g key={i} transform={`translate(${x} ${y})`}>
+          <rect x={-3} y={-s * 0.35} width="6" height={s * 0.4} fill="#5b3a1a" />
+          <ellipse cx="0" cy={-s * 0.55} rx={s * 0.45} ry={s * 0.55} fill="#166534" />
+          <ellipse cx="0" cy={-s * 0.75} rx={s * 0.32} ry={s * 0.4} fill="#22c55e" />
+        </g>
+      ))}
     </svg>
   )
 }
@@ -93,8 +81,9 @@ export function AliDoro() {
   const [bet, setBet] = useState(1)
   const [flying, setFlying] = useState(false)
   const [mult, setMult] = useState(1)
-  const [points, setPoints] = useState<Array<{ x: number; y: number }>>([{ x: 0, y: 95 }])
+  const [points, setPoints] = useState<Array<{ x: number; y: number }>>([{ x: 0, y: 92 }])
   const [crashed, setCrashed] = useState(false)
+  const [crashFlash, setCrashFlash] = useState(false)
   const [crashLabel, setCrashLabel] = useState('')
   const [autoCash, setAutoCash] = useState(false)
   const [autoTarget, setAutoTarget] = useState(1.5)
@@ -122,6 +111,14 @@ export function AliDoro() {
     [],
   )
 
+  /** Altitudine visuale 0→1 in base al moltiplicatore */
+  const altitude = useMemo(() => {
+    const t = Math.log10(Math.max(1, mult)) / Math.log10(20)
+    return Math.min(1, Math.max(0, t))
+  }, [mult])
+
+  const tinyEagle = mult >= 10
+
   function cashAt(current: number) {
     if (cashedRef.current) return
     cashedRef.current = true
@@ -148,12 +145,13 @@ export function AliDoro() {
     if (flying) return
     if (!takeBet(bet)) return
     miniBet()
-    const crash = randomCrash()
+    const crash = sampleAviatorCrash()
     crashRef.current = crash
     cashedRef.current = false
     setMult(1)
-    setPoints([{ x: 0, y: 95 }])
+    setPoints([{ x: 0, y: 92 }])
     setCrashed(false)
+    setCrashFlash(false)
     setCrashLabel('')
     setFlying(true)
     startRef.current = performance.now()
@@ -161,13 +159,13 @@ export function AliDoro() {
     const tick = (now: number) => {
       if (cashedRef.current) return
       const t = (now - startRef.current) / 1000
-      const current = Number((1 + t * 0.55 + t * t * 0.085).toFixed(2))
-      const x = Math.min(98, t * 18)
-      const y = Math.max(8, 95 - (current - 1) * 12)
+      const current = Number((Math.exp(t * 0.42)).toFixed(2))
+      const x = Math.min(96, t * 14)
+      const y = Math.max(4, 92 - Math.log10(current) * 55)
       setMult(current)
       setPoints((pts) => {
         const next = [...pts, { x, y }]
-        return next.length > 80 ? next.slice(next.length - 80) : next
+        return next.length > 100 ? next.slice(next.length - 100) : next
       })
 
       if (autoRef.current.on && current >= autoRef.current.target) {
@@ -179,6 +177,7 @@ export function AliDoro() {
         setMult(crashRef.current)
         setFlying(false)
         setCrashed(true)
+        setCrashFlash(true)
         setCrashLabel(`VOLATO VIA! ×${crashRef.current.toFixed(2)}`)
         setCrashChips((h) => [crashRef.current, ...h].slice(0, 12))
         setHistory((h) =>
@@ -194,6 +193,7 @@ export function AliDoro() {
         miniCrash()
         haptic([45, 40, 55])
         screenShake(stageRef.current, 520)
+        window.setTimeout(() => setCrashFlash(false), 400)
         window.setTimeout(() => setCrashed(false), 2200)
         return
       }
@@ -211,6 +211,7 @@ export function AliDoro() {
     .map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(2)},${p.y.toFixed(2)}`)
     .join(' ')
   const tip = points[points.length - 1]
+  const trailPts = points.slice(-14)
 
   return (
     <MiniGameShell
@@ -257,7 +258,13 @@ export function AliDoro() {
         )
       }
     >
-      <div ref={stageRef} className={`ali-sky ${crashed ? 'is-crash' : ''} ${flying ? 'is-flying' : 'is-idle'}`}>
+      <div
+        ref={stageRef}
+        className={`ali-sky ali-v2 ${crashed ? 'is-crash' : ''} ${crashFlash ? 'is-flash' : ''} ${
+          flying ? 'is-flying' : 'is-idle'
+        }`}
+        style={{ ['--ali-alt' as string]: String(altitude) }}
+      >
         <div className="ali-crash-chips">
           {crashChips.map((c, i) => (
             <span key={`${c}-${i}`} className={c >= 2 ? 'hot' : 'cold'}>
@@ -266,18 +273,20 @@ export function AliDoro() {
           ))}
         </div>
 
-        {/* Sfondo di partenza: rupe + nido */}
-        <div className="ali-launchpad" aria-hidden>
-          <div className="ali-cliff" />
-          <div className="ali-nest">
-            <span className="ali-nest-twigs" />
-            <span className="ali-nest-glow" />
+        <div className="ali-parallax" aria-hidden>
+          <div className="ali-sky-grad" />
+          <div className="ali-clouds ali-clouds-a" />
+          <div className="ali-clouds ali-clouds-b" />
+          <div className="ali-mountains" />
+          <div className="ali-meadow">
+            <Trees />
+            <div className="ali-grass-line" />
           </div>
-          {!flying ? <div className="ali-ready-label">Pronto al decollo</div> : null}
         </div>
 
-        <div className="ali-clouds" />
-        <div className="ali-sun" />
+        {!flying && !crashed ? (
+          <div className="ali-ready-label">Pronto al decollo</div>
+        ) : null}
 
         <svg className="ali-chart" viewBox="0 0 100 100" preserveAspectRatio="none">
           <defs>
@@ -286,7 +295,7 @@ export function AliDoro() {
               <stop offset="100%" stopColor="#d4af37" />
             </linearGradient>
             <linearGradient id="aliFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="rgba(212,175,55,0.28)" />
+              <stop offset="0%" stopColor="rgba(212,175,55,0.32)" />
               <stop offset="100%" stopColor="rgba(212,175,55,0)" />
             </linearGradient>
           </defs>
@@ -294,30 +303,55 @@ export function AliDoro() {
             <path
               d={`${pathD} L${tip.x},100 L0,100 Z`}
               fill="url(#aliFill)"
-              opacity={flying ? 0.9 : 0.45}
+              opacity={flying ? 0.9 : 0.4}
             />
           ) : null}
           <path d={pathD} fill="none" stroke="url(#aliStroke)" strokeWidth="1.8" />
         </svg>
 
+        {/* Scia luminosa */}
+        <svg className="ali-trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+          {trailPts.length > 1
+            ? trailPts.map((p, i) => {
+                if (i === 0) return null
+                const prev = trailPts[i - 1]
+                return (
+                  <line
+                    key={i}
+                    x1={prev.x}
+                    y1={prev.y}
+                    x2={p.x}
+                    y2={p.y}
+                    stroke={`rgba(253,230,138,${0.15 + (i / trailPts.length) * 0.7})`}
+                    strokeWidth={0.6 + (i / trailPts.length) * 1.4}
+                    strokeLinecap="round"
+                  />
+                )
+              })
+            : null}
+        </svg>
+
         <motion.div
-          className={`ali-eagle ${flying ? 'flying' : 'waiting'}`}
+          className={`ali-eagle ${flying ? 'flying' : 'waiting'} ${tinyEagle ? 'far' : ''}`}
           animate={
             flying
               ? {
-                  left: `${Math.min(88, tip.x)}%`,
-                  bottom: `${Math.min(82, 100 - tip.y)}%`,
-                  rotate: -12,
+                  left: `${Math.min(90, tip.x)}%`,
+                  top: `${Math.min(88, tip.y)}%`,
+                  rotate: -14,
+                  scale: tinyEagle ? 0.45 : 1,
                 }
               : {
-                  left: '7%',
-                  bottom: '18%',
+                  left: '8%',
+                  top: '72%',
                   rotate: 0,
+                  scale: 1,
                 }
           }
-          transition={{ type: 'tween', duration: flying ? 0.08 : 0.45 }}
+          transition={{ type: 'tween', duration: flying ? 0.07 : 0.45 }}
         >
-          <GoldenEagle flying={flying} />
+          <GoldenEagle flying={flying} tiny={tinyEagle} />
+          {tinyEagle ? <span className="ali-eagle-dot" /> : null}
         </motion.div>
 
         {!crashed ? (

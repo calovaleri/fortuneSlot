@@ -67,14 +67,13 @@ export function getMiniGame(id: string): MiniGameMeta | undefined {
   return MINI_GAMES.find((g) => g.id === id)
 }
 
-/** Moltiplicatori Cristallo del Destino */
-export const CRISTALLO_MULTS = [1.2, 1.5, 2, 5] as const
-export const CRISTALLO_CURSE_CHANCE = 0.18
+/** Moltiplicatori Cristallo del Destino (RTP ~96.5% — miniMath) */
+export { CRISTALLO_GEM_MULTS as CRISTALLO_MULTS, CRISTALLO_CURSE_P as CRISTALLO_CURSE_CHANCE } from '../game/miniMath'
 export const CRISTALLO_GEM: Record<number, string> = {
   1.2: '🟢',
-  1.5: '🔷',
-  2: '🟣',
-  5: '💎',
+  1.35: '🔷',
+  1.55: '🟣',
+  2.1: '💎',
 }
 
 /** Caduta d’Oro — stile Plinko (righe → bucket = righe + 1) */
@@ -94,14 +93,15 @@ export const CADUTA_TABLE: Record<
     high: [29, 4, 1.5, 0.3, 0.2, 0.3, 1.5, 4, 29],
   },
   12: {
-    low: [10, 3, 1.6, 1.4, 1.1, 1, 0.5, 1, 1.1, 1.4, 1.6, 3, 10],
-    medium: [33, 11, 4, 2, 1.1, 0.6, 0.3, 0.6, 1.1, 2, 4, 11, 33],
-    high: [170, 24, 8.1, 2, 0.7, 0.2, 0.2, 0.2, 0.7, 2, 8.1, 24, 170],
+    low: [9.5, 2.9, 1.55, 1.35, 1.05, 0.95, 0.5, 0.95, 1.05, 1.35, 1.55, 2.9, 9.5],
+    /** ~96–97% EV binomiale (calibrato miniMath) */
+    medium: [32, 10.8, 3.9, 1.95, 1.08, 0.58, 0.32, 0.58, 1.08, 1.95, 3.9, 10.8, 32],
+    high: [160, 22, 7.6, 1.9, 0.65, 0.2, 0.2, 0.2, 0.65, 1.9, 7.6, 22, 160],
   },
   16: {
-    low: [16, 9, 2, 1.4, 1.4, 1.2, 1.1, 1, 0.5, 1, 1.1, 1.2, 1.4, 1.4, 2, 9, 16],
-    medium: [110, 41, 10, 5, 3, 1.5, 1, 0.5, 0.3, 0.5, 1, 1.5, 3, 5, 10, 41, 110],
-    high: [1000, 130, 26, 9, 4, 2, 0.2, 0.2, 0.2, 0.2, 0.2, 2, 4, 9, 26, 130, 1000],
+    low: [15, 8.5, 1.9, 1.35, 1.35, 1.15, 1.05, 0.95, 0.5, 0.95, 1.05, 1.15, 1.35, 1.35, 1.9, 8.5, 15],
+    medium: [100, 38, 9.5, 4.7, 2.8, 1.4, 0.95, 0.5, 0.3, 0.5, 0.95, 1.4, 2.8, 4.7, 9.5, 38, 100],
+    high: [920, 120, 24, 8.4, 3.7, 1.9, 0.2, 0.2, 0.2, 0.2, 0.2, 1.9, 3.7, 8.4, 24, 120, 920],
   },
 }
 
@@ -109,9 +109,8 @@ export function getCadutaBuckets(rows: CadutaRows, risk: CadutaRisk): readonly n
   return CADUTA_TABLE[rows][risk]
 }
 
-/** Passi Strada del Gallo */
-export const GALLO_STEPS = [1.1, 1.3, 1.6, 2, 3, 5] as const
-export const GALLO_HIT_CHANCE = [0.08, 0.14, 0.22, 0.32, 0.45, 0.58] as const
+/** Passi Strada del Gallo (10 tappe, RTP ~97%) — vedi src/game/miniMath.ts */
+export { GALLO_MULTS as GALLO_STEPS, GALLO_HIT as GALLO_HIT_CHANCE } from '../game/miniMath'
 
 export const MINI_BETS = [0.5, 1, 2, 5, 10, 25, 50, 100] as const
 export const MINI_MIN_BET = 0.5

@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "simulate:rtp": "NODE_ENV=development tsx src/game/simulateRtp.ts",
+    "simulate:minigames": "NODE_ENV=development tsx src/game/simulateMinigames.ts",
     "audio:generate": "node scripts/generateSlotAudio.mjs"
   },
   "dependencies": {
