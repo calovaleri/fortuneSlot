@@ -85,7 +85,11 @@ export function CristalloDelDestino() {
     creditWin(win)
     playOutcome(mult, true)
     if (mult >= 5) screenShake(stageRef.current, 380)
-    pushHist({ label: `×${mult.toFixed(2)} +${formatEuro(win)}`, kind: 'win' })
+    const profit = Number((win - stake).toFixed(2))
+    pushHist({
+      label: `×${mult.toFixed(2)} ${profit >= 0 ? '+' : ''}${formatEuro(profit)}`,
+      kind: 'win',
+    })
     setActive(false)
     setStake(0)
     setMult(1)

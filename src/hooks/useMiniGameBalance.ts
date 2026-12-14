@@ -3,12 +3,13 @@ import { MINI_START_BALANCE } from '../data/minigames'
 
 const STORAGE_KEY = 'fortune-hall-minigame-balance-v1'
 const DEMO_FLAG_KEY = 'fortune-hall-minigame-demo-flag-v1'
+const DEMO_BAL_KEY = 'fortune-hall-minigame-demo-balance-v1'
 
 type Listener = () => void
 type Snap = { balance: number; demoMode: boolean }
 
 let savedBalance = readSaved()
-let demoBalance = MINI_START_BALANCE
+let demoBalance = readDemoBalance()
 let demoMode = readDemoFlag()
 let snapshot: Snap = makeSnap()
 const listeners = new Set<Listener>()
@@ -16,6 +17,17 @@ const listeners = new Set<Listener>()
 function readSaved(): number {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) return MINI_START_BALANCE
+    const n = Number(raw)
+    return Number.isFinite(n) && n >= 0 ? n : MINI_START_BALANCE
+  } catch {
+    return MINI_START_BALANCE
+  }
+}
+
+function readDemoBalance(): number {
+  try {
+    const raw = sessionStorage.getItem(DEMO_BAL_KEY)
     if (!raw) return MINI_START_BALANCE
     const n = Number(raw)
     return Number.isFinite(n) && n >= 0 ? n : MINI_START_BALANCE
@@ -54,6 +66,14 @@ function persistSaved(value: number) {
   }
 }
 
+function persistDemoBalance(value: number) {
+  try {
+    sessionStorage.setItem(DEMO_BAL_KEY, String(value))
+  } catch {
+    // ignore
+  }
+}
+
 function persistDemoFlag(value: boolean) {
   try {
     localStorage.setItem(DEMO_FLAG_KEY, value ? '1' : '0')
@@ -75,7 +95,8 @@ function getSnapshot() {
 
 /**
  * Saldo dedicato ai mini-giochi (separato da Fortune Hall e Demo Hall).
- * Store condiviso tra le pagine gioco; il saldo non-demo è persistito in localStorage.
+ * Demo: sessionStorage (sopravvive alla navigazione nella tab).
+ * Non-demo: localStorage persistente.
  */
 export function useMiniGameBalance() {
   const snap = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
@@ -83,8 +104,10 @@ export function useMiniGameBalance() {
   const setBalance = useCallback((value: number | ((prev: number) => number)) => {
     const prev = demoMode ? demoBalance : savedBalance
     const next = Math.max(0, Number((typeof value === 'function' ? value(prev) : value).toFixed(2)))
-    if (demoMode) demoBalance = next
-    else {
+    if (demoMode) {
+      demoBalance = next
+      persistDemoBalance(next)
+    } else {
       savedBalance = next
       persistSaved(next)
     }

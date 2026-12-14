@@ -131,7 +131,7 @@ export function AliDoro() {
         miniCrash()
         haptic([45, 40, 55])
         screenShake(stageRef.current, 520)
-        window.setTimeout(() => setCrashed(false), 1200)
+        window.setTimeout(() => setCrashed(false), 2200)
         return
       }
       rafRef.current = requestAnimationFrame(tick)
