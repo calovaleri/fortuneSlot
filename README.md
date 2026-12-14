@@ -58,3 +58,6 @@ npm install && npm run build
 ```
 
 Publish directory: `dist`
+
+Il sito su **Render** è collegato al repo GitHub [`calovaleri/fortuneSlot`](https://github.com/calovaleri/fortuneSlot).  
+Ogni push su `main` di quel repo avvia il deploy automatico (build: `npm install && npm run build`, publish: `dist`).
