@@ -142,7 +142,6 @@
 }
 
 .toro-premium .hud-value.win.is-counting {
-  animation: toro-win-count-glow 0.65s ease-out;
   color: #ffe29a;
   text-shadow: 0 0 12px rgba(226, 164, 58, 0.75);
 }
@@ -167,7 +166,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   filter: drop-shadow(0 0 4px rgba(226, 164, 58, 0.95));
-  animation: toro-line-shimmer 1s ease-in-out infinite;
 }
 
 .toro-payline-glow-stroke.soft {
@@ -209,11 +207,6 @@
   text-align: center;
   padding: 0.75rem 1.25rem;
   max-width: min(92%, 28rem);
-  animation: toro-title-zoom 0.85s cubic-bezier(0.16, 0.84, 0.32, 1) both;
-}
-
-.toro-win-banner.kind-mega .toro-win-title-wrap {
-  animation-duration: 1.15s;
 }
 
 .toro-win-kicker {
@@ -241,7 +234,6 @@
 .toro-win-banner.kind-mega .toro-win-title {
   font-size: clamp(2.8rem, 11vw, 4.8rem);
   color: #fff4d0;
-  animation: toro-mega-flicker 0.9s ease-in-out 3;
 }
 
 .toro-win-amount {

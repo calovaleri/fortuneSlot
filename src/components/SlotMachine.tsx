@@ -19,7 +19,16 @@ import {
   type TriggeredEvent,
 } from '../game/events'
 import { formatEuro } from '../game/money'
-import { playFanfare, playReelStart, playWinChime, stopReelLoop } from '../game/sounds'
+import {
+  playBigWinFanfare,
+  playCoinDrop,
+  playFanfare,
+  playReelStart,
+  playSpinClick,
+  playWinChime,
+  stopReelLoop,
+  vibrateWin,
+} from '../game/sounds'
 import type { Grid, SlotSymbol, SlotTheme } from '../game/types'
 import { MAX_BET, MIN_BET, REEL_COUNT } from '../game/types'
 import { topWinTier, type WinTier } from '../game/winSpectacle'
@@ -30,6 +39,7 @@ import { SymbolGlyph } from './SymbolGlyph'
 import { EventIcon } from './toro/EventIcon'
 import { PaylineGlow } from './toro/PaylineGlow'
 import { ToroWinBanner } from './toro/ToroWinBanner'
+import { ToroWinValue } from './toro/ToroWinValue'
 import { useCountUp } from './toro/useCountUp'
 import { WinSpectacle } from './WinSpectacle'
 
@@ -246,6 +256,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           const toroKind = isToro ? toroWinKind(win, bet) : null
 
           if (toroKind) {
+            const countMs = 650
             setToroLines(outcome.lineWins)
             setToroPulse(true)
             setToroCountUp(true)
@@ -254,10 +265,13 @@ export function SlotMachine({ theme }: SlotMachineProps) {
             setFxAmount(win)
             clearFxSoon(toroKind === 'mega' ? 2800 : toroKind === 'medium' ? 2200 : 1600)
             playWinChime(soundOn, toroKind === 'mega' ? 5 : toroKind === 'medium' ? 3 : 1)
+            playCoinDrop(soundOn, countMs)
+            vibrateWin(toroKind)
             setSpectacle(null)
 
             if (toroKind === 'medium') {
               setToroBanner({ kind: 'big', amount: win })
+              playBigWinFanfare(soundOn)
               setMessage(`BIG WIN! +${formatEuro(win)}`)
             } else if (toroKind === 'mega') {
               setToroBanner({ kind: 'mega', amount: win })
@@ -461,6 +475,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     setToroCountUp(false)
     setToroBanner(null)
     setSpinning(true)
+    playSpinClick(soundOn)
     playReelStart(soundOn)
     setMessage(
       inFeature
@@ -584,9 +599,11 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         </div>
         <div className="text-right">
           <p className="hud-label">Vincita</p>
-          <p className={`hud-value win${isToro && toroCountUp && lastWin > 0 ? ' is-counting' : ''}`}>
-            {formatEuro(isToro && toroCountUp ? displayedWin : lastWin)}
-          </p>
+          {isToro ? (
+            <ToroWinValue value={toroCountUp ? displayedWin : lastWin} counting={toroCountUp && lastWin > 0} />
+          ) : (
+            <p className="hud-value win">{formatEuro(lastWin)}</p>
+          )}
         </div>
       </div>
 
