@@ -1,0 +1,171 @@
+/* Fortune Hall — world/game cards only */
+
+.fortune-worlds {
+  display: grid;
+  gap: 1.15rem;
+}
+
+@media (min-width: 640px) {
+  .fortune-worlds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .fortune-worlds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.fortune-world-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(226, 184, 74, 0.22);
+  background: #080a08;
+  box-shadow:
+    0 25px 50px -12px rgba(0, 0, 0, 0.65),
+    0 12px 24px rgba(0, 0, 0, 0.35);
+  text-decoration: none;
+  color: inherit;
+  animation: rise-in 0.5s ease-out both;
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.fortune-world-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(226, 184, 74, 0.5);
+  box-shadow:
+    0 30px 60px -12px rgba(0, 0, 0, 0.72),
+    0 0 28px rgba(226, 184, 74, 0.12);
+}
+
+.fortune-world-media {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+
+.fortune-world-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.01);
+  transition: transform 0.55s ease;
+}
+
+.fortune-world-card:hover .fortune-world-media img {
+  transform: scale(1.05);
+}
+
+.fortune-world-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 28%,
+    rgba(0, 0, 0, 0.55) 62%,
+    rgba(0, 0, 0, 0.92) 100%
+  );
+  pointer-events: none;
+}
+
+.fortune-world-badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 2;
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f0d27a, var(--gold));
+  color: #120a04;
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.fortune-world-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0.75rem;
+  padding: 1rem 1rem 1.05rem;
+}
+
+.fortune-world-text {
+  min-width: 0;
+}
+
+.fortune-world-text h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+}
+
+.fortune-world-text p {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: #b8b8b8;
+}
+
+.fortune-world-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: end;
+  min-height: 2.25rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid rgba(226, 184, 74, 0.75);
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--gold-soft);
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition:
+    background 0.28s ease,
+    color 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.fortune-world-card:hover .fortune-world-play {
+  background: linear-gradient(180deg, #f0d27a, var(--gold));
+  color: #120a04;
+  border-color: var(--gold);
+  box-shadow: 0 0 18px rgba(226, 184, 74, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fortune-world-card,
+  .fortune-world-media img,
+  .fortune-world-play {
+    transition: none;
+  }
+
+  .fortune-world-card:hover .fortune-world-media img {
+    transform: none;
+  }
+}

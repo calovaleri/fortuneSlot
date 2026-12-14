@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { FortuneNav } from '../components/fortune/FortuneNav'
 import '../components/fortune/fortune-hero.css'
 import '../components/fortune/fortune-lab.css'
+import '../components/fortune/fortune-world-cards.css'
 import { useAccount } from '../context/AccountContext'
 import { useCredits } from '../context/CreditsContext'
 import { ENV_ART } from '../game/letterStyles'
@@ -96,34 +97,31 @@ export function Lobby() {
 
       <section
         id="slot-grid"
-        className="rise-in mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        className="fortune-worlds mt-8"
         style={{ animationDelay: '70ms' }}
+        aria-label="Scegli un mondo"
       >
         {SLOT_THEMES.map((theme, index) => {
           const env = ENV_ART[theme.id]
+          const badge = index < 3 ? 'HOT' : index >= SLOT_THEMES.length - 10 ? 'NUOVO' : null
           return (
             <Link
               key={theme.id}
               to={`/slot/${theme.id}`}
-              className="game-card env-card group relative overflow-hidden border transition duration-300 hover:-translate-y-1"
-              style={{
-                borderColor: `color-mix(in srgb, ${theme.accent} 55%, transparent)`,
-                animationDelay: `${index * 35}ms`,
-              }}
+              className="fortune-world-card"
+              style={{ animationDelay: `${index * 35}ms` }}
             >
-              <div className="env-media">
+              <div className="fortune-world-media">
                 <img src={env} alt="" />
-                <div
-                  className="env-shade"
-                  style={{
-                    background: `linear-gradient(180deg, transparent 20%, ${theme.panel} 100%)`,
-                  }}
-                />
+                <div className="fortune-world-shade" />
+                {badge ? <span className="fortune-world-badge">{badge}</span> : null}
               </div>
-              <div className="env-copy">
-                <h2 style={{ color: theme.accent }}>{theme.name}</h2>
-                <p>{theme.tagline}</p>
-                <span style={{ borderColor: theme.accent, color: theme.accentSoft }}>Gioca</span>
+              <div className="fortune-world-body">
+                <div className="fortune-world-text">
+                  <h2>{theme.name}</h2>
+                  <p>{theme.tagline}</p>
+                </div>
+                <span className="fortune-world-play">Gioca</span>
               </div>
             </Link>
           )
