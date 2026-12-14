@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { FortuneNav } from '../components/fortune/FortuneNav'
+import '../components/fortune/fortune-hero.css'
 import { useAccount } from '../context/AccountContext'
 import { useCredits } from '../context/CreditsContext'
 import { ENV_ART } from '../game/letterStyles'
@@ -14,25 +15,38 @@ export function Lobby() {
     <div className="relative mx-auto flex min-h-svh w-full max-w-6xl flex-col px-4 pb-10">
       <FortuneNav />
 
-      <header className="rise-in pt-6 text-center sm:pt-8">
-        <p className="mb-2 text-xs tracking-[0.35em] text-[var(--muted)] uppercase">
-          25 mondi · saldo in euro
-        </p>
-        <h1 className="font-[family-name:var(--font-display)] text-4xl font-black tracking-[0.12em] text-[var(--gold)] sm:text-6xl">
-          FORTUNE HALL
-        </h1>
-        <p className="mx-auto mt-3 max-w-2xl text-sm text-[var(--cream)]/80 sm:text-base">
-          Scegli un mondo e gioca. Serve verifica documenti e un versamento.
-        </p>
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-sm">
-          <span className="border border-[var(--gold)]/40 px-3 py-1.5 text-[var(--gold-soft)]">
-            Saldo: <strong>{formatEuro(credits)}</strong>
-          </span>
-          <Link to="/demo" className="dash-btn primary">
-            Sezione Demo
-          </Link>
+      <section className="fortune-hero" aria-label="Hero Fortune Hall">
+        <div className="fortune-hero-media" aria-hidden="true">
+          <img
+            src="/hero/temple-hall.jpg"
+            alt=""
+            width={1920}
+            height={1080}
+            decoding="async"
+            fetchPriority="high"
+          />
+          <div className="fortune-hero-overlay" />
         </div>
-      </header>
+
+        <div className="fortune-hero-content">
+          <p className="fortune-hero-kicker">25 mondi · saldo in euro</p>
+          <div className="fortune-hero-title-wrap">
+            <div className="fortune-hero-glow" aria-hidden="true" />
+            <h1 className="fortune-hero-title">FORTUNE HALL</h1>
+          </div>
+          <p className="fortune-hero-sub">
+            Scegli un mondo e gioca. Serve verifica documenti e un versamento.
+          </p>
+          <div className="fortune-hero-actions">
+            <span className="fortune-hero-balance">
+              Saldo: <strong>{formatEuro(credits)}</strong>
+            </span>
+            <Link to="/demo" className="fortune-hero-demo">
+              Sezione Demo
+            </Link>
+          </div>
+        </div>
+      </section>
 
       <section className="rise-in demo-entry" style={{ animationDelay: '30ms' }}>
         <div>

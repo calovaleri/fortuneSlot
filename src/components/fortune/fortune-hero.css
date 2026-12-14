@@ -1,0 +1,197 @@
+/* Fortune Hall hero only */
+
+.fortune-hero {
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  min-height: clamp(22rem, 58vh, 34rem);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  animation: fortune-hero-fade 0.9s ease-out both;
+}
+
+.fortune-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.fortune-hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  filter: saturate(0.85) brightness(0.72);
+  transform: scale(1.04);
+}
+
+.fortune-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.55) 42%, rgba(4, 10, 8, 0.92) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.55), transparent 28%, transparent 72%, rgba(0, 0, 0, 0.55));
+}
+
+.fortune-hero-content {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 2rem, 52rem);
+  padding: 3.2rem 1rem 3.5rem;
+  text-align: center;
+}
+
+.fortune-hero-kicker {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(244, 231, 200, 0.62);
+  animation: fortune-hero-fade 0.9s ease-out 0.08s both;
+}
+
+.fortune-hero-title-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+  max-width: 18ch;
+}
+
+.fortune-hero-glow {
+  position: absolute;
+  width: min(90vw, 34rem);
+  height: min(42vw, 16rem);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(226, 184, 74, 0.42) 0%,
+    rgba(226, 184, 74, 0.14) 38%,
+    transparent 70%
+  );
+  filter: blur(8px);
+  animation: fortune-hero-pulse 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.fortune-hero-title {
+  position: relative;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 8vw, 5.2rem);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  text-shadow:
+    0 0 28px rgba(226, 184, 74, 0.35),
+    0 2px 0 rgba(0, 0, 0, 0.45);
+  animation: fortune-hero-fade 0.95s ease-out 0.12s both;
+}
+
+.fortune-hero-sub {
+  margin: 1.1rem auto 0;
+  max-width: 34rem;
+  font-family: var(--font-body);
+  font-size: clamp(0.98rem, 2.2vw, 1.12rem);
+  font-weight: 500;
+  line-height: 1.55;
+  color: #efe6d4;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+  animation: fortune-hero-fade 1s ease-out 0.22s both;
+}
+
+.fortune-hero-actions {
+  margin-top: 1.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+  animation: fortune-hero-fade 1.05s ease-out 0.32s both;
+}
+
+.fortune-hero-balance,
+.fortune-hero-demo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.7rem;
+  padding: 0.65rem 1.15rem;
+  border: 1px solid rgba(226, 184, 74, 0.45);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition:
+    box-shadow 0.28s ease,
+    border-color 0.28s ease,
+    transform 0.28s ease,
+    filter 0.28s ease,
+    background 0.28s ease;
+}
+
+.fortune-hero-balance {
+  background: rgba(0, 0, 0, 0.4);
+  color: var(--gold-soft);
+}
+
+.fortune-hero-balance strong {
+  margin-left: 0.35rem;
+  color: #fff4d4;
+}
+
+.fortune-hero-demo {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, #f0d27a, var(--gold));
+  color: #120a04;
+  font-weight: 800;
+}
+
+.fortune-hero-balance:hover,
+.fortune-hero-demo:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 26px rgba(226, 184, 74, 0.38);
+  border-color: var(--gold-soft);
+}
+
+.fortune-hero-demo:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 0 30px rgba(226, 184, 74, 0.48);
+}
+
+@keyframes fortune-hero-fade {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fortune-hero-pulse {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fortune-hero,
+  .fortune-hero-kicker,
+  .fortune-hero-title,
+  .fortune-hero-sub,
+  .fortune-hero-actions,
+  .fortune-hero-glow {
+    animation: none !important;
+  }
+}
