@@ -1,9 +1,19 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 import { MINI_START_BALANCE } from '../data/minigames'
 
 const STORAGE_KEY = 'fortune-hall-minigame-balance-v1'
+const DEMO_FLAG_KEY = 'fortune-hall-minigame-demo-flag-v1'
 
-function readBalance(): number {
+type Listener = () => void
+type Snap = { balance: number; demoMode: boolean }
+
+let savedBalance = readSaved()
+let demoBalance = MINI_START_BALANCE
+let demoMode = readDemoFlag()
+let snapshot: Snap = makeSnap()
+const listeners = new Set<Listener>()
+
+function readSaved(): number {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return MINI_START_BALANCE
@@ -14,44 +24,81 @@ function readBalance(): number {
   }
 }
 
+function readDemoFlag(): boolean {
+  try {
+    const raw = localStorage.getItem(DEMO_FLAG_KEY)
+    if (raw == null) return true
+    return raw === '1'
+  } catch {
+    return true
+  }
+}
+
+function makeSnap(): Snap {
+  return {
+    balance: demoMode ? demoBalance : savedBalance,
+    demoMode,
+  }
+}
+
+function emit() {
+  snapshot = makeSnap()
+  listeners.forEach((l) => l())
+}
+
+function persistSaved(value: number) {
+  try {
+    localStorage.setItem(STORAGE_KEY, String(value))
+  } catch {
+    // ignore
+  }
+}
+
+function persistDemoFlag(value: boolean) {
+  try {
+    localStorage.setItem(DEMO_FLAG_KEY, value ? '1' : '0')
+  } catch {
+    // ignore
+  }
+}
+
+function subscribe(listener: Listener) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+function getSnapshot() {
+  return snapshot
+}
+
 /**
  * Saldo dedicato ai mini-giochi (separato da Fortune Hall e Demo Hall).
- * Non collega il wallet reale finché non richiesto esplicitamente.
- * In modalità demo usa un saldo ephemerale locale alla sessione.
+ * Store condiviso tra le pagine gioco; il saldo non-demo è persistito in localStorage.
  */
 export function useMiniGameBalance() {
-  const [savedBalance, setSavedBalance] = useState(readBalance)
-  const [demoBalance, setDemoBalance] = useState(MINI_START_BALANCE)
-  const [demoMode, setDemoMode] = useState(true)
+  const snap = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, String(savedBalance))
-    } catch {
-      // ignore
+  const setBalance = useCallback((value: number | ((prev: number) => number)) => {
+    const prev = demoMode ? demoBalance : savedBalance
+    const next = Math.max(0, Number((typeof value === 'function' ? value(prev) : value).toFixed(2)))
+    if (demoMode) demoBalance = next
+    else {
+      savedBalance = next
+      persistSaved(next)
     }
-  }, [savedBalance])
-
-  const balance = demoMode ? demoBalance : savedBalance
-  const setActive = demoMode ? setDemoBalance : setSavedBalance
-
-  const setBalance = useCallback(
-    (value: number | ((prev: number) => number)) => {
-      setActive((prev) => {
-        const next = typeof value === 'function' ? value(prev) : value
-        return Math.max(0, Number(next.toFixed(2)))
-      })
-    },
-    [setActive],
-  )
+    emit()
+  }, [])
 
   const takeBet = useCallback(
     (amount: number) => {
-      if (amount <= 0 || balance < amount) return false
+      const bal = demoMode ? demoBalance : savedBalance
+      if (amount <= 0 || bal < amount) return false
       setBalance((b) => b - amount)
       return true
     },
-    [balance, setBalance],
+    [setBalance],
   )
 
   const creditWin = useCallback(
@@ -66,13 +113,19 @@ export function useMiniGameBalance() {
     setBalance(MINI_START_BALANCE)
   }, [setBalance])
 
+  const setDemoMode = useCallback((value: boolean | ((prev: boolean) => boolean)) => {
+    demoMode = typeof value === 'function' ? value(demoMode) : value
+    persistDemoFlag(demoMode)
+    emit()
+  }, [])
+
   return {
-    balance,
+    balance: snap.balance,
     setBalance,
     takeBet,
     creditWin,
     refill,
-    demoMode,
+    demoMode: snap.demoMode,
     setDemoMode,
   }
 }

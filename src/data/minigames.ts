@@ -22,7 +22,7 @@ export const MINI_GAMES: MiniGameMeta[] = [
     blurb: 'Svela gemme nella miniera. Incassa prima della pietra maledetta.',
     badge: 'HOT',
     cover:
-      'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1618005198919-d3d4b5a92ead?auto=format&fit=crop&w=1200&q=80',
     accent: '#7dd3fc',
   },
   {
@@ -31,7 +31,7 @@ export const MINI_GAMES: MiniGameMeta[] = [
     blurb: 'Lascia cadere la sfera tra i pioli della torre antica.',
     badge: 'NUOVO',
     cover:
-      'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80',
     accent: '#fbbf24',
   },
   {
@@ -49,7 +49,7 @@ export const MINI_GAMES: MiniGameMeta[] = [
     blurb: 'Decolla con l’aquila d’oro. Incassa prima che voli via.',
     badge: 'NUOVO',
     cover:
-      'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
     accent: '#fde68a',
   },
 ]
