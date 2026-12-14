@@ -9,6 +9,7 @@ const PRIMARY = [
   { to: '/', label: 'Home', end: true },
   { to: '/demo', label: 'Demo', end: false },
   { to: '/#slot-grid', label: 'Slot', end: false, hash: true },
+  { to: '/mini-giochi', label: 'Mini-Giochi', end: false },
   { to: '/promozioni', label: 'Promo', end: false },
 ] as const
 

@@ -5,9 +5,11 @@ Sala con **25 slot** premium (5×3, 10 linee, free spins).
 Per giocare: **registrazione** → **verifica documenti** → **versamento**.
 Il **saldo è in euro** (bonus di gioco) e **non è prelevabile**. La pagina Prelievi esiste ma non esegue trasferimenti.
 
-Menu: Home, Demo, Verifica, Versamenti, Prelievi, Storico, Promo, Limiti, Notifiche, Profilo, Impostazioni, Supporto.
+Menu: Home, Demo, Slot, Mini-Giochi, Promo, Account (Verifica, Versamenti, Prelievi, Storico, Limiti, Notifiche, Profilo, Impostazioni, Supporto).
 
 **Sezione Demo** (`/demo`): casino 1:1 temporaneo per testare tutte le slot senza registrazione/KYC/versamento. Saldo demo separato e ricaricabile. Demo e sito reale usano la stessa `SlotMachine` (animazioni, suoni, spettacoli vincita): ogni slot/gioco futuro compare e si aggiorna anche in Demo.
+
+**Mini-Giochi** (`/mini-giochi`): sezione Fortune Hall con 4 giochi originali (Cristallo del Destino, Caduta d’Oro, La Strada del Gallo, Ali d’Oro). Saldo mini dedicato (modalità demo integrata), separato dal wallet Fortune Hall e dalla Demo Hall.
 
 ## Sale
 

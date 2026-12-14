@@ -10,6 +10,8 @@ import { DepositPage } from './pages/DepositPage'
 import { HistoryPage } from './pages/HistoryPage'
 import { LimitsPage } from './pages/LimitsPage'
 import { Lobby } from './pages/Lobby'
+import { MiniGamePlay } from './pages/MiniGamePlay'
+import { MiniGames } from './pages/MiniGames'
 import { NotificationsPage } from './pages/NotificationsPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { PromosPage } from './pages/PromosPage'
@@ -41,6 +43,8 @@ export default function App() {
                 <Route path="/prelievi" element={<Protected><WithdrawPage /></Protected>} />
                 <Route path="/storico" element={<Protected><HistoryPage /></Protected>} />
                 <Route path="/promozioni" element={<Protected><PromosPage /></Protected>} />
+                <Route path="/mini-giochi" element={<Protected><MiniGames /></Protected>} />
+                <Route path="/mini-giochi/:gameId" element={<Protected><MiniGamePlay /></Protected>} />
                 <Route path="/limiti" element={<Protected><LimitsPage /></Protected>} />
                 <Route path="/notifiche" element={<Protected><NotificationsPage /></Protected>} />
                 <Route path="/profilo" element={<Protected><ProfilePage /></Protected>} />

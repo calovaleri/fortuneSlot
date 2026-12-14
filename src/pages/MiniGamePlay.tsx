@@ -1,0 +1,33 @@
+import { Navigate, useParams } from 'react-router-dom'
+import { AliDoro } from '../components/minigames/AliDoro'
+import { CadutaDoro } from '../components/minigames/CadutaDoro'
+import { CristalloDelDestino } from '../components/minigames/CristalloDelDestino'
+import { LaStradaDelGallo } from '../components/minigames/LaStradaDelGallo'
+import { FortuneNav } from '../components/fortune/FortuneNav'
+import { getMiniGame, type MiniGameId } from '../data/minigames'
+import '../components/minigames/minigames.css'
+
+const GAMES: Record<MiniGameId, () => React.ReactElement> = {
+  'cristallo-del-destino': () => <CristalloDelDestino />,
+  'caduta-doro': () => <CadutaDoro />,
+  'strada-del-gallo': () => <LaStradaDelGallo />,
+  'ali-doro': () => <AliDoro />,
+}
+
+export function MiniGamePlay() {
+  const { gameId } = useParams()
+  const meta = gameId ? getMiniGame(gameId) : undefined
+  if (!meta || !gameId || !(gameId in GAMES)) {
+    return <Navigate to="/mini-giochi" replace />
+  }
+  const Play = GAMES[gameId as MiniGameId]
+
+  return (
+    <div className="page-shell mg-page">
+      <FortuneNav />
+      <main className="page-main rise-in mg-play-wrap">
+        <Play />
+      </main>
+    </div>
+  )
+}
