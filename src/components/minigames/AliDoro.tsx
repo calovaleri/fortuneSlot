@@ -320,7 +320,9 @@ export function AliDoro() {
           <GoldenEagle flying={flying} />
         </motion.div>
 
-        <div className={`ali-mult-center ${flying ? 'live' : ''}`}>×{mult.toFixed(2)}</div>
+        {!crashed ? (
+          <div className={`ali-mult-center ${flying ? 'live' : ''}`}>×{mult.toFixed(2)}</div>
+        ) : null}
 
         <AnimatePresence>
           {crashed ? (

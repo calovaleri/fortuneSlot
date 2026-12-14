@@ -302,7 +302,7 @@
 @media (min-width: 1024px) {
   .mg-play-layout {
     grid-template-columns: 380px minmax(0, 1fr);
-    align-items: stretch;
+    align-items: start;
   }
 }
 
