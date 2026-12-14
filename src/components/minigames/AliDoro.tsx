@@ -1,18 +1,27 @@
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
-import { getMiniGame } from '../../data/minigames'
+import { getMiniGame, type MiniHistoryItem } from '../../data/minigames'
 import { formatEuro } from '../../game/money'
 import { useMiniGameBalance } from '../../hooks/useMiniGameBalance'
 import { MiniGameShell } from './MiniGameShell'
-import { miniClick, miniLose, miniWin } from './miniSounds'
+import {
+  haptic,
+  miniBet,
+  miniCrash,
+  playOutcome,
+  screenShake,
+} from './miniSounds'
 
 function randomCrash(): number {
-  // Soft house edge: crash often early, rare high flies
   const r = Math.random()
-  if (r < 0.45) return Number((1 + Math.random() * 0.8).toFixed(2))
-  if (r < 0.75) return Number((1.8 + Math.random() * 1.8).toFixed(2))
-  if (r < 0.92) return Number((3.5 + Math.random() * 4).toFixed(2))
-  return Number((8 + Math.random() * 22).toFixed(2))
+  if (r < 0.42) return Number((1 + Math.random() * 0.7).toFixed(2))
+  if (r < 0.72) return Number((1.7 + Math.random() * 1.8).toFixed(2))
+  if (r < 0.9) return Number((3.5 + Math.random() * 4).toFixed(2))
+  return Number((8 + Math.random() * 28).toFixed(2))
+}
+
+function histId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
 }
 
 export function AliDoro() {
@@ -21,13 +30,27 @@ export function AliDoro() {
   const [bet, setBet] = useState(1)
   const [flying, setFlying] = useState(false)
   const [mult, setMult] = useState(1)
-  const [crashAt, setCrashAt] = useState(0)
-  const [history, setHistory] = useState<number[]>([])
-  const [message, setMessage] = useState('L’aquila attende il decollo')
+  const [points, setPoints] = useState<Array<{ x: number; y: number }>>([{ x: 0, y: 95 }])
+  const [crashed, setCrashed] = useState(false)
+  const [crashLabel, setCrashLabel] = useState('')
+  const [autoCash, setAutoCash] = useState(false)
+  const [autoTarget, setAutoTarget] = useState(1.5)
+  const [history, setHistory] = useState<MiniHistoryItem[]>([])
+  const [crashChips, setCrashChips] = useState<number[]>([])
+  const stageRef = useRef<HTMLDivElement>(null)
   const rafRef = useRef<number | null>(null)
   const startRef = useRef(0)
   const crashRef = useRef(0)
   const cashedRef = useRef(false)
+  const betRef = useRef(bet)
+  const autoRef = useRef({ on: false, target: 1.5 })
+
+  useEffect(() => {
+    betRef.current = bet
+  }, [bet])
+  useEffect(() => {
+    autoRef.current = { on: autoCash, target: autoTarget }
+  }, [autoCash, autoTarget])
 
   useEffect(
     () => () => {
@@ -36,53 +59,95 @@ export function AliDoro() {
     [],
   )
 
+  function cashAt(current: number) {
+    if (cashedRef.current) return
+    cashedRef.current = true
+    if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    const win = Number((betRef.current * current).toFixed(2))
+    creditWin(win)
+    playOutcome(current, true)
+    if (current >= 5) screenShake(stageRef.current, 380)
+    setFlying(false)
+    setCrashed(false)
+    setHistory((h) =>
+      [
+        {
+          id: histId(),
+          label: `×${current.toFixed(2)} +${formatEuro(win)}`,
+          kind: 'win' as const,
+        },
+        ...h,
+      ].slice(0, 10),
+    )
+  }
+
   function takeOff() {
     if (flying) return
-    if (!takeBet(bet)) {
-      setMessage('Saldo insufficiente')
-      return
-    }
-    miniClick()
+    if (!takeBet(bet)) return
+    miniBet()
     const crash = randomCrash()
     crashRef.current = crash
     cashedRef.current = false
-    setCrashAt(crash)
     setMult(1)
+    setPoints([{ x: 0, y: 95 }])
+    setCrashed(false)
+    setCrashLabel('')
     setFlying(true)
-    setMessage('In volo… incassa prima che voli via')
     startRef.current = performance.now()
 
     const tick = (now: number) => {
       if (cashedRef.current) return
       const t = (now - startRef.current) / 1000
-      const current = Number((1 + t * 0.55 + t * t * 0.08).toFixed(2))
+      const current = Number((1 + t * 0.55 + t * t * 0.085).toFixed(2))
+      const x = Math.min(98, t * 18)
+      const y = Math.max(8, 95 - (current - 1) * 12)
+      setMult(current)
+      setPoints((pts) => {
+        const next = [...pts, { x, y }]
+        return next.length > 80 ? next.slice(next.length - 80) : next
+      })
+
+      if (autoRef.current.on && current >= autoRef.current.target) {
+        cashAt(current)
+        return
+      }
+
       if (current >= crashRef.current) {
         setMult(crashRef.current)
         setFlying(false)
-        setHistory((h) => [crashRef.current, ...h].slice(0, 8))
-        miniLose()
-        setMessage(`Volata via a ×${crashRef.current.toFixed(2)}`)
+        setCrashed(true)
+        setCrashLabel(`VOLATO VIA! ×${crashRef.current.toFixed(2)}`)
+        setCrashChips((h) => [crashRef.current, ...h].slice(0, 12))
+        setHistory((h) =>
+          [
+            {
+              id: histId(),
+              label: `Crash ×${crashRef.current.toFixed(2)} −${formatEuro(betRef.current)}`,
+              kind: 'lose' as const,
+            },
+            ...h,
+          ].slice(0, 10),
+        )
+        miniCrash()
+        haptic([45, 40, 55])
+        screenShake(stageRef.current, 520)
+        window.setTimeout(() => setCrashed(false), 1200)
         return
       }
-      setMult(current)
       rafRef.current = requestAnimationFrame(tick)
     }
     rafRef.current = requestAnimationFrame(tick)
   }
 
   function cashOut() {
-    if (!flying || cashedRef.current) return
-    cashedRef.current = true
-    if (rafRef.current) cancelAnimationFrame(rafRef.current)
-    const win = Number((bet * mult).toFixed(2))
-    creditWin(win)
-    miniWin()
-    setFlying(false)
-    setHistory((h) => [mult, ...h].slice(0, 8))
-    setMessage(`Incassato a ×${mult.toFixed(2)} → ${formatEuro(win)}`)
+    if (!flying) return
+    cashAt(mult)
   }
 
-  const heightPct = Math.min(88, ((mult - 1) / 10) * 100)
+  const pathD = points
+    .map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(2)},${p.y.toFixed(2)}`)
+    .join(' ')
+  const tip = points[points.length - 1]
 
   return (
     <MiniGameShell
@@ -93,56 +158,88 @@ export function AliDoro() {
       demoMode={demoMode}
       onToggleDemo={() => setDemoMode((v) => !v)}
       onRefill={refill}
-      side={
-        <div className="mg-stats">
-          <p className="ali-mult">×{mult.toFixed(2)}</p>
-          <p className="mg-msg">{message}</p>
-          {!flying ? (
-            <button type="button" className="mg-btn primary" onClick={takeOff}>
-              Decolla
-            </button>
-          ) : (
-            <button type="button" className="mg-btn primary" onClick={cashOut}>
-              Incassa
-            </button>
-          )}
-          <div className="ali-history">
-            <h3>Crash recenti</h3>
-            <div className="ali-chips">
-              {history.length === 0 ? <span>—</span> : null}
-              {history.map((h, i) => (
-                <span key={`${h}-${i}`} className={h >= 2 ? 'hot' : 'cold'}>
-                  ×{h.toFixed(2)}
-                </span>
-              ))}
-            </div>
-          </div>
-          {flying ? (
-            <p className="mg-hint muted">Crash pre-generato nascosto fino all’atterraggio.</p>
-          ) : crashAt > 0 ? (
-            <p className="mg-hint muted">Ultimo crash: ×{crashAt.toFixed(2)}</p>
-          ) : null}
+      history={history}
+      betDisabled={flying}
+      controls={
+        <div className="ali-auto">
+          <label className="mg-check">
+            <input
+              type="checkbox"
+              checked={autoCash}
+              disabled={flying}
+              onChange={(e) => setAutoCash(e.target.checked)}
+            />
+            Auto-incassa a
+          </label>
+          <input
+            type="number"
+            min={1.1}
+            max={50}
+            step={0.1}
+            disabled={flying || !autoCash}
+            value={autoTarget}
+            onChange={(e) => setAutoTarget(Math.max(1.1, Number(e.target.value) || 1.5))}
+          />
         </div>
       }
+      actions={
+        !flying ? (
+          <button type="button" className="mg-btn primary xl" onClick={takeOff}>
+            Decolla
+          </button>
+        ) : (
+          <button type="button" className="mg-btn cashout-fire xl" onClick={cashOut}>
+            Incassa {formatEuro(Number((bet * mult).toFixed(2)))}
+          </button>
+        )
+      }
     >
-      <div className="ali-sky">
+      <div ref={stageRef} className={`ali-sky ${crashed ? 'is-crash' : ''}`}>
+        <div className="ali-crash-chips">
+          {crashChips.map((c, i) => (
+            <span key={`${c}-${i}`} className={c >= 2 ? 'hot' : 'cold'}>
+              ×{c.toFixed(2)}
+            </span>
+          ))}
+        </div>
+
         <div className="ali-clouds" />
         <svg className="ali-chart" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <path
-            d={`M0,95 Q ${Math.min(90, heightPct)},${95 - heightPct * 0.7} ${Math.min(98, heightPct + 8)},${95 - heightPct}`}
-            fill="none"
-            stroke="#d4af37"
-            strokeWidth="1.5"
-          />
+          <defs>
+            <linearGradient id="aliStroke" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stopColor="#f59e0b" />
+              <stop offset="100%" stopColor="#d4af37" />
+            </linearGradient>
+          </defs>
+          <path d={pathD} fill="none" stroke="url(#aliStroke)" strokeWidth="1.8" />
         </svg>
+
         <motion.div
           className={`ali-eagle ${flying ? 'flying' : ''}`}
-          animate={{ bottom: `${8 + heightPct * 0.75}%`, left: `${6 + heightPct * 0.7}%` }}
-          transition={{ type: 'tween', duration: 0.12 }}
+          animate={{
+            left: `${Math.min(88, tip.x)}%`,
+            bottom: `${Math.min(82, 100 - tip.y)}%`,
+          }}
+          transition={{ type: 'tween', duration: 0.08 }}
         >
           🦅
+          <span className="ali-trail" />
         </motion.div>
-        <div className="ali-glow" style={{ opacity: flying ? 0.7 : 0.25 }} />
+
+        <div className={`ali-mult-center ${flying ? 'live' : ''}`}>×{mult.toFixed(2)}</div>
+
+        <AnimatePresence>
+          {crashed ? (
+            <motion.div
+              className="ali-crash-banner"
+              initial={{ scale: 0.7, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              {crashLabel}
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </div>
     </MiniGameShell>
   )

@@ -65,22 +65,25 @@
   flex: 1;
   align-items: center;
   justify-content: center;
-  gap: 0.15rem 1.1rem;
-  flex-wrap: wrap;
+  gap: 0.15rem 0.85rem;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .fortune-nav-link {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   padding: 0.35rem 0.1rem 0.45rem;
-  font-size: 0.78rem;
-  letter-spacing: 0.14em;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
   background: transparent;
   border: 0;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .fortune-nav-link::after {
@@ -247,7 +250,8 @@
   border: 0;
 }
 
-@media (max-width: 900px) {
+/* Una sola riga fino a lg; hamburger sotto */
+@media (max-width: 1023px) {
   .fortune-nav {
     flex-wrap: wrap;
   }

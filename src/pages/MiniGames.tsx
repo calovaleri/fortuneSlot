@@ -1,7 +1,7 @@
 import { FortuneNav } from '../components/fortune/FortuneNav'
+import { CountUp } from '../components/minigames/CountUp'
 import { GameCard } from '../components/minigames/GameCard'
 import { MINI_GAMES } from '../data/minigames'
-import { formatEuro } from '../game/money'
 import { useMiniGameBalance } from '../hooks/useMiniGameBalance'
 import '../components/minigames/minigames.css'
 
@@ -17,9 +17,16 @@ export function MiniGames() {
           <p className="mg-subtitle">Sfide rapide, grandi emozioni</p>
           <div className="mg-header-meta">
             <span>
-              {demoMode ? 'Saldo mini (demo)' : 'Saldo mini'}: <strong>{formatEuro(balance)}</strong>
+              {demoMode ? 'Saldo mini (demo)' : 'Saldo mini'}:{' '}
+              <strong>
+                <CountUp value={balance} />
+              </strong>
             </span>
-            <button type="button" className="mg-btn ghost compact" onClick={() => setDemoMode((v) => !v)}>
+            <button
+              type="button"
+              className="mg-btn ghost compact"
+              onClick={() => setDemoMode((v) => !v)}
+            >
               {demoMode ? 'Demo ON' : 'Demo OFF'}
             </button>
             <button type="button" className="mg-btn ghost compact" onClick={refill}>

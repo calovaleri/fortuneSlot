@@ -1,10 +1,16 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useMemo, useState } from 'react'
-import { CRISTALLO_CURSE_CHANCE, CRISTALLO_MULTS, getMiniGame } from '../../data/minigames'
+import { useMemo, useRef, useState } from 'react'
+import {
+  CRISTALLO_CURSE_CHANCE,
+  CRISTALLO_GEM,
+  CRISTALLO_MULTS,
+  getMiniGame,
+  type MiniHistoryItem,
+} from '../../data/minigames'
 import { formatEuro } from '../../game/money'
 import { useMiniGameBalance } from '../../hooks/useMiniGameBalance'
 import { MiniGameShell } from './MiniGameShell'
-import { miniClick, miniLose, miniWin } from './miniSounds'
+import { haptic, miniBet, miniClick, miniCrash, playOutcome, screenShake } from './miniSounds'
 
 type Cell =
   | { state: 'hidden' }
@@ -13,6 +19,10 @@ type Cell =
 
 function freshGrid(): Cell[] {
   return Array.from({ length: 25 }, () => ({ state: 'hidden' as const }))
+}
+
+function histId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
 }
 
 export function CristalloDelDestino() {
@@ -24,23 +34,26 @@ export function CristalloDelDestino() {
   const [stake, setStake] = useState(0)
   const [mult, setMult] = useState(1)
   const [bust, setBust] = useState(false)
-  const [message, setMessage] = useState('Scegli una gemma nascosta')
+  const [flash, setFlash] = useState(false)
+  const [history, setHistory] = useState<MiniHistoryItem[]>([])
+  const stageRef = useRef<HTMLDivElement>(null)
 
   const potential = useMemo(() => Number((stake * mult).toFixed(2)), [stake, mult])
 
+  function pushHist(item: Omit<MiniHistoryItem, 'id'>) {
+    setHistory((h) => [{ ...item, id: histId() }, ...h].slice(0, 10))
+  }
+
   function startRound() {
     if (active) return
-    if (!takeBet(bet)) {
-      setMessage('Saldo insufficiente')
-      return
-    }
-    miniClick()
+    if (!takeBet(bet)) return
+    miniBet()
     setStake(bet)
     setMult(1)
     setGrid(freshGrid())
     setActive(true)
     setBust(false)
-    setMessage('Rivelazione in corso…')
+    setFlash(false)
   }
 
   function reveal(index: number) {
@@ -51,36 +64,31 @@ export function CristalloDelDestino() {
       setGrid((g) => g.map((c, i) => (i === index ? { state: 'curse' } : c)))
       setActive(false)
       setBust(true)
+      setFlash(true)
+      miniCrash()
+      haptic([40, 50, 40])
+      screenShake(stageRef.current, 520)
+      pushHist({ label: `Bust −${formatEuro(stake)}`, kind: 'lose' })
       setStake(0)
       setMult(1)
-      miniLose()
-      setMessage('Pietra maledetta! Hai perso la puntata.')
+      window.setTimeout(() => setFlash(false), 480)
       return
     }
     const gem = CRISTALLO_MULTS[Math.floor(Math.random() * CRISTALLO_MULTS.length)]
     setGrid((g) => g.map((c, i) => (i === index ? { state: 'gem', mult: gem } : c)))
     setMult((m) => Number((m * gem).toFixed(2)))
-    setMessage(`Cristallo ×${gem}! Continua o incassa.`)
   }
 
   function cashOut() {
     if (!active || bust || stake <= 0) return
     const win = Number((stake * mult).toFixed(2))
     creditWin(win)
-    miniWin()
+    playOutcome(mult, true)
+    if (mult >= 5) screenShake(stageRef.current, 380)
+    pushHist({ label: `×${mult.toFixed(2)} +${formatEuro(win)}`, kind: 'win' })
     setActive(false)
     setStake(0)
     setMult(1)
-    setMessage(`Incassato ${formatEuro(win)}`)
-  }
-
-  function resetBoard() {
-    setGrid(freshGrid())
-    setActive(false)
-    setBust(false)
-    setStake(0)
-    setMult(1)
-    setMessage('Nuova partita pronta')
   }
 
   return (
@@ -92,71 +100,88 @@ export function CristalloDelDestino() {
       demoMode={demoMode}
       onToggleDemo={() => setDemoMode((v) => !v)}
       onRefill={refill}
-      side={
-        <div className="mg-stats">
-          <p>
-            Moltiplicatore <strong>×{mult.toFixed(2)}</strong>
-          </p>
-          <p>
-            Potenziale <strong>{formatEuro(potential)}</strong>
-          </p>
-          <p className="mg-msg">{message}</p>
-          <div className="mg-side-actions">
-            {!active ? (
-              <button type="button" className="mg-btn primary" onClick={startRound}>
-                Inizia
-              </button>
-            ) : (
-              <button type="button" className="mg-btn primary" onClick={cashOut}>
-                Incassa
-              </button>
-            )}
-            <button type="button" className="mg-btn ghost" onClick={resetBoard}>
-              Nuova partita
-            </button>
-          </div>
-        </div>
+      history={history}
+      betDisabled={active}
+      actions={
+        !active ? (
+          <button type="button" className="mg-btn primary xl" onClick={startRound}>
+            Inizia
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="mg-btn primary xl cashout-pulse"
+            onClick={cashOut}
+            disabled={mult <= 1}
+          >
+            Incassa {formatEuro(potential)}
+          </button>
+        )
       }
     >
-      <div className="cristallo-board" role="grid" aria-label="Griglia cristalli">
-        {grid.map((cell, i) => (
-          <button
-            key={i}
-            type="button"
-            className={`cristallo-cell state-${cell.state}`}
-            disabled={!active || cell.state !== 'hidden'}
-            onClick={() => reveal(i)}
-          >
-            <AnimatePresence mode="wait">
-              {cell.state === 'hidden' ? (
-                <motion.span
-                  key="h"
-                  className="cristallo-face back"
-                  initial={{ rotateY: 0 }}
-                  exit={{ rotateY: 90 }}
-                />
-              ) : cell.state === 'curse' ? (
-                <motion.span
-                  key="c"
-                  className="cristallo-face curse"
-                  initial={{ rotateY: -90 }}
-                  animate={{ rotateY: 0 }}
-                >
-                  ✖
-                </motion.span>
-              ) : (
-                <motion.span
-                  key="g"
-                  className="cristallo-face gem"
-                  initial={{ rotateY: -90, scale: 0.8 }}
-                  animate={{ rotateY: 0, scale: 1 }}
-                >
-                  ×{cell.mult}
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </button>
-        ))}
+      <div ref={stageRef} className={`cristallo-stage ${flash ? 'is-flash' : ''}`}>
+        <AnimatePresence>
+          {active && mult > 1 ? (
+            <motion.div
+              key={mult}
+              className="cristallo-mult-banner"
+              initial={{ scale: 0.6, opacity: 0, y: 12 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+            >
+              ×{mult.toFixed(2)}
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+
+        <div className="cristallo-board" role="grid" aria-label="Griglia cristalli">
+          {grid.map((cell, i) => (
+            <button
+              key={i}
+              type="button"
+              className={`cristallo-cell state-${cell.state} ${
+                active && cell.state === 'hidden' ? 'pulse' : ''
+              }`}
+              disabled={!active || cell.state !== 'hidden'}
+              onClick={() => reveal(i)}
+            >
+              <AnimatePresence mode="wait">
+                {cell.state === 'hidden' ? (
+                  <motion.span
+                    key="h"
+                    className="cristallo-face back"
+                    initial={{ rotateY: 0 }}
+                    exit={{ rotateY: 90, opacity: 0 }}
+                    transition={{ duration: 0.18 }}
+                  />
+                ) : cell.state === 'curse' ? (
+                  <motion.span
+                    key="c"
+                    className="cristallo-face curse"
+                    initial={{ scale: 0.2, rotate: -20 }}
+                    animate={{ scale: [1.2, 1], rotate: 0 }}
+                    transition={{ duration: 0.35 }}
+                  >
+                    💀
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="g"
+                    className="cristallo-face gem"
+                    initial={{ scale: 0.2, rotateY: -90 }}
+                    animate={{ scale: [1.25, 1], rotateY: 0 }}
+                    transition={{ type: 'spring', stiffness: 320, damping: 16 }}
+                  >
+                    <span className="gem-ico">{CRISTALLO_GEM[cell.mult] ?? '💎'}</span>
+                    <span className="gem-mult">×{cell.mult}</span>
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </button>
+          ))}
+        </div>
+
+        {bust ? <p className="cristallo-bust">Pietra maledetta!</p> : null}
       </div>
     </MiniGameShell>
   )
