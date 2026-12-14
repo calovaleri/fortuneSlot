@@ -1,4 +1,4 @@
-/** Profilo sonoro tematico per ciascuna Book-slot */
+/** Profilo sonoro tematico per ciascuna Book-slot e minigioco */
 
 export type SlotAudioProfile =
   | 'egypt'
@@ -11,6 +11,10 @@ export type SlotAudioProfile =
   | 'ember'
   | 'mystic'
   | 'neon'
+  | 'country'
+  | 'crystal'
+  | 'plinko'
+  | 'aviator'
   | 'default'
 
 export const SLOT_AUDIO_PROFILE: Record<string, SlotAudioProfile> = {
@@ -41,7 +45,15 @@ export const SLOT_AUDIO_PROFILE: Record<string, SlotAudioProfile> = {
   'book-of-cathedral': 'mystic',
 }
 
-export const SLOT_AUDIO_FILES = [
+export const MINIGAME_AUDIO_PROFILE: Record<string, SlotAudioProfile> = {
+  'cristallo-del-destino': 'crystal',
+  'caduta-doro': 'plinko',
+  'strada-del-gallo': 'country',
+  'ali-doro': 'aviator',
+}
+
+/** File audio per slot e minigiochi (path .wav generati; sostituibili con .mp3 reali) */
+export const GAME_AUDIO_FILES = [
   'bgm',
   'spin',
   'reel-stop',
@@ -49,14 +61,38 @@ export const SLOT_AUDIO_FILES = [
   'win-big',
   'win-mega',
   'click',
+  'game-over',
 ] as const
 
-export type SlotAudioFile = (typeof SLOT_AUDIO_FILES)[number]
+export type GameAudioFile = (typeof GAME_AUDIO_FILES)[number]
 
-export function slotAudioUrl(slotId: string, file: SlotAudioFile): string {
-  return `/audio/slots/${slotId}/${file}.wav`
+/** @deprecated use GAME_AUDIO_FILES */
+export const SLOT_AUDIO_FILES = GAME_AUDIO_FILES
+export type SlotAudioFile = GameAudioFile
+
+/**
+ * pathKey:
+ * - `book-of-toro` → /audio/slots/book-of-toro/
+ * - `minigames/strada-del-gallo` → /audio/minigames/strada-del-gallo/
+ */
+export function gameAudioUrl(pathKey: string, file: GameAudioFile): string {
+  if (pathKey.startsWith('minigames/')) {
+    return `/audio/${pathKey}/${file}.wav`
+  }
+  return `/audio/slots/${pathKey}/${file}.wav`
 }
 
-export function sharedAudioUrl(file: SlotAudioFile): string {
+export function sharedGameAudioUrl(pathKey: string, file: GameAudioFile): string {
+  if (pathKey.startsWith('minigames/')) {
+    return `/audio/minigames/_shared/${file}.wav`
+  }
+  return `/audio/slots/_shared/${file}.wav`
+}
+
+export function slotAudioUrl(slotId: string, file: GameAudioFile): string {
+  return gameAudioUrl(slotId, file)
+}
+
+export function sharedAudioUrl(file: GameAudioFile): string {
   return `/audio/slots/_shared/${file}.wav`
 }

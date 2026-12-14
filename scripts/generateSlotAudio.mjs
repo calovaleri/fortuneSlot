@@ -1,5 +1,6 @@
 /**
- * Genera WAV placeholder tematici per ogni slot (16-bit PCM mono).
+ * Genera WAV atmosfera tematici per slot + minigiochi (16-bit PCM mono).
+ * BGM: loop ~14s con progressione di accordi (colonna sonora sintetica).
  * Uso: node scripts/generateSlotAudio.mjs
  */
 import fs from 'node:fs'
@@ -8,7 +9,8 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, '..')
-const outRoot = path.join(root, 'public', 'audio', 'slots')
+const slotsRoot = path.join(root, 'public', 'audio', 'slots')
+const miniRoot = path.join(root, 'public', 'audio', 'minigames')
 
 const SLOTS = [
   ['book-of-toro', 'egypt'],
@@ -38,18 +40,180 @@ const SLOTS = [
   ['book-of-jade', 'jungle'],
 ]
 
+const MINIGAMES = [
+  ['cristallo-del-destino', 'crystal'],
+  ['caduta-doro', 'plinko'],
+  ['strada-del-gallo', 'country'],
+  ['ali-doro', 'aviator'],
+]
+
+/** Accordi (Hz) e carattere per profilo */
 const PROFILE = {
-  egypt: { base: 110, bright: 440, noise: 0.18, wave: 'saw' },
-  jungle: { base: 98, bright: 392, noise: 0.22, wave: 'tri' },
-  ocean: { base: 82, bright: 330, noise: 0.35, wave: 'sine' },
-  nordic: { base: 73, bright: 220, noise: 0.12, wave: 'saw' },
-  space: { base: 55, bright: 660, noise: 0.08, wave: 'sine' },
-  western: { base: 130, bright: 523, noise: 0.15, wave: 'tri' },
-  circus: { base: 160, bright: 700, noise: 0.1, wave: 'square' },
-  ember: { base: 90, bright: 480, noise: 0.2, wave: 'saw' },
-  mystic: { base: 140, bright: 560, noise: 0.16, wave: 'sine' },
-  neon: { base: 100, bright: 880, noise: 0.05, wave: 'square' },
-  default: { base: 120, bright: 480, noise: 0.15, wave: 'sine' },
+  egypt: {
+    wave: 'saw',
+    noise: 0.12,
+    chords: [
+      [110, 138.59, 164.81],
+      [98, 123.47, 146.83],
+      [130.81, 164.81, 196],
+      [110, 146.83, 174.61],
+    ],
+    melody: [220, 246.94, 261.63, 293.66, 329.63, 293.66, 261.63, 246.94],
+  },
+  jungle: {
+    wave: 'tri',
+    noise: 0.18,
+    chords: [
+      [98, 123.47, 146.83],
+      [87.31, 110, 130.81],
+      [110, 138.59, 164.81],
+      [98, 130.81, 155.56],
+    ],
+    melody: [196, 220, 246.94, 261.63, 293.66, 261.63, 246.94, 220],
+  },
+  ocean: {
+    wave: 'sine',
+    noise: 0.28,
+    chords: [
+      [82.41, 103.83, 123.47],
+      [87.31, 110, 130.81],
+      [92.5, 116.54, 138.59],
+      [82.41, 110, 130.81],
+    ],
+    melody: [164.81, 196, 220, 246.94, 261.63, 246.94, 220, 196],
+  },
+  nordic: {
+    wave: 'saw',
+    noise: 0.1,
+    chords: [
+      [73.42, 92.5, 110],
+      [82.41, 103.83, 123.47],
+      [65.41, 82.41, 98],
+      [73.42, 98, 116.54],
+    ],
+    melody: [146.83, 164.81, 174.61, 196, 220, 196, 174.61, 164.81],
+  },
+  space: {
+    wave: 'sine',
+    noise: 0.06,
+    chords: [
+      [55, 82.41, 110],
+      [61.74, 92.5, 123.47],
+      [65.41, 98, 130.81],
+      [55, 87.31, 116.54],
+    ],
+    melody: [220, 277.18, 329.63, 369.99, 440, 369.99, 329.63, 277.18],
+  },
+  western: {
+    wave: 'tri',
+    noise: 0.12,
+    chords: [
+      [130.81, 164.81, 196],
+      [146.83, 185, 220],
+      [123.47, 155.56, 185],
+      [130.81, 174.61, 207.65],
+    ],
+    melody: [261.63, 293.66, 329.63, 349.23, 392, 349.23, 329.63, 293.66],
+  },
+  circus: {
+    wave: 'square',
+    noise: 0.05,
+    chords: [
+      [160, 200, 240],
+      [180, 220, 270],
+      [140, 180, 210],
+      [160, 210, 250],
+    ],
+    melody: [320, 360, 400, 450, 500, 450, 400, 360],
+  },
+  ember: {
+    wave: 'saw',
+    noise: 0.15,
+    chords: [
+      [90, 113.5, 135],
+      [100, 126, 150],
+      [80, 100, 120],
+      [90, 120, 143],
+    ],
+    melody: [180, 202, 240, 270, 300, 270, 240, 202],
+  },
+  mystic: {
+    wave: 'sine',
+    noise: 0.1,
+    chords: [
+      [140, 176, 210],
+      [156, 196, 233],
+      [124, 156, 186],
+      [140, 186, 221],
+    ],
+    melody: [280, 312, 350, 392, 440, 392, 350, 312],
+  },
+  neon: {
+    wave: 'square',
+    noise: 0.04,
+    chords: [
+      [100, 150, 200],
+      [112, 168, 224],
+      [88, 132, 176],
+      [100, 160, 210],
+    ],
+    melody: [400, 450, 500, 560, 630, 560, 500, 450],
+  },
+  country: {
+    wave: 'tri',
+    noise: 0.08,
+    chords: [
+      [146.83, 185, 220],
+      [164.81, 207.65, 246.94],
+      [130.81, 164.81, 196],
+      [146.83, 196, 233.08],
+    ],
+    melody: [293.66, 329.63, 349.23, 392, 440, 392, 349.23, 329.63],
+  },
+  crystal: {
+    wave: 'sine',
+    noise: 0.05,
+    chords: [
+      [174.61, 220, 261.63],
+      [196, 246.94, 293.66],
+      [155.56, 196, 233.08],
+      [174.61, 233.08, 277.18],
+    ],
+    melody: [523.25, 587.33, 659.25, 698.46, 783.99, 698.46, 659.25, 587.33],
+  },
+  plinko: {
+    wave: 'tri',
+    noise: 0.07,
+    chords: [
+      [130.81, 164.81, 196],
+      [146.83, 185, 220],
+      [116.54, 146.83, 174.61],
+      [130.81, 174.61, 207.65],
+    ],
+    melody: [261.63, 329.63, 392, 523.25, 392, 329.63, 261.63, 196],
+  },
+  aviator: {
+    wave: 'sine',
+    noise: 0.09,
+    chords: [
+      [82.41, 123.47, 164.81],
+      [92.5, 138.59, 185],
+      [73.42, 110, 146.83],
+      [82.41, 130.81, 174.61],
+    ],
+    melody: [220, 277.18, 329.63, 440, 523.25, 440, 329.63, 277.18],
+  },
+  default: {
+    wave: 'sine',
+    noise: 0.1,
+    chords: [
+      [120, 151, 180],
+      [135, 170, 202],
+      [108, 136, 162],
+      [120, 160, 190],
+    ],
+    melody: [240, 270, 300, 340, 380, 340, 300, 270],
+  },
 }
 
 function sampleWave(kind, phase) {
@@ -94,11 +258,35 @@ function tone(seconds, freq, opts, sampleRate = 22050) {
   const noise = opts.noise ?? 0
   for (let i = 0; i < n; i += 1) {
     const t = i / sampleRate
-    const env = Math.min(1, t * 12) * Math.max(0, 1 - t / seconds)
+    const attack = Math.min(1, t * (opts.attack ?? 12))
+    const release = Math.max(0, 1 - Math.max(0, t - seconds * 0.7) / (seconds * 0.3 + 0.001))
+    const env = attack * release
     const phase = 2 * Math.PI * freq * t
     let v = sampleWave(wave, phase) * amp * env
     if (noise) v += (Math.random() * 2 - 1) * noise * env
     out[i] = v
+  }
+  return out
+}
+
+function sustained(seconds, freqs, opts, sampleRate = 22050) {
+  const n = Math.floor(seconds * sampleRate)
+  const out = new Float32Array(n)
+  const wave = opts.wave || 'sine'
+  const amp = opts.amp ?? 0.12
+  const noise = opts.noise ?? 0
+  for (let i = 0; i < n; i += 1) {
+    const t = i / sampleRate
+    const fadeIn = Math.min(1, t * 2)
+    const fadeOut = Math.min(1, (seconds - t) * 2)
+    const env = fadeIn * fadeOut
+    let v = 0
+    for (const f of freqs) {
+      v += sampleWave(wave, 2 * Math.PI * f * t) * amp
+    }
+    v /= Math.max(1, freqs.length * 0.7)
+    if (noise) v += (Math.random() * 2 - 1) * noise * env * 0.5
+    out[i] = v * env
   }
   return out
 }
@@ -111,40 +299,75 @@ function mix(...parts) {
   }
   let peak = 0.001
   for (let i = 0; i < len; i += 1) peak = Math.max(peak, Math.abs(out[i]))
-  const g = 0.9 / peak
+  const g = 0.88 / peak
   for (let i = 0; i < len; i += 1) out[i] *= g
   return out
 }
 
+function concat(parts) {
+  let len = 0
+  for (const p of parts) len += p.length
+  const out = new Float32Array(len)
+  let o = 0
+  for (const p of parts) {
+    out.set(p, o)
+    o += p.length
+  }
+  return out
+}
+
+function buildBgm(profileName) {
+  const p = PROFILE[profileName] || PROFILE.default
+  const bar = 3.5
+  const pads = p.chords.map((chord) =>
+    sustained(bar, chord, { wave: p.wave, amp: 0.14, noise: p.noise * 0.4 }),
+  )
+  const pad = concat(pads)
+  const noteLen = (bar * 4) / p.melody.length
+  const melNotes = p.melody.map((f) =>
+    tone(noteLen, f, { wave: 'sine', amp: 0.09, attack: 20, noise: 0 }),
+  )
+  const melody = concat(melNotes)
+  const bass = concat(
+    p.chords.map((c) =>
+      sustained(bar, [c[0] / 2], { wave: 'tri', amp: 0.16, noise: p.noise * 0.2 }),
+    ),
+  )
+  return mix(pad, melody, bass)
+}
+
 function buildSet(profileName) {
   const p = PROFILE[profileName] || PROFILE.default
+  const bright = p.melody[Math.min(4, p.melody.length - 1)]
+  const base = p.chords[0][0]
   return {
-    bgm: mix(
-      tone(4.5, p.base, { wave: p.wave, amp: 0.18, noise: p.noise * 0.4 }),
-      tone(4.5, p.base * 1.5, { wave: 'sine', amp: 0.1 }),
-      tone(4.5, p.bright / 4, { wave: 'tri', amp: 0.08 }),
-    ),
+    bgm: buildBgm(profileName),
     spin: mix(
-      tone(1.2, p.base * 2, { wave: p.wave, amp: 0.12, noise: p.noise }),
-      tone(1.2, p.bright / 2, { wave: 'sine', amp: 0.08, noise: 0.05 }),
+      tone(1.4, base * 2, { wave: p.wave, amp: 0.12, noise: p.noise }),
+      tone(1.4, bright / 2, { wave: 'sine', amp: 0.08, noise: 0.04 }),
     ),
-    'reel-stop': tone(0.12, p.bright, { wave: 'square', amp: 0.28, noise: 0.04 }),
+    'reel-stop': tone(0.12, bright, { wave: 'square', amp: 0.28, noise: 0.04 }),
     'win-small': mix(
-      tone(0.35, p.bright, { wave: 'sine', amp: 0.28 }),
-      tone(0.35, p.bright * 1.25, { wave: 'tri', amp: 0.18 }),
+      tone(0.4, bright, { wave: 'sine', amp: 0.28 }),
+      tone(0.4, bright * 1.25, { wave: 'tri', amp: 0.18 }),
     ),
     'win-big': mix(
-      tone(1.1, p.base * 2, { wave: p.wave, amp: 0.22 }),
-      tone(1.1, p.bright, { wave: 'sine', amp: 0.25 }),
-      tone(1.1, p.bright * 1.5, { wave: 'tri', amp: 0.15 }),
+      tone(1.2, base * 2, { wave: p.wave, amp: 0.22 }),
+      tone(1.2, bright, { wave: 'sine', amp: 0.25 }),
+      tone(1.2, bright * 1.5, { wave: 'tri', amp: 0.15 }),
     ),
     'win-mega': mix(
-      tone(1.8, p.base, { wave: p.wave, amp: 0.25, noise: p.noise * 0.3 }),
-      tone(1.8, p.bright, { wave: 'sine', amp: 0.28 }),
-      tone(1.8, p.bright * 2, { wave: 'tri', amp: 0.16 }),
-      tone(1.8, p.bright * 0.5, { wave: 'saw', amp: 0.1 }),
+      tone(2.0, base, { wave: p.wave, amp: 0.25, noise: p.noise * 0.25 }),
+      tone(2.0, bright, { wave: 'sine', amp: 0.28 }),
+      tone(2.0, bright * 2, { wave: 'tri', amp: 0.16 }),
+      tone(2.0, bright * 0.5, { wave: 'saw', amp: 0.1 }),
     ),
-    click: tone(0.05, p.bright * 1.1, { wave: 'square', amp: 0.22 }),
+    click: tone(0.05, bright * 1.1, { wave: 'square', amp: 0.22 }),
+    'game-over': mix(
+      tone(0.55, base * 0.75, { wave: 'saw', amp: 0.22, noise: 0.08 }),
+      tone(0.7, base * 0.5, { wave: 'tri', amp: 0.18 }),
+      tone(0.35, bright * 0.4, { wave: 'square', amp: 0.12, noise: 0.1 }),
+    ),
   }
 }
 
@@ -154,13 +377,19 @@ function writeSet(dir, set) {
   }
 }
 
-fs.mkdirSync(outRoot, { recursive: true })
-writeSet(path.join(outRoot, '_shared'), buildSet('default'))
+fs.mkdirSync(slotsRoot, { recursive: true })
+fs.mkdirSync(miniRoot, { recursive: true })
+writeSet(path.join(slotsRoot, '_shared'), buildSet('default'))
+writeSet(path.join(miniRoot, '_shared'), buildSet('default'))
 
 for (const [slotId, profile] of SLOTS) {
-  const dir = path.join(outRoot, slotId)
-  writeSet(dir, buildSet(profile))
-  console.log('audio', slotId, profile)
+  writeSet(path.join(slotsRoot, slotId), buildSet(profile))
+  console.log('slot', slotId, profile)
 }
 
-console.log('Done →', outRoot)
+for (const [id, profile] of MINIGAMES) {
+  writeSet(path.join(miniRoot, id), buildSet(profile))
+  console.log('minigame', id, profile)
+}
+
+console.log('Done →', slotsRoot, miniRoot)
