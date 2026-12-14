@@ -45,6 +45,9 @@ import {
   type ProgressiveWinTier,
 } from './toro/WinOverlay'
 import { WinSpectacle } from './WinSpectacle'
+import { ENV_ART } from '../game/letterStyles'
+import './fortune/slot-premium.css'
+import './fortune/toro-slot.css'
 import './fortune/smeraldo-slot.css'
 
 function delay(ms: number) {
@@ -179,10 +182,18 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
   const isToro = theme.id === 'book-of-toro'
   const isSmeraldo = theme.id === 'book-of-jungle'
-  /** Premium UX: Toro + Cuore di Smeraldo (altre slot invariate) */
-  const isPremium = isToro || isSmeraldo
-  const premiumClass = isToro ? 'toro-premium' : isSmeraldo ? 'smeraldo-premium' : ''
+  /** Premium UX su tutte le Book-slot; skin extra Toro/Smeraldo */
+  const isPremium = true
+  const premiumClass = [
+    'slot-premium',
+    isToro ? 'toro-premium' : '',
+    isSmeraldo ? 'smeraldo-premium' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
   const displayedWin = useCountUp(lastWin, isPremium && toroCountUp, toroCountMs)
+  const envArt = ENV_ART[theme.id]
+  const megaAt = isToro ? 50 : 20
 
   const clearToroWinFx = useCallback(() => {
     setWinFxLock(false)
@@ -299,7 +310,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         if (win > 0) {
           setCredits((value) => value + win)
           const premiumKind: ProgressiveWinTier | null = isPremium
-            ? getProgressiveWinTier(win, bet, isSmeraldo ? 20 : 50)
+            ? getProgressiveWinTier(win, bet, megaAt)
             : null
 
           if (premiumKind) {
@@ -436,7 +447,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
       gatesOff,
       soundOn,
       isPremium,
-      isSmeraldo,
+      megaAt,
     ],
   )
 
@@ -600,12 +611,14 @@ export function SlotMachine({ theme }: SlotMachineProps) {
   return (
     <div
       className={`slot-shell book-shell temple-shell frame-${frame}${freeSpins > 0 ? ' in-freespins' : ''}${premiumClass ? ` ${premiumClass}` : ''}${spinning ? ' is-spinning' : ''}`}
+      data-theme={theme.id}
       style={
         {
           '--slot-accent': theme.accent,
           '--slot-accent-soft': theme.accentSoft,
           '--slot-panel': theme.panel,
           '--slot-glow': theme.glow,
+          ...(envArt ? { '--slot-env': `url(${envArt})` } : {}),
         } as CSSProperties
       }
     >
@@ -631,12 +644,15 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           active={winFxLock}
           soundEnabled={soundOn}
           onComplete={clearToroWinFx}
-          megaAt={isSmeraldo ? 20 : 50}
-          confettiColors={
-            isSmeraldo
-              ? ['#3dd68c', '#b8f5d0', '#e2b84a', '#86efac', '#14532d', '#ffffff']
-              : undefined
-          }
+          megaAt={megaAt}
+          confettiColors={[
+            theme.accent,
+            theme.accentSoft,
+            '#e2b84a',
+            '#f6df9a',
+            '#ffffff',
+            theme.panel,
+          ]}
         />
       ) : null}
 

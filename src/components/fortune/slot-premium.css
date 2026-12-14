@@ -1,0 +1,486 @@
+/* Shared premium slot UX — themed via CSS variables on .slot-shell */
+
+.slot-premium {
+  position: relative;
+  isolation: isolate;
+  --prem-gold: #e2b84a;
+  --prem-gold-soft: #f6df9a;
+}
+
+.slot-premium::before {
+  content: '';
+  position: absolute;
+  inset: -0.5rem;
+  z-index: -1;
+  border-radius: 0.5rem;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 18%, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.78) 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--slot-panel) 55%, transparent), rgba(2, 8, 6, 0.9)),
+    var(--slot-env, none) center / cover no-repeat;
+  filter: saturate(1.05) brightness(0.7);
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+
+.slot-premium .glyph-art {
+  position: relative;
+  box-shadow:
+    inset 0 2px 6px color-mix(in srgb, var(--slot-accent-soft) 28%, transparent),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.55),
+    0 0 10px color-mix(in srgb, var(--slot-accent) 22%, transparent);
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--slot-accent) 16%, transparent), transparent 42%),
+    color-mix(in srgb, var(--slot-panel) 85%, #000);
+}
+
+.slot-premium .glyph-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--slot-accent-soft) 16%, transparent),
+    transparent 35%,
+    transparent 70%,
+    rgba(0, 0, 0, 0.3)
+  );
+}
+
+.slot-premium .glyph-art img {
+  filter: contrast(1.05) saturate(1.1);
+}
+
+.slot-premium .glyph-art.theme {
+  border-color: color-mix(in srgb, var(--slot-accent) 55%, transparent);
+  box-shadow:
+    inset 0 2px 6px color-mix(in srgb, var(--slot-accent-soft) 28%, transparent),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.5),
+    0 0 12px color-mix(in srgb, var(--slot-accent) 35%, transparent);
+}
+
+.slot-premium .glyph-art.book,
+.slot-premium .glyph-art.motion-wild {
+  border-color: var(--slot-accent);
+  animation: slot-prem-special-glow 1.8s ease-in-out infinite;
+}
+
+.slot-premium .glyph-letter {
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.65),
+    0 0 10px color-mix(in srgb, var(--slot-accent) 35%, transparent);
+}
+
+.slot-premium .reel-strip.is-spinning {
+  filter: blur(4px) saturate(1.25) brightness(1.12);
+  animation-duration: 0.12s;
+}
+
+.slot-premium .reel-cell.is-blur-spin {
+  filter: blur(4px);
+}
+
+.slot-premium .reel-column.is-bouncing .reel-strip.is-landing,
+.slot-premium .reel-strip.is-landing {
+  animation: slot-prem-reel-bounce 0.48s cubic-bezier(0.22, 1.55, 0.36, 1) both;
+}
+
+.slot-premium .reel-column.is-whirling .reel-motion-blur {
+  opacity: 1;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--slot-accent) 14%, transparent) 35%,
+    color-mix(in srgb, var(--slot-accent-soft) 22%, transparent) 50%,
+    color-mix(in srgb, var(--slot-accent) 14%, transparent) 65%,
+    transparent 100%
+  );
+  animation: slot-prem-reel-streak 0.22s linear infinite;
+}
+
+.slot-premium .reel-column.is-whirling .reel-cell {
+  filter: blur(2px);
+}
+
+.slot-premium:not(.is-spinning) .temple-frame {
+  border-color: var(--slot-accent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--slot-accent) 55%, transparent),
+    0 0 18px color-mix(in srgb, var(--slot-accent) 35%, transparent),
+    0 0 36px color-mix(in srgb, var(--prem-gold) 18%, transparent),
+    inset 0 0 24px rgba(0, 0, 0, 0.55);
+  animation: slot-prem-neon-pulse 2.4s ease-in-out infinite;
+}
+
+.slot-premium.is-spinning .temple-frame {
+  animation: none;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--slot-accent) 35%, transparent),
+    inset 0 0 20px rgba(0, 0, 0, 0.6);
+}
+
+.slot-premium .reel-cell.is-toro-pulse {
+  animation: slot-prem-win-pulse 0.5s ease-in-out 3;
+  z-index: 2;
+  box-shadow:
+    0 0 12px color-mix(in srgb, var(--slot-accent) 80%, transparent),
+    0 0 24px color-mix(in srgb, var(--prem-gold) 35%, transparent),
+    inset 0 0 10px color-mix(in srgb, var(--slot-accent-soft) 25%, transparent);
+}
+
+.slot-premium .hud-value.win.is-counting {
+  color: var(--slot-accent-soft);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--slot-accent) 75%, transparent);
+}
+
+.slot-premium .toro-payline-glow-stroke {
+  stroke: var(--slot-accent-soft);
+  filter: drop-shadow(0 0 4px var(--slot-glow));
+}
+
+.slot-premium .toro-payline-glow-stroke.soft {
+  stroke: color-mix(in srgb, var(--slot-accent) 40%, transparent);
+}
+
+.slot-premium .temple-logo h2 {
+  color: var(--slot-accent);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--slot-accent) 35%, transparent);
+}
+
+.slot-premium .spin-book.toro-spin {
+  position: relative;
+  overflow: hidden;
+  flex: 1.2;
+  min-height: 3.6rem;
+  padding: 1.05rem 1.35rem;
+  font-size: 1.28rem;
+  letter-spacing: 0.22em;
+  border: 1px solid var(--prem-gold-soft);
+  color: #120a04;
+  background: linear-gradient(
+    180deg,
+    #ffe9a8 0%,
+    var(--prem-gold) 42%,
+    color-mix(in srgb, var(--slot-accent) 75%, #8a6418) 100%
+  );
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--slot-panel) 80%, #000),
+    0 8px 22px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.18s ease,
+    filter 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.slot-premium .spin-book.toro-spin::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.45) 48%,
+    transparent 62%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.slot-premium .spin-book.toro-spin:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--slot-panel) 80%, #000),
+    0 0 18px color-mix(in srgb, var(--slot-accent) 55%, transparent),
+    0 10px 28px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.slot-premium .spin-book.toro-spin:hover:not(:disabled)::before {
+  animation: slot-prem-spin-shine 0.85s ease;
+}
+
+.slot-premium .spin-book.toro-spin:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 color-mix(in srgb, var(--slot-panel) 80%, #000),
+    0 4px 12px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.slot-premium .spin-book.toro-spin.is-spinning,
+.slot-premium .spin-book.toro-spin:disabled {
+  opacity: 0.72;
+  filter: grayscale(0.2) brightness(0.88);
+  cursor: not-allowed;
+}
+
+.slot-premium .spin-book.toro-spin.is-spinning {
+  letter-spacing: 0.28em;
+  color: var(--slot-panel);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--slot-accent-soft) 80%, #fff),
+    var(--slot-accent)
+  );
+}
+
+.slot-premium .bet-control {
+  width: min(100%, 320px);
+}
+
+.slot-premium .bet-lever {
+  border: 1px solid color-mix(in srgb, var(--slot-accent) 55%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--slot-panel) 95%, #fff),
+    color-mix(in srgb, var(--slot-panel) 98%, #000)
+  );
+  color: var(--slot-accent-soft);
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.12s ease;
+}
+
+.slot-premium .bet-lever:hover:not(:disabled) {
+  border-color: var(--slot-accent-soft);
+  color: #fff;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--slot-accent) 35%, transparent);
+  transform: translateY(-1px);
+}
+
+.slot-premium .bet-lever:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.slot-premium .bet-value,
+.slot-premium .bet-value-input {
+  border: 1px solid var(--slot-accent);
+  background: color-mix(in srgb, var(--slot-panel) 90%, #000);
+  color: var(--slot-accent-soft);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--slot-accent) 18%, transparent),
+    inset 0 0 18px rgba(0, 0, 0, 0.55);
+}
+
+.slot-premium .bet-value:hover:not(:disabled) {
+  border-color: var(--prem-gold);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--prem-gold) 28%, transparent),
+    0 0 12px color-mix(in srgb, var(--slot-accent) 28%, transparent);
+}
+
+.slot-premium .bet-value-input {
+  width: 100%;
+  min-height: 48px;
+  text-align: center;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.slot-premium .bet-value-input::-webkit-outer-spin-button,
+.slot-premium .bet-value-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.slot-premium .bet-value-input:focus {
+  border-color: var(--prem-gold-soft);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--prem-gold) 35%, transparent),
+    0 0 14px color-mix(in srgb, var(--slot-accent) 40%, transparent);
+}
+
+.slot-premium .events-panel.toro-events {
+  margin-top: 1.15rem;
+  padding: 0.95rem 0.85rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--slot-accent) 35%, transparent);
+  border-radius: 2px;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--slot-panel) 72%, transparent),
+      color-mix(in srgb, var(--slot-panel) 88%, #000)
+    ),
+    var(--slot-panel);
+}
+
+.slot-premium .events-panel.toro-events h3 {
+  color: var(--slot-accent);
+  letter-spacing: 0.2em;
+}
+
+.slot-premium .events-panel.toro-events li {
+  gap: 0.2rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--slot-accent) 12%, transparent);
+}
+
+.slot-premium .events-panel.toro-events li:last-child {
+  border-bottom: none;
+}
+
+.slot-premium .event-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.slot-premium .event-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex-shrink: 0;
+  color: var(--slot-accent);
+  filter: drop-shadow(0 0 4px var(--slot-glow));
+}
+
+.slot-premium .events-panel.toro-events li strong {
+  color: var(--slot-accent-soft);
+  font-size: 0.86rem;
+  letter-spacing: 0.04em;
+}
+
+.slot-premium .events-panel.toro-events li span {
+  color: #c5cdc8;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.slot-premium.in-freespins .temple-frame {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--prem-gold) 55%, transparent),
+    0 0 24px color-mix(in srgb, var(--slot-accent) 45%, transparent),
+    inset 0 0 28px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes slot-prem-special-glow {
+  0%,
+  100% {
+    filter: brightness(1);
+    box-shadow:
+      inset 0 2px 6px color-mix(in srgb, var(--slot-accent-soft) 30%, transparent),
+      inset 0 -4px 10px rgba(0, 0, 0, 0.5),
+      0 0 14px color-mix(in srgb, var(--slot-accent) 45%, transparent),
+      0 0 24px color-mix(in srgb, var(--slot-accent) 20%, transparent);
+  }
+  50% {
+    filter: brightness(1.08);
+    box-shadow:
+      inset 0 2px 6px color-mix(in srgb, var(--slot-accent-soft) 42%, transparent),
+      inset 0 -4px 10px rgba(0, 0, 0, 0.45),
+      0 0 22px color-mix(in srgb, var(--slot-accent) 70%, transparent),
+      0 0 40px color-mix(in srgb, var(--slot-accent) 35%, transparent);
+  }
+}
+
+@keyframes slot-prem-neon-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--slot-accent) 50%, transparent),
+      0 0 14px color-mix(in srgb, var(--slot-accent) 28%, transparent),
+      0 0 28px color-mix(in srgb, var(--prem-gold) 12%, transparent),
+      inset 0 0 24px rgba(0, 0, 0, 0.55);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--slot-accent-soft) 85%, transparent),
+      0 0 22px color-mix(in srgb, var(--slot-accent) 55%, transparent),
+      0 0 44px color-mix(in srgb, var(--prem-gold) 22%, transparent),
+      inset 0 0 24px rgba(0, 0, 0, 0.5);
+  }
+}
+
+@keyframes slot-prem-reel-streak {
+  from {
+    transform: translateY(-40%);
+    opacity: 0.25;
+  }
+  to {
+    transform: translateY(40%);
+    opacity: 0.7;
+  }
+}
+
+@keyframes slot-prem-reel-bounce {
+  0% {
+    transform: translateY(-14px) scale(1.02);
+    filter: blur(2px);
+  }
+  35% {
+    transform: translateY(7px) scale(0.985);
+    filter: blur(0);
+  }
+  60% {
+    transform: translateY(-4px) scale(1.05);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes slot-prem-win-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes slot-prem-spin-shine {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(120%);
+  }
+}
+
+@media (max-width: 720px) {
+  .slot-premium .spin-book.toro-spin {
+    min-height: 3.2rem;
+    font-size: 1.1rem;
+  }
+
+  .slot-premium::before {
+    inset: -0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot-premium .glyph-art.book,
+  .slot-premium .glyph-art.motion-wild,
+  .slot-premium .glyph-art.theme,
+  .slot-premium:not(.is-spinning) .temple-frame,
+  .slot-premium .reel-column.is-whirling .reel-motion-blur,
+  .slot-premium .reel-cell.is-toro-pulse,
+  .slot-premium .hud-value.win.is-counting,
+  .slot-premium .spin-book.toro-spin:hover:not(:disabled)::before {
+    animation: none !important;
+  }
+
+  .slot-premium .reel-strip.is-spinning,
+  .slot-premium .reel-column.is-whirling .reel-cell,
+  .slot-premium .reel-cell.is-blur-spin {
+    filter: none;
+  }
+
+  .slot-premium .reel-strip.is-landing,
+  .slot-premium .reel-column.is-bouncing .reel-strip.is-landing {
+    animation: none !important;
+  }
+
+  .slot-premium .spin-book.toro-spin,
+  .slot-premium .bet-lever {
+    transition: none;
+  }
+}
