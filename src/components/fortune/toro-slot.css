@@ -182,8 +182,10 @@
   position: absolute;
   inset: 0;
   z-index: 40;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: clamp(7.5rem, 28%, 12rem);
   pointer-events: none;
   overflow: hidden;
 }
