@@ -11,6 +11,10 @@ Menu: Home, Demo, Slot, Mini-Giochi, Promo, Account (Verifica, Versamenti, Preli
 
 **Mini-Giochi** (`/mini-giochi`): sezione Fortune Hall con 4 giochi originali (Cristallo del Destino, Caduta d’Oro, La Strada del Gallo, Ali d’Oro). Saldo mini dedicato (modalità demo integrata), separato dal wallet Fortune Hall e dalla Demo Hall.
 
+## Premium UX
+
+Tutte le **25 slot** usano il percorso premium (sfondo env tematico, neon accent, stop sequenziale, blur/bounce, WinOverlay, payline glow, pannello eventi con icone). Palette e atmosfera restano per-tema (CSS variables + immagine `/symbols/env/...`).
+
 ## Sale
 
 1. El Dorado del Toro  
