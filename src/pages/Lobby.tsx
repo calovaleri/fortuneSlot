@@ -34,7 +34,10 @@ export function Lobby() {
           <p className="fortune-hero-kicker">25 mondi · saldo in euro</p>
           <div className="fortune-hero-title-wrap">
             <div className="fortune-hero-glow" aria-hidden="true" />
-            <h1 className="fortune-hero-title">FORTUNE HALL</h1>
+            <h1 className="fortune-hero-title">
+              <span className="fortune-hero-title-line">FORTUNE</span>
+              <span className="fortune-hero-title-line">HALL</span>
+            </h1>
           </div>
           <p className="fortune-hero-sub">
             Scegli un mondo e gioca. Serve verifica documenti e un versamento.

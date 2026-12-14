@@ -39,8 +39,11 @@
 .fortune-hero-content {
   position: relative;
   z-index: 1;
-  width: min(100% - 2rem, 52rem);
-  padding: 3.2rem 1rem 3.5rem;
+  width: 100%;
+  max-width: 72rem; /* max-w-6xl */
+  margin-left: auto;
+  margin-right: auto;
+  padding: 3.2rem 1rem 3.5rem; /* px-4 */
   text-align: center;
 }
 
@@ -59,13 +62,14 @@
   display: grid;
   place-items: center;
   margin: 0 auto;
-  max-width: 18ch;
+  width: 100%;
+  max-width: none;
 }
 
 .fortune-hero-glow {
   position: absolute;
-  width: min(90vw, 34rem);
-  height: min(42vw, 16rem);
+  width: min(92vw, 40rem);
+  height: min(46vw, 18rem);
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
@@ -81,10 +85,16 @@
 .fortune-hero-title {
   position: relative;
   margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.28em;
+  row-gap: 0.05em;
   font-family: var(--font-display);
-  font-size: clamp(2.6rem, 8vw, 5.2rem);
+  font-size: clamp(2.75rem, 9vw, 3.75rem); /* ~text-5xl base */
   font-weight: 900;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
+  line-height: 1.05;
   color: var(--gold);
   text-shadow:
     0 0 28px rgba(226, 184, 74, 0.35),
@@ -92,11 +102,31 @@
   animation: fortune-hero-fade 0.95s ease-out 0.12s both;
 }
 
+.fortune-hero-title-line {
+  display: inline-block;
+}
+
+@media (min-width: 640px) {
+  .fortune-hero-title {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    font-size: clamp(3.5rem, 8vw, 4.5rem); /* md:text-7xl range */
+    letter-spacing: 0.12em;
+  }
+}
+
+@media (min-width: 1024px) {
+  .fortune-hero-title {
+    font-size: clamp(4.5rem, 7vw, 6rem); /* lg:text-8xl range */
+  }
+}
+
 .fortune-hero-sub {
   margin: 1.1rem auto 0;
-  max-width: 34rem;
+  max-width: 42rem; /* max-w-2xl */
+  padding: 0 0.25rem;
   font-family: var(--font-body);
-  font-size: clamp(0.98rem, 2.2vw, 1.12rem);
+  font-size: 1rem; /* text-base */
   font-weight: 500;
   line-height: 1.55;
   color: #efe6d4;
@@ -104,13 +134,27 @@
   animation: fortune-hero-fade 1s ease-out 0.22s both;
 }
 
+@media (min-width: 768px) {
+  .fortune-hero-sub {
+    font-size: 1.125rem; /* md:text-lg */
+  }
+}
+
 .fortune-hero-actions {
   margin-top: 1.55rem;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
   gap: 0.7rem;
   animation: fortune-hero-fade 1.05s ease-out 0.32s both;
+}
+
+@media (min-width: 640px) {
+  .fortune-hero-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
 }
 
 .fortune-hero-balance,
@@ -119,6 +163,7 @@
   align-items: center;
   justify-content: center;
   min-height: 2.7rem;
+  width: min(100%, 16rem);
   padding: 0.65rem 1.15rem;
   border: 1px solid rgba(226, 184, 74, 0.45);
   font-family: var(--font-body);
@@ -131,6 +176,13 @@
     transform 0.28s ease,
     filter 0.28s ease,
     background 0.28s ease;
+}
+
+@media (min-width: 640px) {
+  .fortune-hero-balance,
+  .fortune-hero-demo {
+    width: auto;
+  }
 }
 
 .fortune-hero-balance {
