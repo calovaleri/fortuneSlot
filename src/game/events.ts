@@ -1,3 +1,5 @@
+import { getSlotMath } from './slotConfig'
+
 export type EventId =
   | 'book_expand'
   | 'multiplier_storm'
@@ -182,7 +184,8 @@ export type TriggeredEvent =
 
 export function rollSideEvent(themeId: string, bet: number, random = Math.random): TriggeredEvent {
   const pool = (THEME_EVENTS[themeId] ?? ['book_expand']).filter((id) => id !== 'book_expand')
-  if (random() > 0.2 || pool.length === 0) return null
+  // Chance da slotConfig.sideEventChance per RTP realistico
+  if (random() > getSlotMath(themeId).sideEventChance || pool.length === 0) return null
   const pick = pool[Math.floor(random() * pool.length)]
   switch (pick) {
     case 'multiplier_storm':

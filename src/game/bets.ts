@@ -1,11 +1,13 @@
-/** Puntate da €0,20 a €100 con step sensati */
+import { MAX_BET, MIN_BET } from './slotConfig'
+
+/** Puntate da €0,10 a €100 con step sensati */
 export function buildBetSteps(): number[] {
   const steps: number[] = []
-  for (let v = 0.2; v < 1; v += 0.2) steps.push(Number(v.toFixed(2)))
+  for (let v = MIN_BET; v < 1; v += 0.1) steps.push(Number(v.toFixed(2)))
   for (let v = 1; v < 5; v += 0.5) steps.push(Number(v.toFixed(2)))
   for (let v = 5; v < 20; v += 1) steps.push(v)
   for (let v = 20; v < 50; v += 2.5) steps.push(Number(v.toFixed(2)))
-  for (let v = 50; v <= 100; v += 5) steps.push(v)
+  for (let v = 50; v <= MAX_BET; v += 5) steps.push(v)
   return steps
 }
 

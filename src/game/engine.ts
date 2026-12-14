@@ -1,10 +1,12 @@
-import type { Grid, SlotSymbol, SlotTheme } from './types'
 import {
-  FREE_SPINS_AWARD,
-  PAYLINES,
-  REEL_COUNT,
-  ROW_COUNT,
-} from './types'
+  buildWeightedStrip,
+  getPayoutScale,
+  getReelStrips,
+  stopFromStrip,
+} from './reelStrips'
+import { FREE_SPINS_AWARD, getSlotMath } from './slotConfig'
+import type { Grid, SlotSymbol, SlotTheme } from './types'
+import { PAYLINES, REEL_COUNT, ROW_COUNT } from './types'
 
 export function pickSymbol(symbols: SlotSymbol[], random = Math.random): SlotSymbol {
   const total = symbols.reduce((sum, symbol) => sum + symbol.weight, 0)
@@ -16,14 +18,15 @@ export function pickSymbol(symbols: SlotSymbol[], random = Math.random): SlotSym
   return symbols[symbols.length - 1]
 }
 
+/** Strip blur UI — riusa generatori pesati (non Math.random puro per cella di gioco) */
 export function buildStrip(theme: SlotTheme, length = 24): SlotSymbol[] {
-  return Array.from({ length }, () => pickSymbol(theme.symbols))
+  return buildWeightedStrip(theme, length)
 }
 
-export function spinGrid(theme: SlotTheme): Grid {
-  return Array.from({ length: REEL_COUNT }, () =>
-    Array.from({ length: ROW_COUNT }, () => pickSymbol(theme.symbols)),
-  )
+/** Genera griglia da reel strips pesate (stop indipendente per rullo) */
+export function spinGrid(theme: SlotTheme, random = Math.random): Grid {
+  const strips = getReelStrips(theme)
+  return strips.map((strip) => stopFromStrip(strip, random))
 }
 
 export function emptyGrid(theme: SlotTheme): Grid {
@@ -77,8 +80,15 @@ function applyExpansion(grid: Grid, expanding: SlotSymbol): { grid: Grid; expand
   return { grid: next, expandedReels }
 }
 
-function evaluatePaylines(grid: Grid, bet: number): LineWin[] {
+/**
+ * Vincita linea = puntata_per_linea × moltiplicatore_simbolo (3/4/5).
+ * Le linee sono quelle fisse in PAYLINES.
+ */
+export function evaluatePaylines(grid: Grid, bet: number, themeId = ''): LineWin[] {
   const wins: LineWin[] = []
+  const lineCount = Math.max(1, PAYLINES.length)
+  const betPerLine = bet / lineCount
+  const payoutScale = themeId ? getPayoutScale(themeId) : 1
 
   PAYLINES.forEach((pattern, lineIndex) => {
     const cells = pattern.map((row, reel) => grid[reel][row])
@@ -102,30 +112,36 @@ function evaluatePaylines(grid: Grid, bet: number): LineWin[] {
 
     if (!resolved) resolved = cells[0]
 
+    // Wild puri sulla linea: usano payout del wild se tutti wild
     if (count >= 3 && resolved) {
       const payoutIndex = Math.min(count, 5) - 3
-      const mult = resolved.payouts[payoutIndex]
-      const winAmount = bet * Math.max(1, Math.round(mult / 5))
-      wins.push({
-        lineIndex,
-        count,
-        symbol: resolved,
-        amount: winAmount,
-        positions: Array.from({ length: count }, (_, reel) => ({
-          reel,
-          row: pattern[reel],
-        })),
-      })
+      const mult = resolved.payouts[payoutIndex] * payoutScale
+      const winAmount = Number((betPerLine * mult).toFixed(4))
+      if (winAmount > 0) {
+        wins.push({
+          lineIndex,
+          count,
+          symbol: resolved,
+          amount: Number(winAmount.toFixed(2)),
+          positions: Array.from({ length: count }, (_, reel) => ({
+            reel,
+            row: pattern[reel],
+          })),
+        })
+      }
     }
   })
 
   return wins
 }
 
-function scatterPayout(book: SlotSymbol, count: number, bet: number): number {
+function scatterPayout(book: SlotSymbol, count: number, bet: number, themeId = ''): number {
   if (count < 3) return 0
+  const lineCount = Math.max(1, PAYLINES.length)
+  const betPerLine = bet / lineCount
   const idx = Math.min(count, 5) - 3
-  return bet * Math.max(1, Math.round(book.payouts[idx] / 5))
+  const scale = themeId ? getPayoutScale(themeId) : 1
+  return Number((betPerLine * book.payouts[idx] * scale).toFixed(2))
 }
 
 export function chooseExpandingSymbol(theme: SlotTheme, random = Math.random): SlotSymbol {
@@ -182,19 +198,22 @@ export function resolveSpin(
     mysteryMerge?: boolean
     stickyWilds?: number
     mirrorReels?: boolean
+    random?: () => number
   },
 ): SpinOutcome {
-  const baseGrid = spinGrid(theme)
+  const random = options?.random ?? Math.random
+  const math = getSlotMath(theme.id)
+  const baseGrid = spinGrid(theme, random)
   const expandingSymbol = options?.expandingSymbol ?? null
 
   let displayGrid = baseGrid
   let expandedReels: number[] = []
 
   if (options?.mysteryMerge) {
-    displayGrid = applyMysteryMerge(displayGrid, theme)
+    displayGrid = applyMysteryMerge(displayGrid, theme, random)
   }
   if (options?.stickyWilds && options.stickyWilds > 0) {
-    displayGrid = applyStickyWilds(displayGrid, theme, options.stickyWilds)
+    displayGrid = applyStickyWilds(displayGrid, theme, options.stickyWilds, random)
   }
   if (options?.mirrorReels) {
     displayGrid = applyMirrorReels(displayGrid)
@@ -206,12 +225,16 @@ export function resolveSpin(
     expandedReels = expanded.expandedReels
   }
 
-  const lineWins = evaluatePaylines(displayGrid, bet)
+  const lineWins = evaluatePaylines(displayGrid, bet, theme.id)
   const scatterCount = countScatters(baseGrid)
   const book = theme.symbols.find((s) => s.kind === 'book')!
-  const scatterWin = scatterPayout(book, scatterCount, bet)
+  const scatterWin = scatterPayout(book, scatterCount, bet, theme.id)
   const freeSpinsTriggered = scatterCount >= 3 ? FREE_SPINS_AWARD : 0
-  const totalWin = lineWins.reduce((sum, w) => sum + w.amount, 0) + scatterWin
+
+  const featureMult = expandingSymbol ? math.freeSpinsWinMult : 1
+  const raw =
+    lineWins.reduce((sum, w) => sum + w.amount, 0) * featureMult + scatterWin * featureMult
+  const totalWin = Number(raw.toFixed(2))
 
   return {
     baseGrid,
@@ -219,7 +242,7 @@ export function resolveSpin(
     lineWins,
     totalWin,
     scatterCount,
-    scatterWin,
+    scatterWin: Number((scatterWin * featureMult).toFixed(2)),
     freeSpinsTriggered,
     expandedReels,
     expandingSymbol,

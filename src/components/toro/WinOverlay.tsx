@@ -18,7 +18,8 @@ export function getProgressiveWinTier(
   const multiplier = getWinMultiplier(winAmount, betAmount)
   if (multiplier <= 0) return null
   if (multiplier < 5) return 'normal'
-  if (multiplier < 20) return 'big'
+  // BIG fino a 50×; oltre 50× → MEGA (modello RTP certificato)
+  if (multiplier < 50) return 'big'
   return 'mega'
 }
 
