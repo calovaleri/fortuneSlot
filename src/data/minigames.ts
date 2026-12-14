@@ -77,14 +77,36 @@ export const CRISTALLO_GEM: Record<number, string> = {
   5: '💎',
 }
 
-/** Caduta d’Oro — 12 righe → 13 bucket */
-export const CADUTA_ROWS = 12
+/** Caduta d’Oro — stile Plinko (righe → bucket = righe + 1) */
+export const CADUTA_ROW_OPTIONS = [8, 12, 16] as const
+export type CadutaRows = (typeof CADUTA_ROW_OPTIONS)[number]
 export type CadutaRisk = 'low' | 'medium' | 'high'
+export const CADUTA_BALL_OPTIONS = [1, 5, 10, 25, 50, 100] as const
 
-export const CADUTA_BUCKETS_BY_RISK: Record<CadutaRisk, readonly number[]> = {
-  low: [0.5, 0.7, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2, 3],
-  medium: [0.2, 0.4, 0.6, 0.8, 1, 1.5, 2, 3, 5, 8, 10, 15, 25],
-  high: [0.2, 0.2, 0.3, 0.5, 0.7, 1, 2, 5, 10, 20, 40, 80, 110],
+/** Tabelle moltiplicatori per righe × rischio (simmetriche, stile Stake) */
+export const CADUTA_TABLE: Record<
+  CadutaRows,
+  Record<CadutaRisk, readonly number[]>
+> = {
+  8: {
+    low: [5.6, 2.1, 1.1, 1, 0.5, 1, 1.1, 2.1, 5.6],
+    medium: [13, 3, 1.3, 0.7, 0.4, 0.7, 1.3, 3, 13],
+    high: [29, 4, 1.5, 0.3, 0.2, 0.3, 1.5, 4, 29],
+  },
+  12: {
+    low: [10, 3, 1.6, 1.4, 1.1, 1, 0.5, 1, 1.1, 1.4, 1.6, 3, 10],
+    medium: [33, 11, 4, 2, 1.1, 0.6, 0.3, 0.6, 1.1, 2, 4, 11, 33],
+    high: [170, 24, 8.1, 2, 0.7, 0.2, 0.2, 0.2, 0.7, 2, 8.1, 24, 170],
+  },
+  16: {
+    low: [16, 9, 2, 1.4, 1.4, 1.2, 1.1, 1, 0.5, 1, 1.1, 1.2, 1.4, 1.4, 2, 9, 16],
+    medium: [110, 41, 10, 5, 3, 1.5, 1, 0.5, 0.3, 0.5, 1, 1.5, 3, 5, 10, 41, 110],
+    high: [1000, 130, 26, 9, 4, 2, 0.2, 0.2, 0.2, 0.2, 0.2, 2, 4, 9, 26, 130, 1000],
+  },
+}
+
+export function getCadutaBuckets(rows: CadutaRows, risk: CadutaRisk): readonly number[] {
+  return CADUTA_TABLE[rows][risk]
 }
 
 /** Passi Strada del Gallo */

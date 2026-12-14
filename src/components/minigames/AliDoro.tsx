@@ -4,13 +4,7 @@ import { getMiniGame, type MiniHistoryItem } from '../../data/minigames'
 import { formatEuro } from '../../game/money'
 import { useMiniGameBalance } from '../../hooks/useMiniGameBalance'
 import { MiniGameShell } from './MiniGameShell'
-import {
-  haptic,
-  miniBet,
-  miniCrash,
-  playOutcome,
-  screenShake,
-} from './miniSounds'
+import { haptic, miniBet, miniCrash, playOutcome, screenShake } from './miniSounds'
 
 function randomCrash(): number {
   const r = Math.random()
@@ -22,6 +16,75 @@ function randomCrash(): number {
 
 function histId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+}
+
+/** Aquila dorata stilizzata (SVG) */
+function GoldenEagle({ flying }: { flying: boolean }) {
+  return (
+    <svg
+      className={`ali-eagle-svg ${flying ? 'is-flying' : ''}`}
+      viewBox="0 0 120 90"
+      width="88"
+      height="66"
+      aria-hidden
+    >
+      <defs>
+        <linearGradient id="eagleGold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#fff1b8" />
+          <stop offset="45%" stopColor="#d4af37" />
+          <stop offset="100%" stopColor="#8a6914" />
+        </linearGradient>
+        <linearGradient id="eagleWing" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#f6e27a" />
+          <stop offset="100%" stopColor="#b8860b" />
+        </linearGradient>
+        <filter id="eagleGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="2.2" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+
+      {/* Ala sinistra */}
+      <path
+        className="wing wing-l"
+        d="M58 42 C38 34 18 28 6 38 C18 30 34 36 48 48 Z"
+        fill="url(#eagleWing)"
+        filter="url(#eagleGlow)"
+      />
+      {/* Ala destra */}
+      <path
+        className="wing wing-r"
+        d="M62 42 C82 30 102 22 116 30 C100 28 84 36 70 48 Z"
+        fill="url(#eagleWing)"
+        filter="url(#eagleGlow)"
+      />
+      {/* Corpo */}
+      <ellipse cx="60" cy="48" rx="14" ry="18" fill="url(#eagleGold)" filter="url(#eagleGlow)" />
+      {/* Collo / testa */}
+      <path
+        d="M60 34 C58 26 62 18 70 16 C66 22 68 30 66 36 Z"
+        fill="url(#eagleGold)"
+      />
+      {/* Becco */}
+      <path d="M70 18 L82 20 L70 24 Z" fill="#f59e0b" />
+      {/* Occhio */}
+      <circle cx="68" cy="20" r="1.6" fill="#1a1208" />
+      {/* Coda */}
+      <path d="M52 62 L46 78 L60 68 L74 78 L68 62 Z" fill="url(#eagleWing)" />
+      {/* Scia luminosa */}
+      <path
+        className="eagle-wake"
+        d="M8 50 C28 54 40 52 52 48"
+        fill="none"
+        stroke="rgba(255,220,140,0.55)"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
 }
 
 export function AliDoro() {
@@ -194,7 +257,7 @@ export function AliDoro() {
         )
       }
     >
-      <div ref={stageRef} className={`ali-sky ${crashed ? 'is-crash' : ''}`}>
+      <div ref={stageRef} className={`ali-sky ${crashed ? 'is-crash' : ''} ${flying ? 'is-flying' : 'is-idle'}`}>
         <div className="ali-crash-chips">
           {crashChips.map((c, i) => (
             <span key={`${c}-${i}`} className={c >= 2 ? 'hot' : 'cold'}>
@@ -203,27 +266,58 @@ export function AliDoro() {
           ))}
         </div>
 
+        {/* Sfondo di partenza: rupe + nido */}
+        <div className="ali-launchpad" aria-hidden>
+          <div className="ali-cliff" />
+          <div className="ali-nest">
+            <span className="ali-nest-twigs" />
+            <span className="ali-nest-glow" />
+          </div>
+          {!flying ? <div className="ali-ready-label">Pronto al decollo</div> : null}
+        </div>
+
         <div className="ali-clouds" />
+        <div className="ali-sun" />
+
         <svg className="ali-chart" viewBox="0 0 100 100" preserveAspectRatio="none">
           <defs>
             <linearGradient id="aliStroke" x1="0" y1="1" x2="1" y2="0">
               <stop offset="0%" stopColor="#f59e0b" />
               <stop offset="100%" stopColor="#d4af37" />
             </linearGradient>
+            <linearGradient id="aliFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="rgba(212,175,55,0.28)" />
+              <stop offset="100%" stopColor="rgba(212,175,55,0)" />
+            </linearGradient>
           </defs>
+          {points.length > 1 ? (
+            <path
+              d={`${pathD} L${tip.x},100 L0,100 Z`}
+              fill="url(#aliFill)"
+              opacity={flying ? 0.9 : 0.45}
+            />
+          ) : null}
           <path d={pathD} fill="none" stroke="url(#aliStroke)" strokeWidth="1.8" />
         </svg>
 
         <motion.div
-          className={`ali-eagle ${flying ? 'flying' : ''}`}
-          animate={{
-            left: `${Math.min(88, tip.x)}%`,
-            bottom: `${Math.min(82, 100 - tip.y)}%`,
-          }}
-          transition={{ type: 'tween', duration: 0.08 }}
+          className={`ali-eagle ${flying ? 'flying' : 'waiting'}`}
+          animate={
+            flying
+              ? {
+                  left: `${Math.min(88, tip.x)}%`,
+                  bottom: `${Math.min(82, 100 - tip.y)}%`,
+                  rotate: -12,
+                }
+              : {
+                  left: '7%',
+                  bottom: '18%',
+                  rotate: 0,
+                }
+          }
+          transition={{ type: 'tween', duration: flying ? 0.08 : 0.45 }}
         >
-          🦅
-          <span className="ali-trail" />
+          <GoldenEagle flying={flying} />
         </motion.div>
 
         <div className={`ali-mult-center ${flying ? 'live' : ''}`}>×{mult.toFixed(2)}</div>

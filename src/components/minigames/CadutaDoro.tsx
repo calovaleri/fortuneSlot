@@ -1,61 +1,95 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  CADUTA_BUCKETS_BY_RISK,
-  CADUTA_ROWS,
+  CADUTA_BALL_OPTIONS,
+  CADUTA_ROW_OPTIONS,
+  getCadutaBuckets,
   getMiniGame,
   type CadutaRisk,
+  type CadutaRows,
   type MiniHistoryItem,
 } from '../../data/minigames'
 import { formatEuro } from '../../game/money'
 import { useMiniGameBalance } from '../../hooks/useMiniGameBalance'
 import { MiniGameShell } from './MiniGameShell'
-import {
-  haptic,
-  miniBet,
-  miniPeg,
-  playOutcome,
-  screenShake,
-} from './miniSounds'
+import { haptic, miniBet, miniPeg, playOutcome, screenShake } from './miniSounds'
 
 type Peg = { x: number; y: number }
-type Ball = { x: number; y: number; vx: number; vy: number }
+type SimBall = {
+  id: number
+  x: number
+  y: number
+  vx: number
+  vy: number
+  stake: number
+  trail: Array<{ x: number; y: number }>
+  done: boolean
+  landedIdx: number | null
+}
 type Particle = { x: number; y: number; vx: number; vy: number; life: number }
+type PendingDrop = { stake: number }
 
-const W = 420
-const H = 560
-const GRAVITY = 0.22
-const FRICTION = 0.992
-const PEG_R = 4.2
-const BALL_R = 7.5
+const W = 440
+const H = 620
+const GRAVITY = 0.28
+const FRICTION = 0.988
+const PEG_R = 3.6
+const BALL_R = 6.4
+const MAX_CONCURRENT = 8
 
 function buildPegs(rows: number): Peg[] {
   const pegs: Peg[] = []
-  const top = 36
-  const gapY = (H - 110 - top) / (rows - 1)
+  const top = 42
+  const bottom = H - 78
+  const gapY = (bottom - top) / (rows - 1)
+  const marginX = 28
+
   for (let r = 0; r < rows; r += 1) {
     const count = r + 3
     const y = top + r * gapY
+    const span = W - marginX * 2
     for (let c = 0; c < count; c += 1) {
-      const span = W - 40
-      const x = 20 + (span / (count - 1 || 1)) * c
+      const x = marginX + (span / (count - 1 || 1)) * c
       pegs.push({ x, y })
     }
   }
   return pegs
 }
 
-function bucketColor(i: number, n: number): string {
-  const t = i / (n - 1)
-  if (t < 0.25) return '#ef4444'
-  if (t < 0.45) return '#f97316'
-  if (t < 0.55) return '#eab308'
-  if (t < 0.7) return '#22c55e'
-  if (t < 0.85) return '#3b82f6'
-  return '#a855f7'
+function bucketColor(_i: number, _n: number, mult: number): string {
+  if (mult >= 20) return '#a855f7'
+  if (mult >= 5) return '#3b82f6'
+  if (mult >= 2) return '#22c55e'
+  if (mult >= 1) return '#eab308'
+  if (mult >= 0.5) return '#f97316'
+  return '#ef4444'
+}
+
+function formatMult(m: number) {
+  if (m >= 100) return m.toFixed(0)
+  if (Number.isInteger(m)) return String(m)
+  return m.toFixed(1).replace(/\.0$/, '')
 }
 
 function histId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+}
+
+function roundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
+  const rr = Math.min(r, w / 2, h / 2)
+  ctx.beginPath()
+  ctx.moveTo(x + rr, y)
+  ctx.arcTo(x + w, y, x + w, y + h, rr)
+  ctx.arcTo(x + w, y + h, x, y + h, rr)
+  ctx.arcTo(x, y + h, x, y, rr)
+  ctx.arcTo(x, y, x + w, y, rr)
+  ctx.closePath()
 }
 
 export function CadutaDoro() {
@@ -63,93 +97,113 @@ export function CadutaDoro() {
   const { balance, takeBet, creditWin, refill, demoMode, setDemoMode } = useMiniGameBalance()
   const [bet, setBet] = useState(1)
   const [risk, setRisk] = useState<CadutaRisk>('medium')
+  const [rows, setRows] = useState<CadutaRows>(12)
+  const [ballCount, setBallCount] = useState(10)
   const [dropping, setDropping] = useState(false)
-  const [autoLeft, setAutoLeft] = useState(0)
+  const [queueLeft, setQueueLeft] = useState(0)
   const [hitBucket, setHitBucket] = useState<number | null>(null)
   const [history, setHistory] = useState<MiniHistoryItem[]>([])
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const animRef = useRef<number | null>(null)
-  const busyRef = useRef(false)
-  const autoRef = useRef(0)
-  const pegs = useMemo(() => buildPegs(CADUTA_ROWS), [])
-  const buckets = CADUTA_BUCKETS_BY_RISK[risk]
+  const runningRef = useRef(false)
+  const ballsRef = useRef<SimBall[]>([])
+  const particlesRef = useRef<Particle[]>([])
+  const pendingRef = useRef<PendingDrop[]>([])
+  const nextIdRef = useRef(1)
+  const lastPegSound = useRef(0)
+  const pegs = useMemo(() => buildPegs(rows), [rows])
+  const buckets = useMemo(() => getCadutaBuckets(rows, risk), [rows, risk])
+  const pegsRef = useRef(pegs)
+  const bucketsRef = useRef(buckets)
+  pegsRef.current = pegs
+  bucketsRef.current = buckets
 
-  const draw = useCallback(
-    (
-      ctx: CanvasRenderingContext2D,
-      ball: Ball | null,
-      trail: Array<{ x: number; y: number }>,
-      particles: Particle[],
-      highlight: number | null,
-    ) => {
-      ctx.clearRect(0, 0, W, H)
-      const g = ctx.createRadialGradient(W / 2, 40, 20, W / 2, H / 2, H)
-      g.addColorStop(0, '#12281f')
-      g.addColorStop(1, '#070f0c')
-      ctx.fillStyle = g
-      ctx.fillRect(0, 0, W, H)
+  const drawFrame = useCallback((highlight: number | null) => {
+    const canvas = canvasRef.current
+    const ctx = canvas?.getContext('2d')
+    if (!ctx) return
+    const pegList = pegsRef.current
+    const bucketList = bucketsRef.current
+    const balls = ballsRef.current
+    const particles = particlesRef.current
 
-      pegs.forEach((p) => {
+    ctx.clearRect(0, 0, W, H)
+    const bg = ctx.createLinearGradient(0, 0, 0, H)
+    bg.addColorStop(0, '#0d1f1a')
+    bg.addColorStop(0.55, '#0a1612')
+    bg.addColorStop(1, '#070c0a')
+    ctx.fillStyle = bg
+    ctx.fillRect(0, 0, W, H)
+
+    ctx.strokeStyle = 'rgba(212,175,55,0.18)'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.moveTo(18, 30)
+    ctx.lineTo(18, H - 70)
+    ctx.moveTo(W - 18, 30)
+    ctx.lineTo(W - 18, H - 70)
+    ctx.stroke()
+
+    pegList.forEach((p) => {
+      ctx.beginPath()
+      ctx.arc(p.x, p.y, PEG_R, 0, Math.PI * 2)
+      ctx.fillStyle = '#e8c872'
+      ctx.shadowColor = 'rgba(212,175,55,0.55)'
+      ctx.shadowBlur = 6
+      ctx.fill()
+      ctx.shadowBlur = 0
+    })
+
+    const bw = W / bucketList.length
+    bucketList.forEach((m, i) => {
+      const hot = highlight === i
+      const col = bucketColor(i, bucketList.length, m)
+      ctx.fillStyle = hot ? col : `${col}cc`
+      const lift = hot ? 6 : 0
+      const x = i * bw + 1.5
+      const y = H - 52 - lift
+      roundRect(ctx, x, y, bw - 3, 44 + lift, 6)
+      ctx.fill()
+      ctx.fillStyle = m >= 5 ? '#fff' : '#0a120e'
+      ctx.font = hot ? 'bold 11px sans-serif' : '10px sans-serif'
+      ctx.textAlign = 'center'
+      ctx.fillText(formatMult(m), x + (bw - 3) / 2, y + 26 + lift / 2)
+    })
+
+    balls.forEach((ball) => {
+      ball.trail.forEach((t, i) => {
         ctx.beginPath()
-        ctx.arc(p.x, p.y, PEG_R, 0, Math.PI * 2)
-        ctx.fillStyle = '#d4af37'
-        ctx.shadowColor = 'rgba(212,175,55,0.75)'
-        ctx.shadowBlur = 8
-        ctx.fill()
-        ctx.shadowBlur = 0
-      })
-
-      const bw = W / buckets.length
-      buckets.forEach((m, i) => {
-        const hot = highlight === i
-        const col = bucketColor(i, buckets.length)
-        ctx.fillStyle = hot ? col : `${col}99`
-        const hPad = hot ? 4 : 0
-        ctx.fillRect(i * bw + 1, H - 48 - hPad, bw - 2, 42 + hPad)
-        ctx.fillStyle = '#0a120e'
-        ctx.font = hot ? 'bold 12px sans-serif' : '11px sans-serif'
-        ctx.textAlign = 'center'
-        ctx.fillText(`×${m}`, i * bw + bw / 2, H - 22)
-      })
-
-      trail.forEach((t, i) => {
-        ctx.beginPath()
-        ctx.arc(t.x, t.y, 2.5 + i * 0.12, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(255,220,140,${0.08 + i / 28})`
+        ctx.arc(t.x, t.y, 1.8 + i * 0.08, 0, Math.PI * 2)
+        ctx.fillStyle = `rgba(255,220,140,${0.06 + i / 30})`
         ctx.fill()
       })
-
-      particles.forEach((p) => {
-        ctx.beginPath()
-        ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(255,214,120,${Math.max(0, p.life)})`
-        ctx.fill()
-      })
-
-      if (ball) {
+      if (!ball.done) {
         const rg = ctx.createRadialGradient(ball.x - 2, ball.y - 2, 1, ball.x, ball.y, BALL_R)
-        rg.addColorStop(0, '#fff4c2')
-        rg.addColorStop(1, '#d4af37')
+        rg.addColorStop(0, '#fff6cf')
+        rg.addColorStop(0.55, '#f0d060')
+        rg.addColorStop(1, '#b8860b')
         ctx.beginPath()
         ctx.arc(ball.x, ball.y, BALL_R, 0, Math.PI * 2)
         ctx.fillStyle = rg
         ctx.shadowColor = '#d4af37'
-        ctx.shadowBlur = 18
+        ctx.shadowBlur = 14
         ctx.fill()
         ctx.shadowBlur = 0
       }
-    },
-    [buckets, pegs],
-  )
+    })
+
+    particles.forEach((p) => {
+      ctx.beginPath()
+      ctx.arc(p.x, p.y, 2, 0, Math.PI * 2)
+      ctx.fillStyle = `rgba(255,214,120,${Math.max(0, p.life)})`
+      ctx.fill()
+    })
+  }, [])
 
   useEffect(() => {
-    const c = canvasRef.current
-    if (!c) return
-    const ctx = c.getContext('2d')
-    if (!ctx) return
-    draw(ctx, null, [], [], null)
-  }, [draw, risk])
+    drawFrame(null)
+  }, [drawFrame, rows, risk])
 
   useEffect(
     () => () => {
@@ -158,179 +212,177 @@ export function CadutaDoro() {
     [],
   )
 
-  const finishDrop = useCallback(
-    (mult: number, stake: number) => {
-      const win = Number((stake * mult).toFixed(2))
+  const settleBall = useCallback(
+    (ball: SimBall) => {
+      const bucketList = bucketsRef.current
+      const idx = Math.min(
+        bucketList.length - 1,
+        Math.max(0, Math.floor(ball.x / (W / bucketList.length))),
+      )
+      ball.landedIdx = idx
+      ball.done = true
+      const mult = bucketList[idx]
+      const win = Number((ball.stake * mult).toFixed(2))
       if (win > 0) creditWin(win)
-      const profit = win - stake
-      const won = win >= stake
+      const profit = win - ball.stake
+      const won = win >= ball.stake
       playOutcome(mult, won)
-      if (mult >= 5 || !won) screenShake(stageRef.current, 400)
-      if (!won) haptic([35, 40, 35])
+      if (mult >= 5) screenShake(stageRef.current, 320)
+      if (!won) haptic(20)
+      setHitBucket(idx)
       setHistory((h) =>
         [
           {
             id: histId(),
-            label: `×${mult} ${won ? '+' : ''}${formatEuro(profit)}`,
+            label: `×${formatMult(mult)} ${profit >= 0 ? '+' : ''}${formatEuro(profit)}`,
             kind: won ? ('win' as const) : ('lose' as const),
           },
           ...h,
         ].slice(0, 10),
       )
+      for (let i = 0; i < 14; i += 1) {
+        const a = (Math.PI * 2 * i) / 14
+        particlesRef.current.push({
+          x: ball.x,
+          y: ball.y,
+          vx: Math.cos(a) * (1.2 + Math.random() * 2),
+          vy: Math.sin(a) * (1.2 + Math.random() * 2) - 0.8,
+          life: 1,
+        })
+      }
     },
     [creditWin],
   )
 
-  const runDrop = useCallback(
-    (stake: number): Promise<void> =>
-      new Promise((resolve) => {
-        const canvas = canvasRef.current
-        const ctx = canvas?.getContext('2d')
-        if (!ctx) {
-          resolve()
-          return
+  const spawnBall = useCallback((stake: number) => {
+    ballsRef.current.push({
+      id: nextIdRef.current++,
+      x: W / 2 + (Math.random() - 0.5) * 10,
+      y: 18,
+      vx: (Math.random() - 0.5) * 0.9,
+      vy: 0.2,
+      stake,
+      trail: [],
+      done: false,
+      landedIdx: null,
+    })
+  }, [])
+
+  const tick = useCallback(() => {
+    const pegList = pegsRef.current
+    const balls = ballsRef.current
+    const particles = particlesRef.current
+
+    while (
+      pendingRef.current.length > 0 &&
+      balls.filter((b) => !b.done).length < MAX_CONCURRENT
+    ) {
+      const next = pendingRef.current.shift()!
+      spawnBall(next.stake)
+      setQueueLeft(pendingRef.current.length)
+    }
+
+    for (const ball of balls) {
+      if (ball.done) continue
+      ball.vy += GRAVITY
+      ball.vx *= FRICTION
+      ball.vy *= Math.min(1, FRICTION + 0.004)
+      ball.x += ball.vx
+      ball.y += ball.vy
+
+      if (ball.x < BALL_R + 16) {
+        ball.x = BALL_R + 16
+        ball.vx = Math.abs(ball.vx) * 0.65 + 0.15
+      }
+      if (ball.x > W - BALL_R - 16) {
+        ball.x = W - BALL_R - 16
+        ball.vx = -Math.abs(ball.vx) * 0.65 - 0.15
+      }
+
+      for (const p of pegList) {
+        const dx = ball.x - p.x
+        const dy = ball.y - p.y
+        const dist = Math.hypot(dx, dy)
+        const min = PEG_R + BALL_R
+        if (dist < min && dist > 0.001) {
+          const nx = dx / dist
+          const ny = dy / dist
+          const overlap = min - dist
+          ball.x += nx * overlap
+          ball.y += ny * overlap
+          const side = Math.random() < 0.5 ? -1 : 1
+          const kick = 1.15 + Math.random() * 0.85
+          ball.vx = side * kick * (0.55 + Math.random() * 0.55) + nx * 0.35
+          ball.vy = Math.max(0.45, Math.abs(ball.vy) * 0.28 + 0.4)
+          const now = performance.now()
+          if (now - lastPegSound.current > 28) {
+            miniPeg()
+            lastPegSound.current = now
+          }
         }
+      }
 
-        const ball: Ball = {
-          x: W / 2 + (Math.random() - 0.5) * 16,
-          y: 16,
-          vx: (Math.random() - 0.5) * 1.2,
-          vy: 0,
-        }
-        const trail: Array<{ x: number; y: number }> = []
-        const particles: Particle[] = []
-        let lastPegSound = 0
-        setHitBucket(null)
+      ball.trail.push({ x: ball.x, y: ball.y })
+      if (ball.trail.length > 16) ball.trail.shift()
 
-        const step = () => {
-          ball.vy += GRAVITY
-          ball.vx *= FRICTION
-          ball.vy *= FRICTION
-          ball.x += ball.vx
-          ball.y += ball.vy
+      if (ball.y >= H - 58) settleBall(ball)
+    }
 
-          if (ball.x < BALL_R + 2) {
-            ball.x = BALL_R + 2
-            ball.vx = Math.abs(ball.vx) * 0.72
-          }
-          if (ball.x > W - BALL_R - 2) {
-            ball.x = W - BALL_R - 2
-            ball.vx = -Math.abs(ball.vx) * 0.72
-          }
+    for (let i = particles.length - 1; i >= 0; i -= 1) {
+      const p = particles[i]
+      p.x += p.vx
+      p.y += p.vy
+      p.vy += 0.1
+      p.life -= 0.045
+      if (p.life <= 0) particles.splice(i, 1)
+    }
 
-          pegs.forEach((p) => {
-            const dx = ball.x - p.x
-            const dy = ball.y - p.y
-            const dist = Math.hypot(dx, dy)
-            const min = PEG_R + BALL_R
-            if (dist < min && dist > 0) {
-              const nx = dx / dist
-              const ny = dy / dist
-              const overlap = min - dist
-              ball.x += nx * overlap
-              ball.y += ny * overlap
-              const push = 1.05 + Math.random() * 0.55
-              ball.vx = nx * push + (Math.random() - 0.5) * 0.9
-              ball.vy = Math.abs(ny * push) * 0.55 + 0.35
-              const now = performance.now()
-              if (now - lastPegSound > 45) {
-                miniPeg()
-                lastPegSound = now
-              }
-            }
-          })
+    ballsRef.current = balls.filter((b) => !b.done || b.trail.length > 0)
+    ballsRef.current.forEach((b) => {
+      if (b.done) b.trail.shift()
+    })
 
-          trail.push({ x: ball.x, y: ball.y })
-          if (trail.length > 22) trail.shift()
+    const active =
+      ballsRef.current.some((b) => !b.done) ||
+      pendingRef.current.length > 0 ||
+      particlesRef.current.length > 0
+    const hi =
+      [...ballsRef.current].reverse().find((b) => b.landedIdx != null)?.landedIdx ?? null
+    drawFrame(hi)
 
-          for (let i = particles.length - 1; i >= 0; i -= 1) {
-            const p = particles[i]
-            p.x += p.vx
-            p.y += p.vy
-            p.vy += 0.12
-            p.life -= 0.035
-            if (p.life <= 0) particles.splice(i, 1)
-          }
+    if (active) {
+      animRef.current = requestAnimationFrame(tick)
+    } else {
+      runningRef.current = false
+      setDropping(false)
+      setQueueLeft(0)
+      animRef.current = null
+    }
+  }, [drawFrame, settleBall, spawnBall])
 
-          draw(ctx, ball, trail, particles, null)
-
-          if (ball.y < H - 56) {
-            animRef.current = requestAnimationFrame(step)
-            return
-          }
-
-          const idx = Math.min(
-            buckets.length - 1,
-            Math.max(0, Math.floor(ball.x / (W / buckets.length))),
-          )
-          const mult = buckets[idx]
-          setHitBucket(idx)
-          for (let i = 0; i < 18; i += 1) {
-            const a = (Math.PI * 2 * i) / 18
-            particles.push({
-              x: ball.x,
-              y: ball.y,
-              vx: Math.cos(a) * (1.5 + Math.random() * 2),
-              vy: Math.sin(a) * (1.5 + Math.random() * 2) - 1,
-              life: 1,
-            })
-          }
-
-          let frames = 0
-          const burst = () => {
-            for (let i = particles.length - 1; i >= 0; i -= 1) {
-              const p = particles[i]
-              p.x += p.vx
-              p.y += p.vy
-              p.vy += 0.12
-              p.life -= 0.04
-              if (p.life <= 0) particles.splice(i, 1)
-            }
-            draw(ctx, ball, trail, particles, idx)
-            frames += 1
-            if (frames < 28) {
-              animRef.current = requestAnimationFrame(burst)
-              return
-            }
-            finishDrop(mult, stake)
-            resolve()
-          }
-          animRef.current = requestAnimationFrame(burst)
-        }
-
-        animRef.current = requestAnimationFrame(step)
-      }),
-    [buckets, draw, finishDrop, pegs],
-  )
-
-  async function dropOnce() {
-    if (busyRef.current) return
-    if (!takeBet(bet)) return
-    miniBet()
-    busyRef.current = true
+  function ensureLoop() {
+    if (runningRef.current) return
+    runningRef.current = true
     setDropping(true)
-    await runDrop(bet)
-    busyRef.current = false
-    setDropping(false)
+    animRef.current = requestAnimationFrame(tick)
   }
 
-  async function dropAuto() {
-    if (busyRef.current || autoRef.current > 0) return
-    autoRef.current = 10
-    setAutoLeft(10)
-    setDropping(true)
-    busyRef.current = true
-    while (autoRef.current > 0) {
+  function enqueueDrops(count: number) {
+    let launched = 0
+    for (let i = 0; i < count; i += 1) {
       if (!takeBet(bet)) break
-      miniBet()
-      await runDrop(bet)
-      autoRef.current -= 1
-      setAutoLeft(autoRef.current)
+      pendingRef.current.push({ stake: bet })
+      launched += 1
     }
-    autoRef.current = 0
-    setAutoLeft(0)
-    busyRef.current = false
-    setDropping(false)
+    if (launched === 0) return
+    miniBet()
+    setQueueLeft(pendingRef.current.length)
+    ensureLoop()
+  }
+
+  function stopQueue() {
+    pendingRef.current = []
+    setQueueLeft(0)
   }
 
   return (
@@ -343,35 +395,78 @@ export function CadutaDoro() {
       onToggleDemo={() => setDemoMode((v) => !v)}
       onRefill={refill}
       history={history}
-      betDisabled={dropping}
       controls={
-        <div className="mg-risk-row">
-          <span>Rischio</span>
-          {(['low', 'medium', 'high'] as CadutaRisk[]).map((r) => (
-            <button
-              key={r}
-              type="button"
-              className={`mg-chip ${risk === r ? 'active' : ''}`}
-              disabled={dropping}
-              onClick={() => setRisk(r)}
-            >
-              {r === 'low' ? 'Basso' : r === 'medium' ? 'Medio' : 'Alto'}
-            </button>
-          ))}
+        <div className="caduta-settings">
+          <div className="mg-risk-row">
+            <span>Rischio</span>
+            {(['low', 'medium', 'high'] as CadutaRisk[]).map((r) => (
+              <button
+                key={r}
+                type="button"
+                className={`mg-chip ${risk === r ? 'active' : ''}`}
+                disabled={dropping && queueLeft > 0}
+                onClick={() => setRisk(r)}
+              >
+                {r === 'low' ? 'Basso' : r === 'medium' ? 'Medio' : 'Alto'}
+              </button>
+            ))}
+          </div>
+          <div className="mg-risk-row">
+            <span>Righe</span>
+            {CADUTA_ROW_OPTIONS.map((r) => (
+              <button
+                key={r}
+                type="button"
+                className={`mg-chip ${rows === r ? 'active' : ''}`}
+                disabled={dropping}
+                onClick={() => {
+                  setRows(r)
+                  setHitBucket(null)
+                }}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+          <div className="mg-risk-row">
+            <span>Palle</span>
+            {CADUTA_BALL_OPTIONS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={`mg-chip ${ballCount === n ? 'active' : ''}`}
+                onClick={() => setBallCount(n)}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
         </div>
       }
       actions={
         <>
-          <button type="button" className="mg-btn primary xl" disabled={dropping} onClick={dropOnce}>
-            {dropping && autoLeft === 0 ? 'In caduta…' : 'Lascia cadere'}
+          <button type="button" className="mg-btn primary xl" onClick={() => enqueueDrops(1)}>
+            Lascia cadere
           </button>
-          <button type="button" className="mg-btn ghost" disabled={dropping} onClick={dropAuto}>
-            {autoLeft > 0 ? `AUTO ${autoLeft}/10` : 'AUTO ×10'}
+          <button type="button" className="mg-btn ghost" onClick={() => enqueueDrops(ballCount)}>
+            {queueLeft > 0 ? `In coda ${queueLeft}` : `Lancia ×${ballCount}`}
           </button>
+          {queueLeft > 0 || dropping ? (
+            <button type="button" className="mg-btn ghost" onClick={stopQueue}>
+              Stop coda
+            </button>
+          ) : null}
         </>
       }
     >
       <div ref={stageRef} className="caduta-stage">
+        <div className="caduta-meta">
+          <span>
+            {rows} righe · rischio{' '}
+            {risk === 'low' ? 'basso' : risk === 'medium' ? 'medio' : 'alto'}
+          </span>
+          {queueLeft > 0 ? <span className="caduta-queue">{queueLeft} in coda</span> : null}
+        </div>
         <canvas
           ref={canvasRef}
           className="caduta-canvas"
@@ -380,8 +475,11 @@ export function CadutaDoro() {
           aria-label="Torre Caduta d’Oro"
         />
         {hitBucket != null ? (
-          <div className="caduta-hit-tag" style={{ color: bucketColor(hitBucket, buckets.length) }}>
-            ×{buckets[hitBucket]}
+          <div
+            className="caduta-hit-tag"
+            style={{ color: bucketColor(hitBucket, buckets.length, buckets[hitBucket]) }}
+          >
+            ×{formatMult(buckets[hitBucket])}
           </div>
         ) : null}
       </div>

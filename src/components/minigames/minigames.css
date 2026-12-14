@@ -644,10 +644,32 @@
   letter-spacing: 0.08em;
 }
 
-/* Caduta */
+/* Caduta / Plinko */
+.caduta-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+
 .caduta-stage {
   position: relative;
-  width: min(100%, 420px);
+  width: min(100%, 440px);
+}
+
+.caduta-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.caduta-queue {
+  color: var(--mg-gold-soft);
 }
 
 .caduta-canvas {
@@ -660,7 +682,7 @@
 
 .caduta-hit-tag {
   position: absolute;
-  top: 0.75rem;
+  top: 2.1rem;
   right: 0.75rem;
   font-family: var(--font-display);
   font-size: 1.4rem;
@@ -792,6 +814,96 @@
   border: 1px solid rgba(212, 175, 55, 0.22);
 }
 
+.ali-sky.is-idle {
+  background:
+    linear-gradient(180deg, rgba(7, 20, 31, 0.35), rgba(194, 65, 12, 0.15)),
+    linear-gradient(180deg, #0b1c2e 0%, #1e3a5f 40%, #9a3412 78%, #431407 100%);
+}
+
+.ali-sun {
+  position: absolute;
+  right: 12%;
+  top: 14%;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fde68a 0%, #f59e0b 45%, transparent 72%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.ali-launchpad {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 42%;
+  height: 46%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ali-cliff {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 70%;
+  background:
+    linear-gradient(115deg, #1c1917 0%, #44403c 38%, #292524 70%, #0c0a09 100%);
+  clip-path: polygon(0 35%, 18% 28%, 34% 40%, 52% 22%, 68% 36%, 82% 18%, 100% 30%, 100% 100%, 0 100%);
+  box-shadow: inset 0 12px 24px rgba(212, 175, 55, 0.08);
+}
+
+.ali-nest {
+  position: absolute;
+  left: 10%;
+  bottom: 18%;
+  width: 92px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, #78350f 0%, #451a03 70%, #1c0a00 100%);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.25);
+}
+
+.ali-nest-twigs {
+  position: absolute;
+  inset: 4px 6px;
+  border-radius: 50%;
+  border: 2px dashed rgba(212, 175, 55, 0.35);
+}
+
+.ali-nest-glow {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.28), transparent 70%);
+  animation: nestPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes nestPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.ali-ready-label {
+  position: absolute;
+  left: 8%;
+  bottom: 8%;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(253, 230, 138, 0.75);
+}
+
+.ali-sky.is-flying .ali-launchpad {
+  opacity: 0.55;
+}
+
 .ali-sky.is-crash {
   animation: whiteFlash 0.55s ease;
 }
@@ -859,24 +971,67 @@
 
 .ali-eagle {
   position: absolute;
-  font-size: 2.1rem;
   z-index: 2;
-  filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.55));
+  filter: drop-shadow(0 0 12px rgba(212, 175, 55, 0.55));
+  transform-origin: center;
+}
+
+.ali-eagle.waiting .ali-eagle-svg {
+  animation: eagleIdle 2.2s ease-in-out infinite;
 }
 
 .ali-eagle.flying {
-  filter: drop-shadow(0 0 16px rgba(255, 220, 120, 0.85));
+  filter: drop-shadow(0 0 18px rgba(255, 220, 120, 0.9));
 }
 
-.ali-trail {
-  position: absolute;
-  right: 100%;
-  top: 50%;
-  width: 42px;
-  height: 3px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, rgba(255, 214, 120, 0.85));
-  transform: translateY(-50%);
+@keyframes eagleIdle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.ali-eagle-svg .wing {
+  transform-origin: 60px 44px;
+}
+
+.ali-eagle-svg.is-flying .wing-l {
+  animation: wingFlapL 0.28s ease-in-out infinite;
+}
+
+.ali-eagle-svg.is-flying .wing-r {
+  animation: wingFlapR 0.28s ease-in-out infinite;
+}
+
+.ali-eagle-svg.is-flying .eagle-wake {
+  opacity: 1;
+}
+
+.ali-eagle-svg .eagle-wake {
+  opacity: 0.15;
+}
+
+@keyframes wingFlapL {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-14deg);
+  }
+}
+
+@keyframes wingFlapR {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
 }
 
 .ali-mult-center {
