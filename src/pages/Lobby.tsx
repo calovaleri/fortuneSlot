@@ -28,8 +28,25 @@ export function Lobby() {
           <span className="border border-[var(--gold)]/40 px-3 py-1.5 text-[var(--gold-soft)]">
             Saldo: <strong>{formatEuro(credits)}</strong>
           </span>
+          <Link to="/demo" className="dash-btn primary">
+            Sezione Demo
+          </Link>
         </div>
       </header>
+
+      <section className="rise-in demo-entry" style={{ animationDelay: '30ms' }}>
+        <div>
+          <p className="auth-kicker">Laboratorio</p>
+          <h2>Demo Hall</h2>
+          <p>
+            Casino 1:1 temporaneo per testare tutte le slot senza registrazione, documenti o
+            versamento. Ideale mentre aggiungi e migliori i giochi.
+          </p>
+        </div>
+        <Link to="/demo" className="dash-btn primary">
+          Entra in Demo
+        </Link>
+      </section>
 
       {!canPlay ? (
         <div className="rise-in status-box warn gate-banner" style={{ animationDelay: '40ms' }}>
@@ -46,6 +63,9 @@ export function Lobby() {
                 Versamenti
               </Link>
             ) : null}
+            <Link to="/demo" className="dash-btn">
+              Oppure testa in Demo
+            </Link>
           </div>
         </div>
       ) : null}

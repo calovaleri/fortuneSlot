@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'r
 import { Link } from 'react-router-dom'
 import { useAccount } from '../context/AccountContext'
 import { useCredits } from '../context/CreditsContext'
+import { useDemo } from '../context/DemoContext'
 import { useHub } from '../context/HubContext'
 import { resolveArt } from '../game/artMap'
 import {
@@ -42,7 +43,11 @@ const LINE_NUMBERS_LEFT = [1, 2, 3, 4, 5]
 const LINE_NUMBERS_RIGHT = [6, 7, 8, 9, 10]
 
 export function SlotMachine({ theme }: SlotMachineProps) {
-  const { credits, setCredits } = useCredits()
+  const live = useCredits()
+  const demo = useDemo()
+  const { isDemo, demoCredits, setDemoCredits } = demo
+  const credits = isDemo ? demoCredits : live.credits
+  const setCredits = isDemo ? setDemoCredits : live.setCredits
   const { canPlay, playBlockReason, kycStatus, hasDeposited, registered } = useAccount()
   const {
     addSpin,
@@ -52,6 +57,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     trackSpinLoss,
     pushNotification,
   } = useHub()
+  const gatesOff = isDemo
   const [bet, setBet] = useState(1)
   const [turbo, setTurbo] = useState(false)
   const [grid, setGrid] = useState<Grid>(() => emptyGrid(theme))
@@ -95,8 +101,12 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     setAuroraLeft(0)
     setPaytableOpen(false)
     setTurbo(false)
-    setMessage(`${theme.name} · eventi speciali attivi`)
-  }, [theme])
+    setMessage(
+      isDemo
+        ? `${theme.name} · DEMO 1:1 · gate disattivati`
+        : `${theme.name} · eventi speciali attivi`,
+    )
+  }, [theme, isDemo])
 
   useEffect(() => {
     if (inBonus && turbo) setTurbo(false)
@@ -182,7 +192,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           freeSpin: wasFree,
         })
 
-        if (!wasFree && win < bet) {
+        if (!gatesOff && !wasFree && win < bet) {
           trackSpinLoss(Number((bet - win).toFixed(2)))
         }
 
@@ -193,7 +203,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           setFxAmount(win)
           clearFxSoon(big ? 2400 : 1600)
           setMessage(big ? `BIG WIN! +${formatEuro(win)}` : `Vincita: +${formatEuro(win)}`)
-          if (big) {
+          if (big && !gatesOff) {
             pushNotification({
               title: 'Big win',
               body: `${theme.name}: +${formatEuro(win)}`,
@@ -267,6 +277,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
       trackSpinLoss,
       pushNotification,
       expandingSymbol,
+      gatesOff,
     ],
   )
 
@@ -291,22 +302,22 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     const inGratis = autoSpinLeft > 0 && freeSpins <= 0
     const freePlay = inFeature || inGratis
 
-    if (!freePlay && !canPlay) {
+    if (!gatesOff && !freePlay && !canPlay) {
       setMessage(playBlockReason ?? 'Completa registrazione, documenti e versamento.')
       return
     }
 
-    if (!freePlay && sessionExpired) {
+    if (!gatesOff && !freePlay && sessionExpired) {
       setMessage('Sessione scaduta. Vai su Limiti e avvia una nuova sessione.')
       return
     }
 
-    if (!freePlay && bet > limits.maxBet) {
+    if (!gatesOff && !freePlay && bet > limits.maxBet) {
       setMessage(`Puntata oltre il tuo limite (${formatEuro(limits.maxBet)}).`)
       return
     }
 
-    if (!freePlay) {
+    if (!gatesOff && !freePlay) {
       const projected = canTakeLoss(bet)
       if (!projected.ok) {
         setMessage(projected.reason ?? 'Limite perdita raggiunto.')
@@ -315,7 +326,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     }
 
     if (!freePlay && credits < bet) {
-      setMessage('Saldo insufficiente.')
+      setMessage(gatesOff ? 'Saldo demo insufficiente. Ricarica dalla Demo Hall.' : 'Saldo insufficiente.')
       return
     }
 
@@ -372,21 +383,34 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     sessionExpired,
     limits.maxBet,
     canTakeLoss,
+    gatesOff,
   ])
 
   useEffect(() => {
     if (spinning || autoSpinLeft <= 0) return
-    if (!canPlay && freeSpins <= 0) return
-    if (sessionExpired && freeSpins <= 0) return
+    if (!gatesOff && !canPlay && freeSpins <= 0) return
+    if (!gatesOff && sessionExpired && freeSpins <= 0) return
     const t = window.setTimeout(() => spin(), turboActive ? 450 : 1400)
     return () => window.clearTimeout(t)
-  }, [spinning, autoSpinLeft, spin, lastWin, fx, turboActive, canPlay, freeSpins, sessionExpired])
+  }, [
+    spinning,
+    autoSpinLeft,
+    spin,
+    lastWin,
+    fx,
+    turboActive,
+    canPlay,
+    freeSpins,
+    sessionExpired,
+    gatesOff,
+  ])
 
   const canSpin =
     !spinning &&
     (freeSpins > 0 ||
       autoSpinLeft > 0 ||
-      (canPlay && !sessionExpired && bet <= limits.maxBet && credits >= bet))
+      (credits >= bet &&
+        (gatesOff || (canPlay && !sessionExpired && bet <= limits.maxBet))))
   const letterSymbols = theme.symbols.filter((s) => s.kind === 'letter')
   const themeSymbols = theme.symbols.filter((s) => s.kind === 'theme')
   const book = theme.symbols.find((s) => s.kind === 'book')!
@@ -479,7 +503,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         {message}
       </p>
 
-      {(!canPlay || sessionExpired) && freeSpins <= 0 ? (
+      {!gatesOff && (!canPlay || sessionExpired) && freeSpins <= 0 ? (
         <div className="play-gate">
           <p>
             {sessionExpired
@@ -491,14 +515,15 @@ export function SlotMachine({ theme }: SlotMachineProps) {
             {kycStatus === 'none' ? <Link to="/verifica">Verifica identità</Link> : null}
             {!hasDeposited ? <Link to="/versamenti">Versamenti</Link> : null}
             {sessionExpired ? <Link to="/limiti">Limiti</Link> : null}
+            <Link to="/demo">Apri Demo Hall</Link>
           </div>
         </div>
       ) : null}
 
       <BetControl
         value={bet}
-        disabled={spinning || freeSpins > 0 || !canPlay || sessionExpired}
-        onChange={(value) => setBet(Math.min(value, limits.maxBet))}
+        disabled={spinning || freeSpins > 0 || (!gatesOff && (!canPlay || sessionExpired))}
+        onChange={(value) => setBet(gatesOff ? value : Math.min(value, limits.maxBet))}
       />
 
       <div className="action-row">

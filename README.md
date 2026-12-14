@@ -5,7 +5,9 @@ Sala con **25 slot** premium (5×3, 10 linee, free spins).
 Per giocare: **registrazione** → **verifica documenti** → **versamento**.
 Il **saldo è in euro** (bonus di gioco) e **non è prelevabile**. La pagina Prelievi esiste ma non esegue trasferimenti.
 
-Menu: Home, Verifica, Versamenti, Prelievi, Storico, Promo, Limiti, Notifiche, Profilo, Impostazioni, Supporto.
+Menu: Home, Demo, Verifica, Versamenti, Prelievi, Storico, Promo, Limiti, Notifiche, Profilo, Impostazioni, Supporto.
+
+**Sezione Demo** (`/demo`): casino 1:1 temporaneo per testare tutte le slot senza registrazione/KYC/versamento. Saldo demo separato e ricaricabile.
 
 ## Sale
 

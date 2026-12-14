@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAccount } from '../context/AccountContext'
 
 export function RegisterPage() {
@@ -108,6 +108,11 @@ export function RegisterPage() {
             Crea account
           </button>
         </form>
+
+        <p className="auth-demo-link">
+          Vuoi solo testare le slot?{' '}
+          <Link to="/demo">Apri la sezione Demo 1:1</Link>
+        </p>
       </div>
     </div>
   )

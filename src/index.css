@@ -378,6 +378,91 @@ button { font: inherit; cursor: pointer; }
 
 .page-shell-wide { max-width: 56rem; }
 
+.app-topbar.is-demo {
+  border-color: rgba(61, 214, 140, 0.35);
+  background: linear-gradient(180deg, rgba(8, 32, 24, 0.95), rgba(4, 14, 12, 0.98));
+}
+
+.demo-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid rgba(61, 214, 140, 0.5);
+  color: #9ff0c5;
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+}
+
+.demo-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0.5rem 1rem 0;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid rgba(61, 214, 140, 0.35);
+  background: rgba(4, 24, 16, 0.75);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9ff0c5;
+}
+
+.demo-strip strong { color: var(--gold-soft); letter-spacing: normal; text-transform: none; }
+
+.demo-strip button {
+  border: 1px solid rgba(61, 214, 140, 0.45);
+  background: transparent;
+  color: #9ff0c5;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.demo-entry {
+  margin-top: 1.4rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgba(61, 214, 140, 0.35);
+  background:
+    linear-gradient(120deg, rgba(20, 60, 40, 0.35), transparent 55%),
+    rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.demo-entry h2 {
+  margin: 0.15rem 0 0.4rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.08em;
+  color: #9ff0c5;
+}
+
+.demo-entry p {
+  margin: 0;
+  max-width: 38rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.auth-demo-link {
+  margin: 1rem 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.auth-demo-link a {
+  color: var(--gold-soft);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+}
+
 .nav-badge {
   display: inline-grid;
   place-items: center;
