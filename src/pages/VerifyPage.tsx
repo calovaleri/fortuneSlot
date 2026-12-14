@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AppNav } from '../components/AppNav'
+import { FortuneNav } from '../components/fortune/FortuneNav'
 import { useAccount } from '../context/AccountContext'
 import { useHub } from '../context/HubContext'
 
@@ -29,7 +29,7 @@ export function VerifyPage() {
 
   return (
     <div className="page-shell">
-      <AppNav />
+      <FortuneNav />
       <main className="page-main rise-in">
         <p className="auth-kicker">KYC</p>
         <h1>Verifica identità</h1>

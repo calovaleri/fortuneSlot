@@ -1,0 +1,299 @@
+/* Fortune Hall navbar only — Demo Hall uses AppNav unchanged */
+
+.fortune-nav {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.85rem 0 0.35rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(226, 184, 74, 0.28);
+  background:
+    linear-gradient(180deg, rgba(14, 28, 20, 0.96), rgba(6, 12, 10, 0.98));
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+}
+
+.fortune-nav-logo {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  text-shadow: 0 0 22px rgba(226, 184, 74, 0.28);
+  line-height: 1;
+}
+
+.fortune-nav-burger {
+  display: none;
+  margin-left: auto;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid rgba(226, 184, 74, 0.35);
+  background: transparent;
+  padding: 0.55rem;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.fortune-nav-burger span {
+  display: block;
+  height: 2px;
+  background: var(--gold-soft);
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+.fortune-nav-burger.is-open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+.fortune-nav-burger.is-open span:nth-child(2) { opacity: 0; }
+.fortune-nav-burger.is-open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.fortune-nav-panel {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.fortune-nav-links {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem 1.1rem;
+  flex-wrap: wrap;
+}
+
+.fortune-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.1rem 0.45rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+}
+
+.fortune-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s ease;
+}
+
+.fortune-nav-link:hover,
+.fortune-nav-link.is-active,
+.fortune-nav-link.is-open {
+  color: var(--gold-soft);
+}
+
+.fortune-nav-link:hover::after,
+.fortune-nav-link.is-active::after,
+.fortune-nav-link.is-open::after {
+  transform: scaleX(1);
+}
+
+.fortune-nav-account {
+  position: relative;
+}
+
+.fortune-nav-user {
+  font-size: 0.85rem;
+  color: var(--gold);
+}
+
+.fortune-nav-dropdown {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  right: 0;
+  min-width: 12.5rem;
+  padding: 0.4rem;
+  border: 1px solid rgba(226, 184, 74, 0.35);
+  background: linear-gradient(180deg, #13261c, #0a1410);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  display: grid;
+  gap: 0.1rem;
+  z-index: 50;
+}
+
+.fortune-nav-dropdown a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cream);
+}
+
+.fortune-nav-dropdown a:hover {
+  background: rgba(226, 184, 74, 0.12);
+  color: var(--gold-soft);
+}
+
+.fortune-nav-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1rem;
+  height: 1rem;
+  padding: 0 0.22rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #120a04;
+  font-size: 0.58rem;
+  font-weight: 800;
+}
+
+.fortune-nav-badge.inline { margin-left: 0.35rem; }
+
+.fortune-nav-wallet {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.fortune-nav-balance-box {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid rgba(226, 184, 74, 0.4);
+  background: rgba(0, 0, 0, 0.35);
+  min-height: 2.55rem;
+}
+
+.fortune-nav-currency {
+  display: grid;
+  place-items: center;
+  border-right: 1px solid rgba(226, 184, 74, 0.28);
+  padding: 0 0.35rem;
+}
+
+.fortune-nav-currency select {
+  border: 0;
+  background: transparent;
+  color: var(--gold-soft);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  padding: 0.2rem;
+}
+
+.fortune-nav-balance {
+  display: grid;
+  align-content: center;
+  padding: 0.25rem 0.7rem;
+  line-height: 1.15;
+}
+
+.fortune-nav-balance span {
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.fortune-nav-balance strong {
+  color: var(--gold-soft);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.fortune-nav-deposit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.55rem;
+  padding: 0 1rem;
+  border: 1px solid var(--gold);
+  background: linear-gradient(180deg, #f0d27a, var(--gold));
+  color: #120a04;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: 0 0 18px rgba(226, 184, 74, 0.25);
+}
+
+.fortune-nav-deposit:hover {
+  filter: brightness(1.06);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 900px) {
+  .fortune-nav {
+    flex-wrap: wrap;
+  }
+
+  .fortune-nav-burger {
+    display: flex;
+  }
+
+  .fortune-nav-panel {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(226, 184, 74, 0.18);
+  }
+
+  .fortune-nav-panel.is-open {
+    display: flex;
+  }
+
+  .fortune-nav-links {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.15rem;
+  }
+
+  .fortune-nav-link {
+    justify-content: flex-start;
+    padding: 0.7rem 0.2rem;
+  }
+
+  .fortune-nav-dropdown {
+    position: static;
+    margin-top: 0.25rem;
+    box-shadow: none;
+  }
+
+  .fortune-nav-wallet {
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
+
+  .fortune-nav-balance-box,
+  .fortune-nav-deposit {
+    flex: 1;
+  }
+}

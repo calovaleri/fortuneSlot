@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { AppNav } from '../components/AppNav'
+import { FortuneNav } from '../components/fortune/FortuneNav'
 import { useHub } from '../context/HubContext'
 
 export function NotificationsPage() {
@@ -12,7 +12,7 @@ export function NotificationsPage() {
 
   return (
     <div className="page-shell">
-      <AppNav />
+      <FortuneNav />
       <main className="page-main rise-in">
         <p className="auth-kicker">Inbox</p>
         <h1>Notifiche</h1>

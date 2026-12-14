@@ -1,4 +1,4 @@
-import { AppNav } from '../components/AppNav'
+import { FortuneNav } from '../components/fortune/FortuneNav'
 import { useCredits } from '../context/CreditsContext'
 import { formatEuro } from '../game/money'
 
@@ -7,7 +7,7 @@ export function WithdrawPage() {
 
   return (
     <div className="page-shell">
-      <AppNav />
+      <FortuneNav />
       <main className="page-main rise-in">
         <p className="auth-kicker">Cassa</p>
         <h1>Prelievi</h1>

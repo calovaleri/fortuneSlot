@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AppNav } from '../components/AppNav'
+import { FortuneNav } from '../components/fortune/FortuneNav'
 import { useHub } from '../context/HubContext'
 import { formatEuro } from '../game/money'
 
@@ -25,7 +25,7 @@ export function LimitsPage() {
 
   return (
     <div className="page-shell">
-      <AppNav />
+      <FortuneNav />
       <main className="page-main rise-in">
         <p className="auth-kicker">Gioco responsabile</p>
         <h1>Limiti di gioco</h1>

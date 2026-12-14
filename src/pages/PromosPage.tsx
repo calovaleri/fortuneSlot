@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AppNav } from '../components/AppNav'
+import { FortuneNav } from '../components/fortune/FortuneNav'
 import { useAccount } from '../context/AccountContext'
 import { useCredits } from '../context/CreditsContext'
 import { PROMO_OFFERS, useHub } from '../context/HubContext'
@@ -53,7 +53,7 @@ export function PromosPage() {
 
   return (
     <div className="page-shell">
-      <AppNav />
+      <FortuneNav />
       <main className="page-main rise-in">
         <p className="auth-kicker">Offerte</p>
         <h1>Promozioni</h1>

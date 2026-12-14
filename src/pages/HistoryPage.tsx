@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { AppNav } from '../components/AppNav'
+import { FortuneNav } from '../components/fortune/FortuneNav'
 import { useHub } from '../context/HubContext'
 import { formatEuro } from '../game/money'
 
@@ -10,7 +10,7 @@ export function HistoryPage() {
 
   return (
     <div className="page-shell page-shell-wide">
-      <AppNav />
+      <FortuneNav />
       <main className="page-main rise-in">
         <p className="auth-kicker">Attività</p>
         <h1>Storico giocate</h1>

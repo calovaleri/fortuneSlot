@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { AppNav } from '../components/AppNav'
+import { FortuneNav } from '../components/fortune/FortuneNav'
 import { SlotMachine } from '../components/SlotMachine'
 import { getTheme } from '../game/themes'
 
@@ -22,7 +22,7 @@ export function SlotPage() {
       style={{ backgroundImage: theme.backdrop, backgroundAttachment: 'fixed' }}
     >
       <div className="px-4 pt-2">
-        <AppNav />
+        <FortuneNav />
       </div>
 
       <header className="rise-in px-4 pt-4 text-center sm:pt-6">

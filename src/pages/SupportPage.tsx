@@ -1,9 +1,9 @@
-import { AppNav } from '../components/AppNav'
+import { FortuneNav } from '../components/fortune/FortuneNav'
 
 export function SupportPage() {
   return (
     <div className="page-shell">
-      <AppNav />
+      <FortuneNav />
       <main className="page-main rise-in">
         <p className="auth-kicker">Assistenza</p>
         <h1>Supporto</h1>

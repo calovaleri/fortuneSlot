@@ -1,4 +1,4 @@
-import { AppNav } from '../components/AppNav'
+import { FortuneNav } from '../components/fortune/FortuneNav'
 import { useHub } from '../context/HubContext'
 
 export function SettingsPage() {
@@ -6,7 +6,7 @@ export function SettingsPage() {
 
   return (
     <div className="page-shell">
-      <AppNav />
+      <FortuneNav />
       <main className="page-main rise-in">
         <p className="auth-kicker">Preferenze</p>
         <h1>Impostazioni</h1>

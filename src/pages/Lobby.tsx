@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { AppNav } from '../components/AppNav'
+import { FortuneNav } from '../components/fortune/FortuneNav'
 import { useAccount } from '../context/AccountContext'
 import { useCredits } from '../context/CreditsContext'
 import { ENV_ART } from '../game/letterStyles'
@@ -12,7 +12,7 @@ export function Lobby() {
 
   return (
     <div className="relative mx-auto flex min-h-svh w-full max-w-6xl flex-col px-4 pb-10">
-      <AppNav />
+      <FortuneNav />
 
       <header className="rise-in pt-6 text-center sm:pt-8">
         <p className="mb-2 text-xs tracking-[0.35em] text-[var(--muted)] uppercase">
@@ -71,6 +71,7 @@ export function Lobby() {
       ) : null}
 
       <section
+        id="slot-grid"
         className="rise-in mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
         style={{ animationDelay: '70ms' }}
       >
