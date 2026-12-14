@@ -17,6 +17,7 @@ export const THEME_ART: Record<string, Record<string, string>> = {
   },
   'book-of-jungle': {
     monkey: '/symbols/jungle/jungle-monkey.jpg',
+    wild: '/symbols/jungle/jungle-idol.jpg',
     tiger: '/symbols/jungle/jungle-tiger.jpg',
     idol: '/symbols/jungle/jungle-idol.jpg',
     book: '/symbols/jungle/jungle-book.jpg',

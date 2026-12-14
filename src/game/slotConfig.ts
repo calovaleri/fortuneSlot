@@ -62,6 +62,13 @@ export const DEFAULT_SLOT_MATH: SlotMathConfig = {
 
 export const THEME_MATH: Record<string, Partial<SlotMathConfig>> = {
   'book-of-toro': { volatility: 'medium-high', rtpTarget: 0.96 },
+  'book-of-jungle': {
+    volatility: 'medium-high',
+    rtpTarget: 0.96,
+    stripCounts: { low: 36, mid: 15, premium: 6, wild: 2, scatter: 1 },
+    /** Calibrato simulateSpins 100k seed42 → RTP~96.05% hit~26.3% */
+    defaultPayoutScale: 8.15,
+  },
   'book-of-vegas': { volatility: 'high', rtpTarget: 0.95 },
   'book-of-ice': { volatility: 'medium', rtpTarget: 0.965 },
   'book-of-circus': { volatility: 'high', rtpTarget: 0.94 },

@@ -1,0 +1,466 @@
+/* Cuore di Smeraldo — premium forest theme (book-of-jungle only) */
+
+.smeraldo-premium {
+  position: relative;
+  isolation: isolate;
+}
+
+.smeraldo-premium::before {
+  content: '';
+  position: absolute;
+  inset: -0.5rem;
+  z-index: -1;
+  border-radius: 0.5rem;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 20%, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.78) 70%),
+    linear-gradient(180deg, rgba(3, 20, 12, 0.55), rgba(2, 10, 8, 0.88)),
+    url('/symbols/env/env-jungle.jpg') center / cover no-repeat;
+  filter: saturate(1.05) brightness(0.72);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+
+.smeraldo-premium .glyph-art {
+  position: relative;
+  box-shadow:
+    inset 0 2px 6px rgba(184, 245, 208, 0.22),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.55),
+    0 0 10px rgba(61, 214, 140, 0.18);
+  background:
+    linear-gradient(160deg, rgba(61, 214, 140, 0.14), transparent 42%),
+    #050f0a;
+}
+
+.smeraldo-premium .glyph-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(184, 245, 208, 0.16),
+    transparent 35%,
+    transparent 70%,
+    rgba(0, 0, 0, 0.3)
+  );
+}
+
+.smeraldo-premium .glyph-art img {
+  filter: contrast(1.05) saturate(1.12);
+}
+
+.smeraldo-premium .glyph-art.book,
+.smeraldo-premium .glyph-art.motion-wild,
+.smeraldo-premium .glyph-art.motion-idol {
+  box-shadow:
+    inset 0 2px 6px rgba(184, 245, 208, 0.3),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.5),
+    0 0 16px rgba(61, 214, 140, 0.55),
+    0 0 28px rgba(61, 214, 140, 0.28);
+  border-color: #3dd68c;
+  animation: smeraldo-special-glow 1.8s ease-in-out infinite;
+}
+
+.smeraldo-premium .glyph-letter {
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.65),
+    0 0 10px rgba(61, 214, 140, 0.35);
+}
+
+.smeraldo-premium .reel-strip.is-spinning {
+  filter: blur(4px) saturate(1.25) brightness(1.12);
+  animation-duration: 0.12s;
+}
+
+.smeraldo-premium .reel-cell.is-blur-spin {
+  filter: blur(4px);
+}
+
+.smeraldo-premium .reel-column.is-bouncing .reel-strip.is-landing,
+.smeraldo-premium .reel-strip.is-landing {
+  animation: smeraldo-reel-bounce 0.48s cubic-bezier(0.22, 1.55, 0.36, 1) both;
+}
+
+.smeraldo-premium .reel-column.is-whirling .reel-motion-blur {
+  opacity: 1;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(61, 214, 140, 0.14) 35%,
+    rgba(184, 245, 208, 0.2) 50%,
+    rgba(61, 214, 140, 0.14) 65%,
+    transparent 100%
+  );
+  animation: smeraldo-reel-streak 0.22s linear infinite;
+}
+
+.smeraldo-premium .reel-column.is-whirling .reel-cell {
+  filter: blur(2px);
+}
+
+.smeraldo-premium:not(.is-spinning) .temple-frame {
+  border-color: #3dd68c;
+  box-shadow:
+    0 0 0 1px rgba(61, 214, 140, 0.55),
+    0 0 18px rgba(61, 214, 140, 0.35),
+    0 0 36px rgba(226, 184, 74, 0.16),
+    inset 0 0 24px rgba(0, 0, 0, 0.55);
+  animation: smeraldo-neon-pulse 2.4s ease-in-out infinite;
+}
+
+.smeraldo-premium.is-spinning .temple-frame {
+  animation: none;
+  box-shadow:
+    0 0 0 1px rgba(61, 214, 140, 0.35),
+    inset 0 0 20px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes smeraldo-special-glow {
+  0%,
+  100% {
+    filter: brightness(1);
+    box-shadow:
+      inset 0 2px 6px rgba(184, 245, 208, 0.3),
+      inset 0 -4px 10px rgba(0, 0, 0, 0.5),
+      0 0 14px rgba(61, 214, 140, 0.45),
+      0 0 24px rgba(61, 214, 140, 0.2);
+  }
+  50% {
+    filter: brightness(1.08);
+    box-shadow:
+      inset 0 2px 6px rgba(184, 245, 208, 0.42),
+      inset 0 -4px 10px rgba(0, 0, 0, 0.45),
+      0 0 22px rgba(61, 214, 140, 0.7),
+      0 0 40px rgba(61, 214, 140, 0.35);
+  }
+}
+
+@keyframes smeraldo-neon-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(61, 214, 140, 0.5),
+      0 0 14px rgba(61, 214, 140, 0.28),
+      0 0 28px rgba(226, 184, 74, 0.12),
+      inset 0 0 24px rgba(0, 0, 0, 0.55);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(184, 245, 208, 0.85),
+      0 0 22px rgba(61, 214, 140, 0.55),
+      0 0 44px rgba(226, 184, 74, 0.22),
+      inset 0 0 24px rgba(0, 0, 0, 0.5);
+  }
+}
+
+@keyframes smeraldo-reel-streak {
+  from {
+    transform: translateY(-40%);
+    opacity: 0.25;
+  }
+  to {
+    transform: translateY(40%);
+    opacity: 0.7;
+  }
+}
+
+@keyframes smeraldo-reel-bounce {
+  0% {
+    transform: translateY(-14px) scale(1.02);
+    filter: blur(2px);
+  }
+  35% {
+    transform: translateY(7px) scale(0.985);
+    filter: blur(0);
+  }
+  60% {
+    transform: translateY(-4px) scale(1.05);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.smeraldo-premium .reel-cell.is-toro-pulse {
+  animation: smeraldo-win-pulse 0.5s ease-in-out 3;
+  z-index: 2;
+  box-shadow:
+    0 0 12px rgba(61, 214, 140, 0.8),
+    0 0 24px rgba(226, 184, 74, 0.35),
+    inset 0 0 10px rgba(184, 245, 208, 0.25);
+}
+
+.smeraldo-premium .hud-value.win.is-counting {
+  color: #b8f5d0;
+  text-shadow: 0 0 12px rgba(61, 214, 140, 0.75);
+}
+
+.smeraldo-premium .toro-payline-glow-stroke {
+  stroke: #86efac;
+  filter: drop-shadow(0 0 4px rgba(61, 214, 140, 0.95));
+}
+
+.smeraldo-premium .toro-payline-glow-stroke.soft {
+  stroke: rgba(134, 239, 172, 0.4);
+}
+
+@keyframes smeraldo-win-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+/* Controlli */
+.smeraldo-premium .spin-book.toro-spin {
+  position: relative;
+  overflow: hidden;
+  flex: 1.2;
+  min-height: 3.6rem;
+  padding: 1.05rem 1.35rem;
+  font-size: 1.28rem;
+  letter-spacing: 0.22em;
+  border: 1px solid #f0d27a;
+  color: #04140c;
+  background: linear-gradient(180deg, #ffe9a8 0%, #e2b84a 42%, #3dd68c 100%);
+  box-shadow:
+    0 4px 0 #14532d,
+    0 8px 22px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.18s ease,
+    filter 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.smeraldo-premium .spin-book.toro-spin::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.45) 48%,
+    transparent 62%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.smeraldo-premium .spin-book.toro-spin:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow:
+    0 4px 0 #14532d,
+    0 0 18px rgba(61, 214, 140, 0.55),
+    0 10px 28px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.smeraldo-premium .spin-book.toro-spin:hover:not(:disabled)::before {
+  animation: smeraldo-spin-shine 0.85s ease;
+}
+
+.smeraldo-premium .spin-book.toro-spin:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 #14532d,
+    0 4px 12px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.smeraldo-premium .spin-book.toro-spin.is-spinning,
+.smeraldo-premium .spin-book.toro-spin:disabled {
+  opacity: 0.72;
+  filter: grayscale(0.2) brightness(0.88);
+  cursor: not-allowed;
+}
+
+.smeraldo-premium .spin-book.toro-spin.is-spinning {
+  letter-spacing: 0.28em;
+  color: #0a1f14;
+  background: linear-gradient(180deg, #a7f3d0 0%, #15803d 100%);
+}
+
+.smeraldo-premium .bet-control {
+  width: min(100%, 320px);
+}
+
+.smeraldo-premium .bet-lever {
+  border: 1px solid rgba(61, 214, 140, 0.55);
+  background: linear-gradient(180deg, rgba(10, 36, 24, 0.95), rgba(4, 14, 10, 0.98));
+  color: #b8f5d0;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.12s ease;
+}
+
+.smeraldo-premium .bet-lever:hover:not(:disabled) {
+  border-color: #86efac;
+  color: #ecfdf5;
+  background: linear-gradient(180deg, rgba(20, 64, 40, 0.98), rgba(8, 28, 18, 0.98));
+  box-shadow: 0 0 12px rgba(61, 214, 140, 0.35);
+  transform: translateY(-1px);
+}
+
+.smeraldo-premium .bet-lever:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.smeraldo-premium .bet-value,
+.smeraldo-premium .bet-value-input {
+  border: 1px solid #3dd68c;
+  background: #050f0a;
+  color: #b8f5d0;
+  box-shadow:
+    inset 0 0 0 1px rgba(61, 214, 140, 0.18),
+    inset 0 0 18px rgba(0, 0, 0, 0.55);
+}
+
+.smeraldo-premium .bet-value:hover:not(:disabled) {
+  border-color: #e2b84a;
+  box-shadow:
+    inset 0 0 0 1px rgba(226, 184, 74, 0.28),
+    0 0 12px rgba(61, 214, 140, 0.28);
+}
+
+.smeraldo-premium .bet-value-input {
+  width: 100%;
+  min-height: 48px;
+  text-align: center;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.smeraldo-premium .bet-value-input::-webkit-outer-spin-button,
+.smeraldo-premium .bet-value-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.smeraldo-premium .bet-value-input:focus {
+  border-color: #e2b84a;
+  box-shadow:
+    0 0 0 1px rgba(226, 184, 74, 0.35),
+    0 0 14px rgba(61, 214, 140, 0.4);
+}
+
+.smeraldo-premium .events-panel.toro-events {
+  margin-top: 1.15rem;
+  padding: 0.95rem 0.85rem 0.75rem;
+  border: 1px solid rgba(61, 214, 140, 0.35);
+  border-radius: 2px;
+  background:
+    linear-gradient(180deg, rgba(8, 36, 24, 0.72), rgba(4, 12, 8, 0.88)),
+    #050f0a;
+}
+
+.smeraldo-premium .events-panel.toro-events h3 {
+  color: #3dd68c;
+  letter-spacing: 0.2em;
+}
+
+.smeraldo-premium .events-panel.toro-events li {
+  gap: 0.2rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid rgba(61, 214, 140, 0.12);
+}
+
+.smeraldo-premium .events-panel.toro-events li:last-child {
+  border-bottom: none;
+}
+
+.smeraldo-premium .event-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.smeraldo-premium .event-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex-shrink: 0;
+  color: #3dd68c;
+  filter: drop-shadow(0 0 4px rgba(61, 214, 140, 0.45));
+}
+
+.smeraldo-premium .events-panel.toro-events li strong {
+  color: #b8f5d0;
+  font-size: 0.86rem;
+  letter-spacing: 0.04em;
+}
+
+.smeraldo-premium .events-panel.toro-events li span {
+  color: #b7c9bc;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.smeraldo-premium .temple-logo h2 {
+  color: #3dd68c;
+  text-shadow: 0 0 18px rgba(61, 214, 140, 0.35);
+}
+
+.smeraldo-premium.in-freespins .temple-frame {
+  box-shadow:
+    0 0 0 1px rgba(226, 184, 74, 0.55),
+    0 0 24px rgba(61, 214, 140, 0.45),
+    inset 0 0 28px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes smeraldo-spin-shine {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(120%);
+  }
+}
+
+@media (max-width: 720px) {
+  .smeraldo-premium .spin-book.toro-spin {
+    min-height: 3.2rem;
+    font-size: 1.1rem;
+  }
+
+  .smeraldo-premium::before {
+    inset: -0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smeraldo-premium .glyph-art.book,
+  .smeraldo-premium .glyph-art.motion-wild,
+  .smeraldo-premium:not(.is-spinning) .temple-frame,
+  .smeraldo-premium .reel-column.is-whirling .reel-motion-blur,
+  .smeraldo-premium .reel-cell.is-toro-pulse,
+  .smeraldo-premium .hud-value.win.is-counting,
+  .smeraldo-premium .spin-book.toro-spin:hover:not(:disabled)::before {
+    animation: none !important;
+  }
+
+  .smeraldo-premium .reel-strip.is-spinning,
+  .smeraldo-premium .reel-column.is-whirling .reel-cell,
+  .smeraldo-premium .reel-cell.is-blur-spin {
+    filter: none;
+  }
+
+  .smeraldo-premium .reel-strip.is-landing,
+  .smeraldo-premium .reel-column.is-bouncing .reel-strip.is-landing {
+    animation: none !important;
+  }
+
+  .smeraldo-premium .spin-book.toro-spin,
+  .smeraldo-premium .bet-lever {
+    transition: none;
+  }
+}

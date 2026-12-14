@@ -14,12 +14,13 @@ export function getWinMultiplier(winAmount: number, betAmount: number): number {
 export function getProgressiveWinTier(
   winAmount: number,
   betAmount: number,
+  /** Soglia MEGA (default 50× per Toro; Smeraldo usa 20×) */
+  megaAt = 50,
 ): ProgressiveWinTier | null {
   const multiplier = getWinMultiplier(winAmount, betAmount)
   if (multiplier <= 0) return null
   if (multiplier < 5) return 'normal'
-  // BIG fino a 50×; oltre 50× → MEGA (modello RTP certificato)
-  if (multiplier < 50) return 'big'
+  if (multiplier < megaAt) return 'big'
   return 'mega'
 }
 
@@ -41,10 +42,13 @@ type WinOverlayProps = {
   active: boolean
   soundEnabled?: boolean
   onComplete?: () => void
+  /** Soglia MEGA (default 50×). Cuore di Smeraldo: 20× */
+  megaAt?: number
+  confettiColors?: string[]
 }
 
 /**
- * Overlay vincite progressive Toro.
+ * Overlay vincite progressive (Toro / Smeraldo).
  * Calcola multiplier = winAmount / betAmount.
  * Non altera crediti/logica: solo FX. Il parent blocca GIRA fino a onComplete.
  */
@@ -54,10 +58,12 @@ export function WinOverlay({
   active,
   soundEnabled = true,
   onComplete,
+  megaAt = 50,
+  confettiColors,
 }: WinOverlayProps) {
   const tier = useMemo(
-    () => getProgressiveWinTier(winAmount, betAmount),
-    [winAmount, betAmount],
+    () => getProgressiveWinTier(winAmount, betAmount, megaAt),
+    [winAmount, betAmount, megaAt],
   )
   const [size, setSize] = useState({ w: 360, h: 420 })
   const [visible, setVisible] = useState(false)
@@ -129,7 +135,10 @@ export function WinOverlay({
               recycle={false}
               gravity={isMega ? 0.26 : 0.34}
               tweenDuration={isMega ? 5000 : 3000}
-              colors={['#e2a43a', '#f6df9a', '#ffe29a', '#fff4d0', '#c9892d', '#ffffff']}
+              colors={
+                confettiColors ??
+                ['#e2a43a', '#f6df9a', '#ffe29a', '#fff4d0', '#c9892d', '#ffffff']
+              }
             />
           </div>
           <motion.div

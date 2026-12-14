@@ -45,6 +45,7 @@ import {
   type ProgressiveWinTier,
 } from './toro/WinOverlay'
 import { WinSpectacle } from './WinSpectacle'
+import './fortune/smeraldo-slot.css'
 
 function delay(ms: number) {
   return new Promise<void>((resolve) => {
@@ -177,8 +178,11 @@ export function SlotMachine({ theme }: SlotMachineProps) {
   }, [inBonus, turbo])
 
   const isToro = theme.id === 'book-of-toro'
-  const toroPremium = isToro
-  const displayedWin = useCountUp(lastWin, isToro && toroCountUp, toroCountMs)
+  const isSmeraldo = theme.id === 'book-of-jungle'
+  /** Premium UX: Toro + Cuore di Smeraldo (altre slot invariate) */
+  const isPremium = isToro || isSmeraldo
+  const premiumClass = isToro ? 'toro-premium' : isSmeraldo ? 'smeraldo-premium' : ''
+  const displayedWin = useCountUp(lastWin, isPremium && toroCountUp, toroCountMs)
 
   const clearToroWinFx = useCallback(() => {
     setWinFxLock(false)
@@ -294,12 +298,12 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
         if (win > 0) {
           setCredits((value) => value + win)
-          const toroKind: ProgressiveWinTier | null = isToro
-            ? getProgressiveWinTier(win, bet)
+          const premiumKind: ProgressiveWinTier | null = isPremium
+            ? getProgressiveWinTier(win, bet, isSmeraldo ? 20 : 50)
             : null
 
-          if (toroKind) {
-            const countMs = winCountUpMs(toroKind)
+          if (premiumKind) {
+            const countMs = winCountUpMs(premiumKind)
             setToroLines(outcome.lineWins)
             setToroPulse(true)
             setToroCountUp(true)
@@ -307,25 +311,25 @@ export function SlotMachine({ theme }: SlotMachineProps) {
             setWinFxLock(true)
             setToroWinFx({ winAmount: win, betAmount: bet })
             window.setTimeout(() => setToroPulse(false), 1500)
-            // FX dedicati Toro (pulse / WinOverlay) — evita il popup SlotFX sopra la puntata
+            // FX premium (pulse / WinOverlay) — evita il popup SlotFX sopra la puntata
             setFx('none')
             setFxAmount(win)
-            playWinChime(soundOn, toroKind === 'mega' ? 5 : toroKind === 'big' ? 3 : 1)
+            playWinChime(soundOn, premiumKind === 'mega' ? 5 : premiumKind === 'big' ? 3 : 1)
             playCoinDrop(soundOn, countMs)
-            vibrateWin(toroKind === 'normal' ? 'small' : toroKind === 'big' ? 'medium' : 'mega')
+            vibrateWin(premiumKind === 'normal' ? 'small' : premiumKind === 'big' ? 'medium' : 'mega')
             setSpectacle(null)
 
-            if (toroKind === 'big') {
+            if (premiumKind === 'big') {
               setMessage(`BIG WIN! +${formatEuro(win)}`)
-            } else if (toroKind === 'mega') {
+            } else if (premiumKind === 'mega') {
               setMessage(`MEGA WIN! +${formatEuro(win)}`)
             } else {
               setMessage(`Vincita: +${formatEuro(win)}`)
             }
 
-            if (toroKind !== 'normal' && !gatesOff) {
+            if (premiumKind !== 'normal' && !gatesOff) {
               pushNotification({
-                title: toroKind === 'mega' ? 'Mega win' : 'Big win',
+                title: premiumKind === 'mega' ? 'Mega win' : 'Big win',
                 body: `${theme.name}: +${formatEuro(win)}`,
                 href: '/storico',
               })
@@ -431,7 +435,8 @@ export function SlotMachine({ theme }: SlotMachineProps) {
       expandingSymbol,
       gatesOff,
       soundOn,
-      isToro,
+      isPremium,
+      isSmeraldo,
     ],
   )
 
@@ -529,7 +534,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           : 'I rulli stanno girando...',
     )
 
-    if (theme.id === 'book-of-toro') {
+    if (isPremium) {
       const seq = ++stopSeqRef.current
       void runToroSequentialStops(seq)
     }
@@ -557,6 +562,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     gatesOff,
     soundOn,
     runToroSequentialStops,
+    isPremium,
   ])
 
   useEffect(() => {
@@ -593,7 +599,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
   return (
     <div
-      className={`slot-shell book-shell temple-shell frame-${frame}${freeSpins > 0 ? ' in-freespins' : ''}${toroPremium ? ' toro-premium' : ''}${spinning ? ' is-spinning' : ''}`}
+      className={`slot-shell book-shell temple-shell frame-${frame}${freeSpins > 0 ? ' in-freespins' : ''}${premiumClass ? ` ${premiumClass}` : ''}${spinning ? ' is-spinning' : ''}`}
       style={
         {
           '--slot-accent': theme.accent,
@@ -618,13 +624,19 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           salt={spectacle.salt}
         />
       ) : null}
-      {isToro && toroWinFx ? (
+      {isPremium && toroWinFx ? (
         <WinOverlay
           winAmount={toroWinFx.winAmount}
           betAmount={toroWinFx.betAmount}
           active={winFxLock}
           soundEnabled={soundOn}
           onComplete={clearToroWinFx}
+          megaAt={isSmeraldo ? 20 : 50}
+          confettiColors={
+            isSmeraldo
+              ? ['#3dd68c', '#b8f5d0', '#e2b84a', '#86efac', '#14532d', '#ffffff']
+              : undefined
+          }
         />
       ) : null}
 
@@ -653,7 +665,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         </div>
         <div className="text-right">
           <p className="hud-label">Vincita</p>
-          {isToro ? (
+          {isPremium ? (
             <ToroWinValue value={toroCountUp ? displayedWin : lastWin} counting={toroCountUp && lastWin > 0} />
           ) : (
             <p className="hud-value win">{formatEuro(lastWin)}</p>
@@ -676,11 +688,11 @@ export function SlotMachine({ theme }: SlotMachineProps) {
                 key={`${theme.id}-reel-${reelIndex}`}
                 theme={theme}
                 symbols={column}
-                spinning={toroPremium ? reelSpinning[reelIndex] : spinning}
-                autoStop={!toroPremium}
+                spinning={isPremium ? reelSpinning[reelIndex] : spinning}
+                autoStop={!isPremium}
                 stopDelayMs={stopDelays[reelIndex]}
                 highlightCells={!spinning ? rows : []}
-                pulseWin={toroPremium && toroPulse && !spinning}
+                pulseWin={isPremium && toroPulse && !spinning}
                 expanded={!expandingAnim && expandedReels.includes(reelIndex)}
                 expanding={expandingAnim && expandedReels.includes(reelIndex)}
                 reelIndex={reelIndex}
@@ -689,7 +701,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
               />
             )
           })}
-          {toroPremium && !spinning && toroLines.length > 0 ? <PaylineGlow lineWins={toroLines} /> : null}
+          {isPremium && !spinning && toroLines.length > 0 ? <PaylineGlow lineWins={toroLines} /> : null}
         </div>
 
         <div className="payline-rail right" aria-hidden="true">
@@ -731,7 +743,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
       <div className="action-row">
         <button
           type="button"
-          className={`spin-book${toroPremium ? ' toro-spin' : ''}${spinning || winFxLock ? ' is-spinning' : ''}`}
+          className={`spin-book${isPremium ? ' toro-spin' : ''}${spinning || winFxLock ? ' is-spinning' : ''}`}
           disabled={!canSpin}
           onClick={spin}
         >
@@ -748,13 +760,13 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         </button>
       </div>
 
-      <div className={`events-panel${toroPremium ? ' toro-events' : ''}`}>
+      <div className={`events-panel${isPremium ? ' toro-events' : ''}`}>
         <h3>Eventi di questo gioco</h3>
         <ul>
           {roomEvents.map((id) => (
             <li key={id}>
               <div className="event-title-row">
-                {toroPremium ? <EventIcon id={id} /> : null}
+                {isPremium ? <EventIcon id={id} /> : null}
                 <strong>{EVENT_CATALOG[id].name}</strong>
               </div>
               <span>{EVENT_CATALOG[id].blurb}</span>
