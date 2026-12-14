@@ -39,8 +39,9 @@ export function DemoLobby() {
       <div className="rise-in status-box ok gate-banner" style={{ animationDelay: '40ms' }}>
         <strong>Modalità demo attiva</strong>
         <p>
-          Nessun gate account. Il saldo è separato da quello reale. Quando aggiungi nuovi mondi
-          compaiono anche qui automaticamente.
+          Nessun gate account. Il saldo è separato da quello reale. Demo e casino reale
+          condividono la stessa SlotMachine: animazioni, suoni, spettacoli vincita e ogni
+          mondo futuro arrivano qui in automatico.
         </p>
       </div>
 

@@ -19,12 +19,15 @@ import {
   type TriggeredEvent,
 } from '../game/events'
 import { formatEuro } from '../game/money'
+import { playReelStart, playWinChime, stopReelLoop } from '../game/sounds'
 import type { Grid, SlotSymbol, SlotTheme } from '../game/types'
 import { REEL_COUNT } from '../game/types'
+import { topWinTier, type WinTier } from '../game/winSpectacle'
 import { BetControl } from './BetControl'
 import { ReelColumn } from './ReelColumn'
 import { SlotFX } from './SlotFX'
 import { SymbolGlyph } from './SymbolGlyph'
+import { WinSpectacle } from './WinSpectacle'
 
 type SlotMachineProps = {
   theme: SlotTheme
@@ -56,8 +59,10 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     canTakeLoss,
     trackSpinLoss,
     pushNotification,
+    settings,
   } = useHub()
   const gatesOff = isDemo
+  const soundOn = settings.sound
   const [bet, setBet] = useState(1)
   const [turbo, setTurbo] = useState(false)
   const [grid, setGrid] = useState<Grid>(() => emptyGrid(theme))
@@ -78,6 +83,11 @@ export function SlotMachine({ theme }: SlotMachineProps) {
   const [autoSpinLeft, setAutoSpinLeft] = useState(0)
   const [auroraLeft, setAuroraLeft] = useState(0)
   const [paytableOpen, setPaytableOpen] = useState(false)
+  const [spectacle, setSpectacle] = useState<{
+    tier: WinTier
+    amount: number
+    salt: number
+  } | null>(null)
 
   const frame = THEME_FRAMES[theme.id] ?? 'temple'
   const roomEvents = THEME_EVENTS[theme.id] ?? ['book_expand']
@@ -101,12 +111,16 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     setAuroraLeft(0)
     setPaytableOpen(false)
     setTurbo(false)
+    setSpectacle(null)
+    stopReelLoop()
     setMessage(
       isDemo
         ? `${theme.name} · DEMO 1:1 · gate disattivati`
         : `${theme.name} · eventi speciali attivi`,
     )
   }, [theme, isDemo])
+
+  useEffect(() => () => stopReelLoop(), [])
 
   useEffect(() => {
     if (inBonus && turbo) setTurbo(false)
@@ -198,11 +212,29 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
         if (win > 0) {
           setCredits((value) => value + win)
-          const big = win >= bet * 20
+          const tier = topWinTier(win)
+          const big = win >= bet * 20 || (tier !== null && tier >= 100)
           setFx(big ? 'bigwin' : 'win')
           setFxAmount(win)
-          clearFxSoon(big ? 2400 : 1600)
-          setMessage(big ? `BIG WIN! +${formatEuro(win)}` : `Vincita: +${formatEuro(win)}`)
+          if (tier) {
+            setSpectacle({ tier, amount: win, salt: Math.random() })
+            playWinChime(
+              soundOn,
+              tier >= 200 ? 5 : tier >= 100 ? 4 : tier >= 50 ? 3 : tier >= 20 ? 2 : tier >= 10 ? 1 : 0,
+            )
+            clearFxSoon(tier >= 100 ? 3200 : tier >= 50 ? 2600 : 2000)
+            window.setTimeout(() => setSpectacle(null), tier >= 100 ? 3000 : 2200)
+          } else {
+            setSpectacle(null)
+            clearFxSoon(big ? 2400 : 1600)
+          }
+          setMessage(
+            tier
+              ? `Vincita €${tier}+ · +${formatEuro(win)}`
+              : big
+                ? `BIG WIN! +${formatEuro(win)}`
+                : `Vincita: +${formatEuro(win)}`,
+          )
           if (big && !gatesOff) {
             pushNotification({
               title: 'Big win',
@@ -278,12 +310,14 @@ export function SlotMachine({ theme }: SlotMachineProps) {
       pushNotification,
       expandingSymbol,
       gatesOff,
+      soundOn,
     ],
   )
 
   useEffect(() => {
     if (!spinning || !pending) return
     if (stoppedReels.length < REEL_COUNT) return
+    stopReelLoop()
     setSpinning(false)
     finishSpin(pending, pendingEvent)
     setPending(null)
@@ -355,7 +389,9 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     setExpandedReels([])
     setExpandingAnim(false)
     setStoppedReels([])
+    setSpectacle(null)
     setSpinning(true)
+    playReelStart(soundOn)
     setMessage(
       inFeature
         ? `Free spin… resta ${Math.max(0, freeSpins - 1)}`
@@ -384,6 +420,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     limits.maxBet,
     canTakeLoss,
     gatesOff,
+    soundOn,
   ])
 
   useEffect(() => {
@@ -429,12 +466,20 @@ export function SlotMachine({ theme }: SlotMachineProps) {
       }
     >
       <SlotFX
-        mode={fx}
+        mode={spectacle ? 'none' : fx}
         themeId={theme.id}
         expandingSymbol={expandingSymbol}
         amount={fxAmount}
         eventLabel={fxEventLabel}
       />
+      {spectacle ? (
+        <WinSpectacle
+          themeId={theme.id}
+          amount={spectacle.amount}
+          tier={spectacle.tier}
+          salt={spectacle.salt}
+        />
+      ) : null}
 
       <div className="temple-logo">
         <div className="temple-wing" aria-hidden="true" />
@@ -486,6 +531,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
                 expanded={!expandingAnim && expandedReels.includes(reelIndex)}
                 expanding={expandingAnim && expandedReels.includes(reelIndex)}
                 reelIndex={reelIndex}
+                soundEnabled={soundOn}
                 onStopped={onReelStopped}
               />
             )

@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { buildStrip } from '../game/engine'
+import { playReelStop } from '../game/sounds'
 import type { SlotSymbol, SlotTheme } from '../game/types'
 import { SymbolGlyph } from './SymbolGlyph'
 
@@ -12,6 +13,7 @@ type ReelColumnProps = {
   expanded: boolean
   expanding: boolean
   reelIndex: number
+  soundEnabled?: boolean
   onStopped: (reelIndex: number) => void
 }
 
@@ -24,10 +26,11 @@ export function ReelColumn({
   expanded,
   expanding,
   reelIndex,
+  soundEnabled = true,
   onStopped,
 }: ReelColumnProps) {
   const [phase, setPhase] = useState<'idle' | 'spin' | 'land'>('idle')
-  const blurStrip = useMemo(() => buildStrip(theme, 20), [theme, spinning])
+  const blurStrip = useMemo(() => buildStrip(theme, 24), [theme, spinning])
 
   useEffect(() => {
     if (!spinning) {
@@ -38,14 +41,18 @@ export function ReelColumn({
     setPhase('spin')
     const stopTimer = window.setTimeout(() => {
       setPhase('land')
+      playReelStop(soundEnabled, reelIndex)
       onStopped(reelIndex)
     }, stopDelayMs)
 
     return () => window.clearTimeout(stopTimer)
-  }, [spinning, stopDelayMs, onStopped, reelIndex])
+  }, [spinning, stopDelayMs, onStopped, reelIndex, soundEnabled])
 
   return (
-    <div className={`reel-column ${expanded ? 'is-expanded' : ''} ${expanding ? 'is-expanding' : ''}`}>
+    <div
+      className={`reel-column ${expanded ? 'is-expanded' : ''} ${expanding ? 'is-expanding' : ''} ${phase === 'spin' ? 'is-whirling' : ''}`}
+      style={{ '--reel-i': reelIndex } as CSSProperties}
+    >
       <div className="reel-window">
         {phase === 'spin' ? (
           <div className="reel-strip is-spinning" aria-hidden="true">
@@ -75,6 +82,7 @@ export function ReelColumn({
           </div>
         )}
         <div className="reel-shine" aria-hidden="true" />
+        <div className="reel-motion-blur" aria-hidden="true" />
         <div className="reel-line reel-line-a" aria-hidden="true" />
         <div className="reel-line reel-line-b" aria-hidden="true" />
       </div>

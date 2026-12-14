@@ -1064,13 +1064,38 @@ html[data-reduce-motion='1'] .book-shell.in-freespins {
   background: linear-gradient(180deg, rgba(0,0,0,0.75), rgba(0,0,0,0.4));
 }
 
+.reel-column.is-whirling .reel-window {
+  box-shadow:
+    inset 0 0 18px color-mix(in srgb, var(--slot-accent) 35%, transparent),
+    0 0 14px color-mix(in srgb, var(--slot-accent) 25%, transparent);
+}
+
 .reel-strip.is-spinning {
-  animation: reel-scroll 0.22s linear infinite;
-  filter: blur(1.4px) saturate(1.2) brightness(1.15);
+  animation: reel-scroll calc(0.14s + (var(--reel-i, 0) * 0.012s)) linear infinite;
+  filter: blur(2px) saturate(1.35) brightness(1.2);
+  transform-style: preserve-3d;
 }
 
 .reel-strip.is-landing {
-  animation: reel-land 0.48s cubic-bezier(0.16, 1.2, 0.3, 1) both;
+  animation: reel-land 0.55s cubic-bezier(0.12, 1.35, 0.28, 1) both;
+}
+
+.reel-motion-blur {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--slot-accent) 18%, transparent),
+    transparent
+  );
+}
+
+.reel-column.is-whirling .reel-motion-blur {
+  opacity: 1;
+  animation: reel-shimmer 0.35s linear infinite;
 }
 
 .reel-cell {
@@ -1391,14 +1416,20 @@ html[data-reduce-motion='1'] .book-shell.in-freespins {
 }
 
 @keyframes reel-scroll {
-  from { transform: translate3d(0, -50%, 0); }
-  to { transform: translate3d(0, 0, 0); }
+  from { transform: translate3d(0, -50%, 0) rotateX(8deg); }
+  to { transform: translate3d(0, 0, 0) rotateX(8deg); }
 }
 
 @keyframes reel-land {
-  0% { transform: translate3d(0, -36px, 0); filter: blur(2px); opacity: 0.5; }
-  65% { transform: translate3d(0, 6px, 0); filter: blur(0); opacity: 1; }
-  100% { transform: translate3d(0, 0, 0); }
+  0% { transform: translate3d(0, -42px, 0) scale(1.04); filter: blur(2.5px); opacity: 0.45; }
+  55% { transform: translate3d(0, 8px, 0) scale(0.98); filter: blur(0); opacity: 1; }
+  78% { transform: translate3d(0, -3px, 0) scale(1.02); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes reel-shimmer {
+  from { transform: translateY(-30%); opacity: 0.15; }
+  to { transform: translateY(30%); opacity: 0.55; }
 }
 
 @keyframes book-pulse {
@@ -1503,4 +1534,219 @@ html[data-reduce-motion='1'] .book-shell.in-freespins {
   .glyph-art img, .slot-fx-thumb {
     animation: none !important;
   }
+}
+
+/* Win spectacle 3D — shared by live + demo SlotMachine */
+.win-spectacle {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  animation: fx-in 0.25s ease-out both;
+  --ws-accent: var(--slot-accent, #e2b84a);
+}
+
+.ws-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--ws-accent) 35%, transparent), transparent 60%),
+    rgba(0, 0, 0, 0.45);
+}
+
+.ws-stage {
+  position: absolute;
+  inset: 0;
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+
+.ws-hero {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  transform-style: preserve-3d;
+  animation: ws-hero-spin 1.8s ease-in-out both;
+}
+
+.ws-hero-core {
+  position: absolute;
+  inset: 18%;
+  border-radius: 18%;
+  background:
+    radial-gradient(circle at 30% 25%, #fff8, transparent 40%),
+    linear-gradient(145deg, color-mix(in srgb, var(--ws-accent) 90%, #fff), var(--ws-accent));
+  box-shadow: 0 0 40px color-mix(in srgb, var(--ws-accent) 55%, transparent);
+  transform: rotateX(18deg) rotateY(-22deg);
+}
+
+.ws-hero-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid color-mix(in srgb, var(--ws-accent) 80%, #fff);
+  border-radius: 50%;
+  animation: ws-ring 1.4s ease-out both;
+}
+
+.ws-hero-ring.delayed { animation-delay: 0.18s; inset: -12%; opacity: 0.55; }
+
+.ws-bit {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  background: var(--ws-accent);
+  transform: translate3d(0, 0, 0) rotate(var(--spin)) scale(var(--scale));
+  animation: ws-fly 1.5s cubic-bezier(0.12, 0.7, 0.2, 1) both;
+  animation-delay: var(--delay);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--ws-accent) 60%, transparent);
+}
+
+.ws-banner {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--ws-accent) 55%, transparent);
+  background: linear-gradient(180deg, rgba(10, 8, 4, 0.88), rgba(4, 4, 4, 0.92));
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  animation: banner-pop 0.45s cubic-bezier(0.2, 1.2, 0.3, 1) both;
+  max-width: min(90%, 22rem);
+}
+
+.ws-kicker {
+  margin: 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ws-accent) 85%, #fff);
+}
+
+.ws-banner h3 {
+  margin: 0.25rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  color: var(--gold-soft);
+  text-shadow: 0 0 24px color-mix(in srgb, var(--ws-accent) 45%, transparent);
+}
+
+.ws-sub {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.tier-t5 .ws-hero { width: 88px; height: 88px; margin: -44px 0 0 -44px; }
+.tier-t10 .ws-hero { width: 104px; height: 104px; margin: -52px 0 0 -52px; }
+.tier-t20 .ws-hero { filter: saturate(1.2); }
+.tier-t50 .ws-hero { animation-duration: 2.1s; }
+.tier-t100 .ws-banner h3 { animation: bigwin-shake 0.5s ease-in-out 2; }
+.tier-t200 .ws-veil {
+  background:
+    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--ws-accent) 55%, transparent), transparent 55%),
+    rgba(0, 0, 0, 0.55);
+}
+.tier-t200 .ws-hero { width: 150px; height: 150px; margin: -75px 0 0 -75px; }
+
+/* Particle / hero shape vocabulary */
+.shape-horn, .shape-leaf, .shape-scarab, .shape-rune, .shape-star,
+.shape-bubble, .shape-ticket, .shape-petal, .shape-gem, .shape-chip,
+.shape-spark, .shape-bolt, .shape-coin, .shape-flake, .shape-ember,
+.shape-claw, .shape-gear, .shape-drop, .shape-shard, .shape-rock,
+.shape-spice, .shape-prism, .shape-steam, .shape-jade { border-radius: 2px; }
+
+.shape-bubble, .shape-coin, .shape-chip, .shape-planet, .shape-drop { border-radius: 50%; }
+.shape-petal, .shape-leaf { border-radius: 60% 10% 60% 10%; rotate: 25deg; }
+.shape-bolt, .shape-claw { clip-path: polygon(50% 0%, 100% 40%, 70% 40%, 100% 100%, 0% 70%, 35% 70%, 0% 20%); }
+.shape-flake, .shape-prism, .shape-shard { clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); }
+.shape-gear { border-radius: 30%; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ws-accent) 50%, transparent); }
+.shape-ember { border-radius: 50% 50% 20% 50%; }
+.shape-steam { border-radius: 50%; opacity: 0.7; filter: blur(1px); }
+
+.ws-hero.shape-bull .ws-hero-core,
+.ws-hero.shape-dragon .ws-hero-core { border-radius: 40% 40% 30% 30%; }
+.ws-hero.shape-trident .ws-hero-core,
+.ws-hero.shape-blade .ws-hero-core { border-radius: 12% 12% 40% 40%; }
+.ws-hero.shape-seven .ws-hero-core { border-radius: 8%; }
+.ws-hero.shape-moon .ws-hero-core { border-radius: 50%; }
+.ws-hero.shape-train .ws-hero-core { border-radius: 20% 20% 8% 8%; }
+.ws-hero.shape-phoenix .ws-hero-core { border-radius: 50% 10% 50% 10%; }
+
+.motif-toro .ws-bit { background: #e2a43a; }
+.motif-jungle .ws-bit { background: #6bcf6b; }
+.motif-pharaoh .ws-bit { background: #d4a017; }
+.motif-vikings .ws-bit { background: #8eb6d9; }
+.motif-west .ws-bit { background: #e09a3e; }
+.motif-ocean .ws-bit { background: #3ec6d4; }
+.motif-circus .ws-bit { background: #ff5c5c; }
+.motif-sakura .ws-bit { background: #f0a0c0; }
+.motif-mines .ws-bit { background: #e2b84a; }
+.motif-vegas .ws-bit { background: #2ee6a6; }
+.motif-forest .ws-bit { background: #9b7ede; }
+.motif-olympus .ws-bit { background: #f0c75e; }
+.motif-cosmos .ws-bit { background: #7eb6ff; }
+.motif-pirates .ws-bit { background: #c45c2a; }
+.motif-ice .ws-bit { background: #9fd8ff; }
+.motif-dragon .ws-bit { background: #ff3b3b; }
+.motif-wolves .ws-bit { background: #b8c5d6; }
+.motif-copper .ws-bit { background: #c47a3a; }
+.motif-mirage .ws-bit { background: #2ec4b6; }
+.motif-cathedral .ws-bit { background: #c9b8ff; }
+.motif-mars .ws-bit { background: #e85d4c; }
+.motif-spice .ws-bit { background: #e09a3a; }
+.motif-mirrors .ws-bit { background: #a0c4ff; }
+.motif-station .ws-bit { background: #d4a373; }
+.motif-jade .ws-bit { background: #3d9b7a; }
+
+.variant-1 .ws-hero { animation-name: ws-hero-tilt; }
+.variant-2 .ws-hero { animation-name: ws-hero-pulse; }
+
+@keyframes ws-hero-spin {
+  0% { transform: rotateX(70deg) rotateY(-40deg) scale(0.2); opacity: 0; }
+  55% { transform: rotateX(12deg) rotateY(18deg) scale(1.12); opacity: 1; }
+  100% { transform: rotateX(18deg) rotateY(-10deg) scale(1); opacity: 1; }
+}
+
+@keyframes ws-hero-tilt {
+  0% { transform: rotateZ(-40deg) rotateY(60deg) scale(0.3); opacity: 0; }
+  60% { transform: rotateZ(12deg) rotateY(-10deg) scale(1.1); opacity: 1; }
+  100% { transform: rotateZ(0deg) rotateY(8deg) scale(1); }
+}
+
+@keyframes ws-hero-pulse {
+  0% { transform: scale(0.15) translateZ(-120px); opacity: 0; }
+  50% { transform: scale(1.2) translateZ(40px); opacity: 1; }
+  100% { transform: scale(1) translateZ(0); }
+}
+
+@keyframes ws-ring {
+  from { transform: scale(0.4) rotateX(60deg); opacity: 0.9; }
+  to { transform: scale(1.5) rotateX(0deg); opacity: 0; }
+}
+
+@keyframes ws-fly {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.2);
+    opacity: 0;
+  }
+  20% { opacity: 1; }
+  100% {
+    transform: translate3d(var(--x), var(--y), 80px) rotate(var(--spin)) scale(var(--scale));
+    opacity: 0;
+  }
+}
+
+html[data-reduce-motion='1'] .win-spectacle,
+html[data-reduce-motion='1'] .ws-hero,
+html[data-reduce-motion='1'] .ws-bit,
+html[data-reduce-motion='1'] .reel-motion-blur {
+  animation: none !important;
 }
