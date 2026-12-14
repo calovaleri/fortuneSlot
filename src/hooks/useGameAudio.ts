@@ -1,4 +1,4 @@
-import { Howl } from 'howler'
+import { Howl, Howler } from 'howler'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   GAME_AUDIO_FILES,
@@ -6,9 +6,13 @@ import {
   sharedGameAudioUrl,
   type GameAudioFile,
 } from '../game/slotAudioProfiles'
+import { stopReelLoop } from '../game/sounds'
 
 const MUTE_KEY = 'fortune-slot-audio-mute-v1'
 const VOL_KEY = 'fortune-slot-audio-volume-v1'
+const BGM_BASE = 0.3
+const SPIN_BASE = 0.22
+const FX_BASE = 0.65
 
 function readMute(): boolean {
   try {
@@ -30,6 +34,24 @@ function readVolume(): number {
 
 type Bank = Partial<Record<GameAudioFile, Howl>>
 
+function baseVol(file: GameAudioFile): number {
+  if (file === 'bgm') return BGM_BASE
+  if (file === 'spin') return SPIN_BASE
+  return FX_BASE
+}
+
+function destroyBank(bank: Bank) {
+  Object.values(bank).forEach((h) => {
+    if (!h) return
+    try {
+      h.stop()
+      h.unload()
+    } catch {
+      // ignore
+    }
+  })
+}
+
 /**
  * Audio tematico per slot o minigioco.
  * pathKey: `book-of-toro` → /audio/slots/... oppure `minigames/strada-del-gallo` → /audio/minigames/...
@@ -42,14 +64,32 @@ export function useGameAudio(pathKey: string, enabled = true) {
   const mutedRef = useRef(muted)
   const volumeRef = useRef(volume)
   const enabledRef = useRef(enabled)
+  const tensionRef = useRef(false)
   mutedRef.current = muted
   volumeRef.current = volume
   enabledRef.current = enabled
+
+  const applyVolumes = useCallback(() => {
+    const user = volumeRef.current
+    const dead = mutedRef.current || !enabledRef.current
+    Object.entries(bankRef.current).forEach(([key, howl]) => {
+      if (!howl) return
+      const file = key as GameAudioFile
+      let v = baseVol(file) * user
+      if (file === 'bgm' && tensionRef.current) v *= 0.72
+      howl.volume(dead ? 0 : v)
+      howl.mute(dead)
+    })
+  }, [])
 
   useEffect(() => {
     let cancelled = false
     const bank: Bank = {}
     let pending = GAME_AUDIO_FILES.length
+
+    // ferma eventuali loop Web Audio legacy + Howler residui
+    stopReelLoop()
+    Howler.stop()
 
     const done = () => {
       pending -= 1
@@ -63,15 +103,16 @@ export function useGameAudio(pathKey: string, enabled = true) {
       const howl = new Howl({
         src: [primary, fallback],
         loop,
-        volume: file === 'bgm' ? 0.3 : file === 'spin' ? 0.35 : 0.7,
+        volume: 0,
         preload: true,
         html5: false,
         onload: done,
-        onloaderror: () => {
+        onloaderror: (_id, _err) => {
+          // fallback condiviso; se manca anche quello → silenzio (no noise)
           const shared = new Howl({
             src: [fallback],
             loop,
-            volume: file === 'bgm' ? 0.3 : 0.7,
+            volume: 0,
             preload: true,
             onload: done,
             onloaderror: () => done(),
@@ -86,64 +127,92 @@ export function useGameAudio(pathKey: string, enabled = true) {
 
     return () => {
       cancelled = true
-      Object.values(bank).forEach((h) => {
-        try {
-          h.stop()
-          h.unload()
-        } catch {
-          // ignore
-        }
-      })
+      tensionRef.current = false
+      stopReelLoop()
+      destroyBank(bank)
       bankRef.current = {}
       setReady(false)
     }
   }, [pathKey])
 
   useEffect(() => {
-    Object.entries(bankRef.current).forEach(([key, howl]) => {
-      if (!howl) return
-      const base = key === 'bgm' ? 0.3 : key === 'spin' ? 0.35 : 0.7
-      howl.volume(base * volumeRef.current)
-      howl.mute(mutedRef.current || !enabledRef.current)
-    })
-  }, [muted, volume, enabled, ready])
+    applyVolumes()
+  }, [muted, volume, enabled, ready, applyVolumes])
 
+  // BGM autoplay con fade-in
   useEffect(() => {
     if (!ready) return
     const bgm = bankRef.current.bgm
     if (!bgm) return
     if (!enabled || muted) {
-      bgm.pause()
+      try {
+        bgm.fade(bgm.volume(), 0, 280)
+        window.setTimeout(() => {
+          try {
+            bgm.pause()
+          } catch {
+            // ignore
+          }
+        }, 300)
+      } catch {
+        bgm.pause()
+      }
       return
     }
     try {
-      if (!bgm.playing()) bgm.play()
+      if (!bgm.playing()) {
+        bgm.volume(0)
+        bgm.play()
+      }
+      const target = BGM_BASE * volumeRef.current
+      bgm.fade(0, target, 600)
     } catch {
       // wait for gesture
     }
   }, [ready, enabled, muted, pathKey])
 
-  const play = useCallback((file: GameAudioFile) => {
-    if (!enabledRef.current || mutedRef.current) return
-    const howl = bankRef.current[file]
-    if (!howl) return
-    try {
-      if (file === 'spin' || file === 'bgm') {
-        if (!howl.playing()) howl.play()
-      } else {
-        howl.stop()
-        howl.play()
+  const play = useCallback(
+    (file: GameAudioFile) => {
+      if (!enabledRef.current || mutedRef.current) return
+      const howl = bankRef.current[file]
+      if (!howl) return
+      try {
+        const target = baseVol(file) * volumeRef.current
+        if (file === 'spin' || file === 'bgm') {
+          if (!howl.playing()) {
+            howl.volume(0)
+            howl.play()
+            howl.fade(0, target, file === 'bgm' ? 400 : 180)
+          }
+        } else {
+          howl.stop()
+          howl.volume(target)
+          howl.play()
+        }
+      } catch {
+        // ignore
       }
-    } catch {
-      // ignore
-    }
-  }, [])
+    },
+    [],
+  )
 
   const stop = useCallback((file: GameAudioFile) => {
     const howl = bankRef.current[file]
     if (!howl) return
     try {
-      howl.stop()
+      if (howl.playing()) {
+        const cur = howl.volume()
+        howl.fade(cur, 0, 160)
+        window.setTimeout(() => {
+          try {
+            howl.stop()
+          } catch {
+            // ignore
+          }
+        }, 180)
+      } else {
+        howl.stop()
+      }
     } catch {
       // ignore
     }
@@ -154,15 +223,28 @@ export function useGameAudio(pathKey: string, enabled = true) {
     const bgm = bankRef.current.bgm
     if (bgm && enabledRef.current && !mutedRef.current && !bgm.playing()) {
       try {
+        bgm.volume(0)
         bgm.play()
+        bgm.fade(0, BGM_BASE * volumeRef.current, 500)
       } catch {
         // ignore
       }
     }
   }, [play])
 
-  const playSpin = useCallback(() => play('spin'), [play])
-  const stopSpin = useCallback(() => stop('spin'), [stop])
+  const playSpin = useCallback(() => {
+    tensionRef.current = true
+    applyVolumes()
+    play('spin')
+  }, [play, applyVolumes])
+
+  const stopSpin = useCallback(() => {
+    tensionRef.current = false
+    stop('spin')
+    applyVolumes()
+    stopReelLoop()
+  }, [stop, applyVolumes])
+
   const playReelStop = useCallback(() => play('reel-stop'), [play])
   const playWinSmall = useCallback(() => play('win-small'), [play])
   const playWinBig = useCallback(() => {

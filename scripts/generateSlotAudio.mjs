@@ -1,6 +1,8 @@
 /**
- * Genera WAV atmosfera tematici per slot + minigiochi (16-bit PCM mono).
- * BGM: loop ~14s con progressione di accordi (colonna sonora sintetica).
+ * Genera WAV atmosfera TEMATICHE distinte (16-bit PCM mono).
+ * - ZERO rumore bianco nei BGM (niente airrape)
+ * - Scale, BPM, ritmi e timbri diversi per tema
+ * - Sezioni A/B con variazione (non loop piatto)
  * Uso: node scripts/generateSlotAudio.mjs
  */
 import fs from 'node:fs'
@@ -11,6 +13,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, '..')
 const slotsRoot = path.join(root, 'public', 'audio', 'slots')
 const miniRoot = path.join(root, 'public', 'audio', 'minigames')
+const SR = 22050
 
 const SLOTS = [
   ['book-of-toro', 'egypt'],
@@ -47,178 +50,344 @@ const MINIGAMES = [
   ['ali-doro', 'aviator'],
 ]
 
-/** Accordi (Hz) e carattere per profilo */
-const PROFILE = {
+/** Temi musicali distinti: scala, BPM, pattern ritmico, timbri */
+const THEMES = {
   egypt: {
-    wave: 'saw',
-    noise: 0.12,
-    chords: [
-      [110, 138.59, 164.81],
-      [98, 123.47, 146.83],
-      [130.81, 164.81, 196],
-      [110, 146.83, 174.61],
+    bpm: 80,
+    // pentatonica minore-ish
+    scale: [110, 123.47, 146.83, 164.81, 196, 220, 246.94, 293.66],
+    bass: [55, 61.74, 73.42, 82.41],
+    padWave: 'saw',
+    leadWave: 'sine',
+    drum: 'soft',
+    melodyA: [0, 2, 4, 2, 3, 4, 5, 4, 2, 0, 1, 2, 4, 3, 2, 0],
+    melodyB: [4, 5, 7, 5, 4, 2, 4, 5, 7, 5, 4, 3, 2, 1, 0, 2],
+    chordsA: [
+      [0, 2, 4],
+      [1, 3, 5],
+      [0, 2, 4],
+      [2, 4, 6],
     ],
-    melody: [220, 246.94, 261.63, 293.66, 329.63, 293.66, 261.63, 246.94],
+    chordsB: [
+      [3, 5, 7],
+      [2, 4, 6],
+      [1, 3, 5],
+      [0, 2, 4],
+    ],
   },
   jungle: {
-    wave: 'tri',
-    noise: 0.18,
-    chords: [
-      [98, 123.47, 146.83],
-      [87.31, 110, 130.81],
-      [110, 138.59, 164.81],
-      [98, 130.81, 155.56],
+    bpm: 110,
+    scale: [98, 110, 130.81, 146.83, 174.61, 196, 220, 261.63],
+    bass: [49, 55, 65.41, 73.42],
+    padWave: 'tri',
+    leadWave: 'tri',
+    drum: 'tribal',
+    melodyA: [0, 0, 2, 4, 3, 2, 4, 5, 4, 2, 0, 2, 5, 4, 2, 0],
+    melodyB: [4, 5, 7, 5, 7, 5, 4, 2, 4, 5, 4, 2, 3, 2, 0, 2],
+    chordsA: [
+      [0, 2, 4],
+      [0, 3, 5],
+      [1, 3, 5],
+      [0, 2, 4],
     ],
-    melody: [196, 220, 246.94, 261.63, 293.66, 261.63, 246.94, 220],
+    chordsB: [
+      [2, 4, 6],
+      [3, 5, 7],
+      [1, 4, 6],
+      [0, 2, 5],
+    ],
   },
   ocean: {
-    wave: 'sine',
-    noise: 0.28,
-    chords: [
-      [82.41, 103.83, 123.47],
-      [87.31, 110, 130.81],
-      [92.5, 116.54, 138.59],
-      [82.41, 110, 130.81],
+    bpm: 70,
+    scale: [82.41, 98, 123.47, 146.83, 164.81, 196, 246.94, 293.66],
+    bass: [41.2, 49, 61.74, 73.42],
+    padWave: 'sine',
+    leadWave: 'sine',
+    drum: 'soft',
+    melodyA: [0, 2, 3, 5, 4, 3, 2, 4, 5, 7, 5, 4, 3, 2, 1, 0],
+    melodyB: [5, 4, 2, 4, 5, 7, 5, 3, 2, 0, 2, 3, 5, 4, 2, 0],
+    chordsA: [
+      [0, 2, 4],
+      [1, 3, 5],
+      [2, 4, 6],
+      [0, 3, 5],
     ],
-    melody: [164.81, 196, 220, 246.94, 261.63, 246.94, 220, 196],
+    chordsB: [
+      [3, 5, 7],
+      [2, 4, 6],
+      [1, 3, 5],
+      [0, 2, 4],
+    ],
   },
   nordic: {
-    wave: 'saw',
-    noise: 0.1,
-    chords: [
-      [73.42, 92.5, 110],
-      [82.41, 103.83, 123.47],
-      [65.41, 82.41, 98],
-      [73.42, 98, 116.54],
+    bpm: 90,
+    scale: [73.42, 87.31, 98, 110, 130.81, 146.83, 174.61, 196],
+    bass: [36.71, 43.65, 49, 55],
+    padWave: 'saw',
+    leadWave: 'saw',
+    drum: 'war',
+    melodyA: [0, 1, 2, 0, 3, 2, 4, 3, 2, 0, 2, 4, 5, 4, 2, 0],
+    melodyB: [4, 5, 7, 5, 4, 2, 0, 2, 4, 5, 4, 3, 2, 1, 0, 2],
+    chordsA: [
+      [0, 2, 4],
+      [0, 1, 4],
+      [1, 3, 5],
+      [0, 2, 4],
     ],
-    melody: [146.83, 164.81, 174.61, 196, 220, 196, 174.61, 164.81],
+    chordsB: [
+      [2, 4, 6],
+      [3, 5, 7],
+      [1, 3, 5],
+      [0, 2, 5],
+    ],
   },
   space: {
-    wave: 'sine',
-    noise: 0.06,
-    chords: [
-      [55, 82.41, 110],
-      [61.74, 92.5, 123.47],
-      [65.41, 98, 130.81],
-      [55, 87.31, 116.54],
+    bpm: 120,
+    scale: [55, 65.41, 82.41, 110, 130.81, 164.81, 220, 329.63],
+    bass: [27.5, 32.7, 41.2, 55],
+    padWave: 'sine',
+    leadWave: 'square',
+    drum: 'electro',
+    melodyA: [0, 3, 5, 7, 5, 3, 4, 5, 7, 5, 3, 0, 2, 3, 5, 3],
+    melodyB: [7, 5, 3, 5, 7, 5, 4, 2, 3, 5, 7, 5, 3, 2, 0, 3],
+    chordsA: [
+      [0, 3, 5],
+      [1, 4, 6],
+      [0, 2, 5],
+      [2, 4, 7],
     ],
-    melody: [220, 277.18, 329.63, 369.99, 440, 369.99, 329.63, 277.18],
+    chordsB: [
+      [3, 5, 7],
+      [1, 3, 6],
+      [0, 4, 7],
+      [0, 3, 5],
+    ],
   },
   western: {
-    wave: 'tri',
-    noise: 0.12,
-    chords: [
-      [130.81, 164.81, 196],
-      [146.83, 185, 220],
-      [123.47, 155.56, 185],
-      [130.81, 174.61, 207.65],
+    bpm: 100,
+    scale: [130.81, 146.83, 164.81, 196, 220, 246.94, 293.66, 329.63],
+    bass: [65.41, 73.42, 82.41, 98],
+    padWave: 'tri',
+    leadWave: 'tri',
+    drum: 'frontier',
+    melodyA: [0, 2, 4, 5, 4, 2, 0, 2, 4, 5, 7, 5, 4, 2, 0, 2],
+    melodyB: [4, 5, 7, 5, 4, 2, 4, 0, 2, 4, 5, 4, 2, 1, 0, 2],
+    chordsA: [
+      [0, 2, 4],
+      [3, 5, 7],
+      [1, 3, 5],
+      [0, 2, 4],
     ],
-    melody: [261.63, 293.66, 329.63, 349.23, 392, 349.23, 329.63, 293.66],
+    chordsB: [
+      [4, 5, 7],
+      [2, 4, 6],
+      [0, 3, 5],
+      [0, 2, 4],
+    ],
   },
   circus: {
-    wave: 'square',
-    noise: 0.05,
-    chords: [
-      [160, 200, 240],
-      [180, 220, 270],
-      [140, 180, 210],
-      [160, 210, 250],
+    bpm: 128,
+    scale: [160, 180, 202, 240, 270, 320, 360, 404],
+    bass: [80, 90, 101, 120],
+    padWave: 'square',
+    leadWave: 'square',
+    drum: 'electro',
+    melodyA: [0, 2, 4, 5, 4, 2, 3, 4, 5, 7, 5, 4, 2, 0, 2, 4],
+    melodyB: [5, 4, 2, 4, 5, 7, 5, 3, 2, 4, 5, 4, 2, 0, 2, 0],
+    chordsA: [
+      [0, 2, 4],
+      [1, 3, 5],
+      [2, 4, 6],
+      [0, 2, 4],
     ],
-    melody: [320, 360, 400, 450, 500, 450, 400, 360],
+    chordsB: [
+      [3, 5, 7],
+      [2, 4, 6],
+      [1, 3, 5],
+      [0, 2, 5],
+    ],
   },
   ember: {
-    wave: 'saw',
-    noise: 0.15,
-    chords: [
-      [90, 113.5, 135],
-      [100, 126, 150],
-      [80, 100, 120],
-      [90, 120, 143],
+    bpm: 95,
+    scale: [90, 101, 113.5, 135, 151, 180, 202, 240],
+    bass: [45, 50.5, 56.75, 67.5],
+    padWave: 'saw',
+    leadWave: 'tri',
+    drum: 'war',
+    melodyA: [0, 2, 3, 5, 4, 3, 2, 0, 2, 4, 5, 7, 5, 4, 2, 0],
+    melodyB: [5, 7, 5, 4, 2, 4, 5, 3, 2, 0, 2, 4, 5, 4, 2, 0],
+    chordsA: [
+      [0, 2, 4],
+      [1, 3, 5],
+      [0, 2, 5],
+      [2, 4, 6],
     ],
-    melody: [180, 202, 240, 270, 300, 270, 240, 202],
+    chordsB: [
+      [3, 5, 7],
+      [1, 4, 6],
+      [0, 3, 5],
+      [0, 2, 4],
+    ],
   },
   mystic: {
-    wave: 'sine',
-    noise: 0.1,
-    chords: [
-      [140, 176, 210],
-      [156, 196, 233],
-      [124, 156, 186],
-      [140, 186, 221],
+    bpm: 85,
+    scale: [140, 157, 176, 210, 235, 280, 314, 352],
+    bass: [70, 78.5, 88, 105],
+    padWave: 'sine',
+    leadWave: 'sine',
+    drum: 'soft',
+    melodyA: [0, 2, 4, 5, 7, 5, 4, 2, 3, 4, 5, 4, 2, 0, 2, 4],
+    melodyB: [5, 4, 2, 4, 5, 7, 5, 3, 4, 2, 0, 2, 4, 5, 4, 2],
+    chordsA: [
+      [0, 2, 4],
+      [1, 3, 5],
+      [2, 4, 6],
+      [0, 3, 5],
     ],
-    melody: [280, 312, 350, 392, 440, 392, 350, 312],
+    chordsB: [
+      [3, 5, 7],
+      [2, 4, 6],
+      [1, 3, 5],
+      [0, 2, 4],
+    ],
   },
   neon: {
-    wave: 'square',
-    noise: 0.04,
-    chords: [
-      [100, 150, 200],
-      [112, 168, 224],
-      [88, 132, 176],
-      [100, 160, 210],
+    bpm: 125,
+    scale: [100, 112, 133, 150, 178, 200, 224, 267],
+    bass: [50, 56, 66.5, 75],
+    padWave: 'square',
+    leadWave: 'square',
+    drum: 'electro',
+    melodyA: [0, 3, 5, 7, 5, 3, 4, 5, 7, 5, 3, 0, 2, 5, 7, 5],
+    melodyB: [7, 5, 3, 0, 3, 5, 7, 5, 4, 2, 3, 5, 7, 5, 3, 0],
+    chordsA: [
+      [0, 3, 5],
+      [1, 4, 6],
+      [0, 2, 5],
+      [2, 4, 7],
     ],
-    melody: [400, 450, 500, 560, 630, 560, 500, 450],
+    chordsB: [
+      [3, 5, 7],
+      [1, 3, 6],
+      [0, 4, 7],
+      [0, 3, 5],
+    ],
   },
   country: {
-    wave: 'tri',
-    noise: 0.08,
-    chords: [
-      [146.83, 185, 220],
-      [164.81, 207.65, 246.94],
-      [130.81, 164.81, 196],
-      [146.83, 196, 233.08],
+    bpm: 130,
+    scale: [146.83, 164.81, 185, 220, 246.94, 277.18, 329.63, 369.99],
+    bass: [73.42, 82.41, 92.5, 110],
+    padWave: 'tri',
+    leadWave: 'tri',
+    drum: 'frontier',
+    melodyA: [0, 2, 4, 5, 4, 2, 0, 2, 4, 5, 7, 5, 4, 2, 3, 4],
+    melodyB: [4, 5, 7, 5, 4, 2, 0, 2, 4, 5, 4, 2, 0, 2, 4, 0],
+    chordsA: [
+      [0, 2, 4],
+      [3, 5, 7],
+      [1, 3, 5],
+      [0, 2, 4],
     ],
-    melody: [293.66, 329.63, 349.23, 392, 440, 392, 349.23, 329.63],
+    chordsB: [
+      [4, 5, 7],
+      [2, 4, 6],
+      [0, 3, 5],
+      [0, 2, 4],
+    ],
   },
   crystal: {
-    wave: 'sine',
-    noise: 0.05,
-    chords: [
-      [174.61, 220, 261.63],
-      [196, 246.94, 293.66],
-      [155.56, 196, 233.08],
-      [174.61, 233.08, 277.18],
+    bpm: 100,
+    scale: [174.61, 196, 220, 261.63, 293.66, 329.63, 392, 440],
+    bass: [87.31, 98, 110, 130.81],
+    padWave: 'sine',
+    leadWave: 'sine',
+    drum: 'soft',
+    melodyA: [0, 2, 4, 5, 7, 5, 4, 2, 4, 5, 7, 5, 4, 2, 0, 2],
+    melodyB: [5, 7, 5, 4, 2, 4, 5, 3, 2, 0, 2, 4, 5, 7, 5, 4],
+    chordsA: [
+      [0, 2, 4],
+      [1, 3, 5],
+      [2, 4, 6],
+      [0, 3, 5],
     ],
-    melody: [523.25, 587.33, 659.25, 698.46, 783.99, 698.46, 659.25, 587.33],
+    chordsB: [
+      [3, 5, 7],
+      [2, 4, 6],
+      [1, 3, 5],
+      [0, 2, 4],
+    ],
   },
   plinko: {
-    wave: 'tri',
-    noise: 0.07,
-    chords: [
-      [130.81, 164.81, 196],
-      [146.83, 185, 220],
-      [116.54, 146.83, 174.61],
-      [130.81, 174.61, 207.65],
+    bpm: 105,
+    scale: [130.81, 146.83, 164.81, 196, 220, 261.63, 293.66, 329.63],
+    bass: [65.41, 73.42, 82.41, 98],
+    padWave: 'tri',
+    leadWave: 'sine',
+    drum: 'electro',
+    melodyA: [0, 2, 4, 5, 4, 2, 3, 5, 7, 5, 4, 2, 0, 2, 4, 0],
+    melodyB: [4, 5, 7, 5, 3, 2, 0, 2, 4, 5, 4, 2, 3, 2, 0, 2],
+    chordsA: [
+      [0, 2, 4],
+      [1, 3, 5],
+      [2, 4, 6],
+      [0, 2, 4],
     ],
-    melody: [261.63, 329.63, 392, 523.25, 392, 329.63, 261.63, 196],
+    chordsB: [
+      [3, 5, 7],
+      [1, 4, 6],
+      [0, 3, 5],
+      [0, 2, 5],
+    ],
   },
   aviator: {
-    wave: 'sine',
-    noise: 0.09,
-    chords: [
-      [82.41, 123.47, 164.81],
-      [92.5, 138.59, 185],
-      [73.42, 110, 146.83],
-      [82.41, 130.81, 174.61],
+    bpm: 115,
+    scale: [82.41, 98, 123.47, 164.81, 196, 246.94, 329.63, 392],
+    bass: [41.2, 49, 61.74, 82.41],
+    padWave: 'sine',
+    leadWave: 'saw',
+    drum: 'electro',
+    melodyA: [0, 2, 4, 5, 7, 5, 4, 2, 3, 5, 7, 5, 4, 2, 0, 3],
+    melodyB: [5, 7, 5, 4, 2, 0, 2, 4, 5, 7, 5, 3, 2, 4, 5, 7],
+    chordsA: [
+      [0, 2, 4],
+      [1, 3, 5],
+      [0, 3, 5],
+      [2, 4, 6],
     ],
-    melody: [220, 277.18, 329.63, 440, 523.25, 440, 329.63, 277.18],
+    chordsB: [
+      [3, 5, 7],
+      [1, 4, 6],
+      [0, 2, 5],
+      [0, 3, 5],
+    ],
   },
   default: {
-    wave: 'sine',
-    noise: 0.1,
-    chords: [
-      [120, 151, 180],
-      [135, 170, 202],
-      [108, 136, 162],
-      [120, 160, 190],
+    bpm: 96,
+    scale: [120, 135, 151, 180, 202, 240, 270, 302],
+    bass: [60, 67.5, 75.5, 90],
+    padWave: 'sine',
+    leadWave: 'tri',
+    drum: 'soft',
+    melodyA: [0, 2, 4, 5, 4, 2, 0, 2, 4, 5, 7, 5, 4, 2, 0, 2],
+    melodyB: [4, 5, 7, 5, 4, 2, 3, 4, 5, 4, 2, 0, 2, 4, 5, 4],
+    chordsA: [
+      [0, 2, 4],
+      [1, 3, 5],
+      [2, 4, 6],
+      [0, 2, 4],
     ],
-    melody: [240, 270, 300, 340, 380, 340, 300, 270],
+    chordsB: [
+      [3, 5, 7],
+      [2, 4, 6],
+      [1, 3, 5],
+      [0, 2, 4],
+    ],
   },
 }
 
 function sampleWave(kind, phase) {
   if (kind === 'saw') return ((phase % (Math.PI * 2)) / Math.PI) - 1
-  if (kind === 'square') return Math.sin(phase) >= 0 ? 1 : -1
+  if (kind === 'square') return Math.sin(phase) >= 0 ? 0.7 : -0.7
   if (kind === 'tri') {
     const t = ((phase % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)
     return t < Math.PI ? -1 + (2 * t) / Math.PI : 3 - (2 * t) / Math.PI
@@ -226,7 +395,7 @@ function sampleWave(kind, phase) {
   return Math.sin(phase)
 }
 
-function writeWav(filePath, samples, sampleRate = 22050) {
+function writeWav(filePath, samples) {
   const dataSize = samples.length * 2
   const buffer = Buffer.alloc(44 + dataSize)
   buffer.write('RIFF', 0)
@@ -236,8 +405,8 @@ function writeWav(filePath, samples, sampleRate = 22050) {
   buffer.writeUInt32LE(16, 16)
   buffer.writeUInt16LE(1, 20)
   buffer.writeUInt16LE(1, 22)
-  buffer.writeUInt32LE(sampleRate, 24)
-  buffer.writeUInt32LE(sampleRate * 2, 28)
+  buffer.writeUInt32LE(SR, 24)
+  buffer.writeUInt32LE(SR * 2, 28)
   buffer.writeUInt16LE(2, 32)
   buffer.writeUInt16LE(16, 34)
   buffer.write('data', 36)
@@ -250,123 +419,187 @@ function writeWav(filePath, samples, sampleRate = 22050) {
   fs.writeFileSync(filePath, buffer)
 }
 
-function tone(seconds, freq, opts, sampleRate = 22050) {
-  const n = Math.floor(seconds * sampleRate)
-  const out = new Float32Array(n)
-  const wave = opts.wave || 'sine'
-  const amp = opts.amp ?? 0.25
-  const noise = opts.noise ?? 0
-  for (let i = 0; i < n; i += 1) {
-    const t = i / sampleRate
-    const attack = Math.min(1, t * (opts.attack ?? 12))
-    const release = Math.max(0, 1 - Math.max(0, t - seconds * 0.7) / (seconds * 0.3 + 0.001))
-    const env = attack * release
-    const phase = 2 * Math.PI * freq * t
-    let v = sampleWave(wave, phase) * amp * env
-    if (noise) v += (Math.random() * 2 - 1) * noise * env
-    out[i] = v
-  }
-  return out
-}
-
-function sustained(seconds, freqs, opts, sampleRate = 22050) {
-  const n = Math.floor(seconds * sampleRate)
-  const out = new Float32Array(n)
-  const wave = opts.wave || 'sine'
-  const amp = opts.amp ?? 0.12
-  const noise = opts.noise ?? 0
-  for (let i = 0; i < n; i += 1) {
-    const t = i / sampleRate
-    const fadeIn = Math.min(1, t * 2)
-    const fadeOut = Math.min(1, (seconds - t) * 2)
-    const env = fadeIn * fadeOut
-    let v = 0
-    for (const f of freqs) {
-      v += sampleWave(wave, 2 * Math.PI * f * t) * amp
-    }
-    v /= Math.max(1, freqs.length * 0.7)
-    if (noise) v += (Math.random() * 2 - 1) * noise * env * 0.5
-    out[i] = v * env
-  }
-  return out
-}
-
-function mix(...parts) {
+function mixNormalize(...parts) {
   const len = Math.max(...parts.map((p) => p.length))
   const out = new Float32Array(len)
   for (const p of parts) {
     for (let i = 0; i < p.length; i += 1) out[i] += p[i]
   }
+  // soft lowpass (1-pole) to kill harsh highs / whistle
+  let prev = 0
+  const a = 0.18
+  for (let i = 0; i < len; i += 1) {
+    prev = prev + a * (out[i] - prev)
+    out[i] = prev
+  }
   let peak = 0.001
   for (let i = 0; i < len; i += 1) peak = Math.max(peak, Math.abs(out[i]))
-  const g = 0.88 / peak
+  const g = 0.72 / peak
   for (let i = 0; i < len; i += 1) out[i] *= g
-  return out
-}
-
-function concat(parts) {
-  let len = 0
-  for (const p of parts) len += p.length
-  const out = new Float32Array(len)
-  let o = 0
-  for (const p of parts) {
-    out.set(p, o)
-    o += p.length
+  // gentle fade in/out edges for seamless loop
+  const fade = Math.floor(SR * 0.08)
+  for (let i = 0; i < fade; i += 1) {
+    const e = i / fade
+    out[i] *= e
+    out[len - 1 - i] *= e
   }
   return out
 }
 
-function buildBgm(profileName) {
-  const p = PROFILE[profileName] || PROFILE.default
-  const bar = 3.5
-  const pads = p.chords.map((chord) =>
-    sustained(bar, chord, { wave: p.wave, amp: 0.14, noise: p.noise * 0.4 }),
-  )
-  const pad = concat(pads)
-  const noteLen = (bar * 4) / p.melody.length
-  const melNotes = p.melody.map((f) =>
-    tone(noteLen, f, { wave: 'sine', amp: 0.09, attack: 20, noise: 0 }),
-  )
-  const melody = concat(melNotes)
-  const bass = concat(
-    p.chords.map((c) =>
-      sustained(bar, [c[0] / 2], { wave: 'tri', amp: 0.16, noise: p.noise * 0.2 }),
-    ),
-  )
-  return mix(pad, melody, bass)
+function addTone(buf, t0, dur, freq, amp, wave = 'sine') {
+  const n0 = Math.floor(t0 * SR)
+  const n = Math.floor(dur * SR)
+  for (let i = 0; i < n; i += 1) {
+    const idx = n0 + i
+    if (idx >= buf.length) break
+    const t = i / SR
+    const attack = Math.min(1, t * 40)
+    const release = Math.min(1, ((n - i) / SR) * 18)
+    const env = attack * release
+    buf[idx] += sampleWave(wave, 2 * Math.PI * freq * (t0 + t)) * amp * env
+  }
 }
 
-function buildSet(profileName) {
-  const p = PROFILE[profileName] || PROFILE.default
-  const bright = p.melody[Math.min(4, p.melody.length - 1)]
-  const base = p.chords[0][0]
+function addPad(buf, t0, dur, freqs, amp, wave) {
+  for (const f of freqs) {
+    addTone(buf, t0, dur, f, amp / freqs.length, wave)
+  }
+}
+
+function percussion(buf, t0, kind, amp) {
+  if (kind === 'soft') {
+    addTone(buf, t0, 0.05, 90, amp * 0.35, 'sine')
+    addTone(buf, t0, 0.03, 180, amp * 0.15, 'tri')
+    return
+  }
+  if (kind === 'tribal') {
+    addTone(buf, t0, 0.07, 70, amp * 0.45, 'sine')
+    addTone(buf, t0, 0.04, 140, amp * 0.2, 'tri')
+    addTone(buf, t0 + 0.18, 0.04, 220, amp * 0.18, 'tri')
+    return
+  }
+  if (kind === 'war') {
+    addTone(buf, t0, 0.1, 55, amp * 0.5, 'sine')
+    addTone(buf, t0, 0.06, 110, amp * 0.22, 'saw')
+    return
+  }
+  if (kind === 'electro') {
+    addTone(buf, t0, 0.045, 60, amp * 0.4, 'sine')
+    addTone(buf, t0, 0.025, 900, amp * 0.08, 'square')
+    return
+  }
+  // frontier
+  addTone(buf, t0, 0.05, 80, amp * 0.35, 'sine')
+  addTone(buf, t0 + 0.25, 0.03, 200, amp * 0.12, 'tri')
+}
+
+function buildBgm(themeName) {
+  const th = THEMES[themeName] || THEMES.default
+  const beat = 60 / th.bpm
+  // 8 barre (A A B A) ≈ 15–25s a seconda del BPM — variazioni senza file enormi
+  const bars = 8
+  const beatsPerBar = 4
+  const totalBeats = bars * beatsPerBar
+  const duration = totalBeats * beat
+  const buf = new Float32Array(Math.floor(duration * SR))
+
+  for (let bar = 0; bar < bars; bar += 1) {
+    const sectionB = bar >= 4 && bar < 6
+    const chords = sectionB ? th.chordsB : th.chordsA
+    const melody = sectionB ? th.melodyB : th.melodyA
+    const chord = chords[bar % chords.length]
+    const tBar = bar * beatsPerBar * beat
+    const freqs = chord.map((i) => th.scale[i % th.scale.length])
+    const bassF = th.bass[chord[0] % th.bass.length]
+
+    // pad layer
+    addPad(buf, tBar, beatsPerBar * beat * 0.98, freqs, sectionB ? 0.22 : 0.16, th.padWave)
+    // bass
+    addTone(buf, tBar, beatsPerBar * beat * 0.95, bassF, 0.2, 'tri')
+    addTone(buf, tBar, beatsPerBar * beat * 0.95, bassF * 2, 0.06, 'sine')
+
+    // drums per beat
+    for (let b = 0; b < beatsPerBar; b += 1) {
+      const t = tBar + b * beat
+      if (b === 0 || b === 2) percussion(buf, t, th.drum, 0.35)
+      else if (th.drum === 'tribal' || th.drum === 'electro') percussion(buf, t, th.drum, 0.18)
+    }
+
+    // melody: 4 notes per bar from pattern
+    for (let n = 0; n < 4; n += 1) {
+      const mi = (bar * 4 + n) % melody.length
+      const note = th.scale[melody[mi] % th.scale.length]
+      const t = tBar + n * beat
+      const intens = sectionB ? 0.14 : 0.1
+      addTone(buf, t, beat * 0.85, note, intens, th.leadWave)
+      if (sectionB) addTone(buf, t, beat * 0.7, note * 2, intens * 0.35, 'sine')
+    }
+  }
+
+  return mixNormalize(buf)
+}
+
+function shortTone(seconds, freq, wave, amp) {
+  const n = Math.floor(seconds * SR)
+  const out = new Float32Array(n)
+  for (let i = 0; i < n; i += 1) {
+    const t = i / SR
+    const env = Math.min(1, t * 30) * Math.max(0, 1 - t / seconds)
+    out[i] = sampleWave(wave, 2 * Math.PI * freq * t) * amp * env
+  }
+  return mixNormalize(out)
+}
+
+function buildSet(themeName) {
+  const th = THEMES[themeName] || THEMES.default
+  const root = th.scale[0]
+  const bright = th.scale[Math.min(5, th.scale.length - 1)]
+
+  // spin: soft tonal pulse, NO noise
+  const spinBuf = new Float32Array(Math.floor(1.2 * SR))
+  for (let i = 0; i < 8; i += 1) {
+    addTone(spinBuf, i * 0.14, 0.1, root * 2 + (i % 3) * 12, 0.12, 'tri')
+  }
+
   return {
-    bgm: buildBgm(profileName),
-    spin: mix(
-      tone(1.4, base * 2, { wave: p.wave, amp: 0.12, noise: p.noise }),
-      tone(1.4, bright / 2, { wave: 'sine', amp: 0.08, noise: 0.04 }),
+    bgm: buildBgm(themeName),
+    spin: mixNormalize(spinBuf),
+    'reel-stop': shortTone(0.1, bright, 'tri', 0.35),
+    'win-small': mixNormalize(
+      (() => {
+        const b = new Float32Array(Math.floor(0.4 * SR))
+        addTone(b, 0, 0.35, bright, 0.28, 'sine')
+        addTone(b, 0.05, 0.3, bright * 1.25, 0.16, 'tri')
+        return b
+      })(),
     ),
-    'reel-stop': tone(0.12, bright, { wave: 'square', amp: 0.28, noise: 0.04 }),
-    'win-small': mix(
-      tone(0.4, bright, { wave: 'sine', amp: 0.28 }),
-      tone(0.4, bright * 1.25, { wave: 'tri', amp: 0.18 }),
+    'win-big': mixNormalize(
+      (() => {
+        const b = new Float32Array(Math.floor(1.2 * SR))
+        ;[0, 2, 4, 5].forEach((si, i) => {
+          addTone(b, i * 0.12, 0.35, th.scale[si], 0.22, th.leadWave)
+        })
+        return b
+      })(),
     ),
-    'win-big': mix(
-      tone(1.2, base * 2, { wave: p.wave, amp: 0.22 }),
-      tone(1.2, bright, { wave: 'sine', amp: 0.25 }),
-      tone(1.2, bright * 1.5, { wave: 'tri', amp: 0.15 }),
+    'win-mega': mixNormalize(
+      (() => {
+        const b = new Float32Array(Math.floor(2.0 * SR))
+        th.scale.forEach((f, i) => {
+          addTone(b, i * 0.14, 0.45, f, 0.18, 'sine')
+          addTone(b, i * 0.14, 0.35, f * 2, 0.08, 'tri')
+        })
+        return b
+      })(),
     ),
-    'win-mega': mix(
-      tone(2.0, base, { wave: p.wave, amp: 0.25, noise: p.noise * 0.25 }),
-      tone(2.0, bright, { wave: 'sine', amp: 0.28 }),
-      tone(2.0, bright * 2, { wave: 'tri', amp: 0.16 }),
-      tone(2.0, bright * 0.5, { wave: 'saw', amp: 0.1 }),
-    ),
-    click: tone(0.05, bright * 1.1, { wave: 'square', amp: 0.22 }),
-    'game-over': mix(
-      tone(0.55, base * 0.75, { wave: 'saw', amp: 0.22, noise: 0.08 }),
-      tone(0.7, base * 0.5, { wave: 'tri', amp: 0.18 }),
-      tone(0.35, bright * 0.4, { wave: 'square', amp: 0.12, noise: 0.1 }),
+    click: shortTone(0.045, bright * 1.1, 'tri', 0.28),
+    'game-over': mixNormalize(
+      (() => {
+        const b = new Float32Array(Math.floor(0.7 * SR))
+        addTone(b, 0, 0.45, root * 0.75, 0.25, 'tri')
+        addTone(b, 0.12, 0.5, root * 0.5, 0.2, 'sine')
+        return b
+      })(),
     ),
   }
 }
@@ -384,12 +617,12 @@ writeSet(path.join(miniRoot, '_shared'), buildSet('default'))
 
 for (const [slotId, profile] of SLOTS) {
   writeSet(path.join(slotsRoot, slotId), buildSet(profile))
-  console.log('slot', slotId, profile)
+  console.log('slot', slotId, profile, `bpm=${(THEMES[profile] || THEMES.default).bpm}`)
 }
 
 for (const [id, profile] of MINIGAMES) {
   writeSet(path.join(miniRoot, id), buildSet(profile))
-  console.log('minigame', id, profile)
+  console.log('minigame', id, profile, `bpm=${(THEMES[profile] || THEMES.default).bpm}`)
 }
 
-console.log('Done →', slotsRoot, miniRoot)
+console.log('Done — zero noise BGM, distinct themes')
