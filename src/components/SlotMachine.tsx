@@ -261,9 +261,9 @@ export function SlotMachine({ theme }: SlotMachineProps) {
             setToroPulse(true)
             setToroCountUp(true)
             window.setTimeout(() => setToroPulse(false), 2000)
-            setFx(toroKind === 'small' ? 'win' : 'bigwin')
+            // FX dedicati Toro (pulse/banner) — evita il popup SlotFX sopra la puntata
+            setFx('none')
             setFxAmount(win)
-            clearFxSoon(toroKind === 'mega' ? 2800 : toroKind === 'medium' ? 2200 : 1600)
             playWinChime(soundOn, toroKind === 'mega' ? 5 : toroKind === 'medium' ? 3 : 1)
             playCoinDrop(soundOn, countMs)
             vibrateWin(toroKind)
