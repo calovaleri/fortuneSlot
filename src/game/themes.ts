@@ -1,16 +1,16 @@
 import type { SlotSymbol, SlotTheme } from './types'
 
 /**
- * Payouts = moltiplicatori della puntata_per_linea per 3 / 4 / 5 uguali.
- * Con 10 linee: 5 bassi ~2–5× puntata totale; premium più alti; wild/scatter rari.
+ * Payouts = moltiplicatori della puntata_per_linea per 3 / 4 / 5.
+ * Lettere: pagano da 4+ (vedi slotConfig.lowSymbolMinMatch); 3oak ≈ 0.
  */
 function letters(): SlotSymbol[] {
   return [
-    { id: '10', label: '10', glyph: '10', kind: 'letter', weight: 34, payouts: [3, 8, 20] },
-    { id: 'J', label: 'J', glyph: 'J', kind: 'letter', weight: 32, payouts: [3, 8, 20] },
-    { id: 'Q', label: 'Q', glyph: 'Q', kind: 'letter', weight: 30, payouts: [4, 10, 25] },
-    { id: 'K', label: 'K', glyph: 'K', kind: 'letter', weight: 28, payouts: [4, 12, 30] },
-    { id: 'A', label: 'A', glyph: 'A', kind: 'letter', weight: 26, payouts: [5, 15, 40] },
+    { id: '10', label: '10', glyph: '10', kind: 'letter', weight: 34, payouts: [0.2, 1.5, 4] },
+    { id: 'J', label: 'J', glyph: 'J', kind: 'letter', weight: 32, payouts: [0.2, 1.5, 4] },
+    { id: 'Q', label: 'Q', glyph: 'Q', kind: 'letter', weight: 30, payouts: [0.3, 2, 5] },
+    { id: 'K', label: 'K', glyph: 'K', kind: 'letter', weight: 28, payouts: [0.3, 2.2, 5.5] },
+    { id: 'A', label: 'A', glyph: 'A', kind: 'letter', weight: 26, payouts: [0.4, 2.5, 6] },
   ]
 }
 
@@ -20,8 +20,8 @@ function bookSymbol(label: string): SlotSymbol {
     label,
     glyph: 'BOOK',
     kind: 'book',
-    weight: 4,
-    payouts: [20, 100, 500],
+    weight: 2,
+    payouts: [10, 40, 150],
   }
 }
 
@@ -54,9 +54,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 50% 0%, rgba(226,164,58,0.35), transparent 45%), linear-gradient(165deg,#120a04,#2a1808 55%,#1a0c08)',
     highs: [
-      { id: 'mummy', label: 'Mummy', weight: 16, payouts: [8, 25, 80] },
-      { id: 'wild', label: 'Wild', weight: 5, payouts: [30, 100, 500] },
-      { id: 'toro', label: 'Toro', weight: 5, payouts: [25, 100, 400] },
+      { id: 'mummy', label: 'Mummy', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'wild', label: 'Wild', weight: 3, payouts: [10, 40, 100] },
+      { id: 'toro', label: 'Toro', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -72,9 +72,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 30% 20%, rgba(50,120,40,0.35), transparent 50%), linear-gradient(160deg,#061208,#102616 55%,#1a1208)',
     highs: [
-      { id: 'monkey', label: 'Monkey', weight: 16, payouts: [8, 25, 80] },
-      { id: 'tiger', label: 'Tiger', weight: 10, payouts: [12, 40, 150] },
-      { id: 'idol', label: 'Idol', weight: 5, payouts: [25, 100, 400] },
+      { id: 'monkey', label: 'Monkey', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'tiger', label: 'Tiger', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'idol', label: 'Idol', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -90,9 +90,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 70% 10%, rgba(212,160,23,0.3), transparent 45%), linear-gradient(165deg,#120e06,#2a1c0a 60%,#0c0a06)',
     highs: [
-      { id: 'explorer', label: 'Explorer', weight: 16, payouts: [8, 25, 80] },
-      { id: 'scarab', label: 'Scarab', weight: 10, payouts: [12, 40, 150] },
-      { id: 'pharaoh', label: 'Pharaoh', weight: 5, payouts: [25, 100, 400] },
+      { id: 'explorer', label: 'Explorer', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'scarab', label: 'Scarab', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'pharaoh', label: 'Pharaoh', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -108,9 +108,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 50% 0%, rgba(140,180,220,0.28), transparent 50%), linear-gradient(170deg,#070b10,#14202c 55%,#1a1210)',
     highs: [
-      { id: 'raven', label: 'Raven', weight: 16, payouts: [8, 25, 80] },
-      { id: 'rune', label: 'Rune', weight: 10, payouts: [12, 40, 150] },
-      { id: 'warrior', label: 'Warrior', weight: 5, payouts: [25, 100, 400] },
+      { id: 'raven', label: 'Raven', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'rune', label: 'Rune', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'warrior', label: 'Warrior', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -126,9 +126,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 80% 30%, rgba(200,90,40,0.3), transparent 45%), linear-gradient(160deg,#140c06,#2a1810 55%,#1a0e08)',
     highs: [
-      { id: 'badge', label: 'Badge', weight: 16, payouts: [8, 25, 80] },
-      { id: 'skull', label: 'Skull', weight: 10, payouts: [12, 40, 150] },
-      { id: 'cowboy', label: 'Cowboy', weight: 5, payouts: [25, 100, 400] },
+      { id: 'badge', label: 'Badge', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'skull', label: 'Skull', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'cowboy', label: 'Cowboy', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -144,9 +144,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 40% 80%, rgba(20,100,140,0.4), transparent 50%), linear-gradient(180deg,#031018,#0a2430 60%,#061018)',
     highs: [
-      { id: 'pearl', label: 'Pearl', weight: 16, payouts: [8, 25, 80] },
-      { id: 'shark', label: 'Shark', weight: 10, payouts: [12, 40, 150] },
-      { id: 'king', label: 'King', weight: 5, payouts: [25, 100, 400] },
+      { id: 'pearl', label: 'Pearl', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'shark', label: 'Shark', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'king', label: 'King', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -162,9 +162,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 50% 0%, rgba(255,80,80,0.28), transparent 45%), linear-gradient(165deg,#12060a,#2a1018 55%,#18080c)',
     highs: [
-      { id: 'ticket', label: 'Ticket', weight: 16, payouts: [8, 25, 80] },
-      { id: 'lion', label: 'Lion', weight: 10, payouts: [12, 40, 150] },
-      { id: 'master', label: 'Master', weight: 5, payouts: [25, 100, 400] },
+      { id: 'ticket', label: 'Ticket', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'lion', label: 'Lion', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'master', label: 'Master', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -180,9 +180,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 20% 30%, rgba(220,100,140,0.3), transparent 45%), linear-gradient(160deg,#10080e,#24141e 55%,#120a10)',
     highs: [
-      { id: 'flower', label: 'Sakura', weight: 16, payouts: [8, 25, 80] },
-      { id: 'samurai', label: 'Samurai', weight: 10, payouts: [12, 40, 150] },
-      { id: 'dragon', label: 'Dragon', weight: 5, payouts: [25, 100, 400] },
+      { id: 'flower', label: 'Sakura', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'samurai', label: 'Samurai', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'dragon', label: 'Dragon', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -198,9 +198,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 60% 70%, rgba(180,120,20,0.3), transparent 50%), linear-gradient(170deg,#0c0a06,#1e160c 55%,#120e08)',
     highs: [
-      { id: 'dynamite', label: 'Dynamite', weight: 16, payouts: [8, 25, 80] },
-      { id: 'diamond', label: 'Diamond', weight: 10, payouts: [12, 40, 150] },
-      { id: 'miner', label: 'Miner', weight: 5, payouts: [25, 100, 400] },
+      { id: 'dynamite', label: 'Dynamite', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'diamond', label: 'Diamond', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'miner', label: 'Miner', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -216,9 +216,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 50% 0%, rgba(40,200,160,0.25), transparent 40%), radial-gradient(ellipse at 90% 80%, rgba(200,40,80,0.22), transparent 40%), linear-gradient(160deg,#050a0c,#0c1a18 55%,#140810)',
     highs: [
-      { id: 'dice', label: 'Dice', weight: 16, payouts: [8, 25, 80] },
-      { id: 'seven', label: 'Seven', weight: 10, payouts: [12, 40, 150] },
-      { id: 'star', label: 'Star', weight: 5, payouts: [25, 100, 400] },
+      { id: 'dice', label: 'Dice', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'seven', label: 'Seven', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'star', label: 'Star', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -234,9 +234,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 30% 40%, rgba(100,70,180,0.3), transparent 50%), linear-gradient(165deg,#0a0812,#181228 55%,#0e1010)',
     highs: [
-      { id: 'crystal', label: 'Crystal', weight: 16, payouts: [8, 25, 80] },
-      { id: 'owl', label: 'Owl', weight: 10, payouts: [12, 40, 150] },
-      { id: 'witch', label: 'Witch', weight: 5, payouts: [25, 100, 400] },
+      { id: 'crystal', label: 'Crystal', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'owl', label: 'Owl', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'witch', label: 'Witch', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -252,9 +252,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 50% 0%, rgba(240,200,100,0.3), transparent 45%), linear-gradient(170deg,#100c06,#221c10 55%,#0e1018)',
     highs: [
-      { id: 'bolt', label: 'Bolt', weight: 16, payouts: [8, 25, 80] },
-      { id: 'eagle', label: 'Eagle', weight: 10, payouts: [12, 40, 150] },
-      { id: 'zeus', label: 'Zeus', weight: 5, payouts: [25, 100, 400] },
+      { id: 'bolt', label: 'Bolt', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'eagle', label: 'Eagle', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'zeus', label: 'Zeus', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -270,9 +270,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 70% 20%, rgba(80,120,220,0.32), transparent 45%), linear-gradient(180deg,#050814,#0c1428 60%,#100818)',
     highs: [
-      { id: 'planet', label: 'Planet', weight: 16, payouts: [8, 25, 80] },
-      { id: 'astro', label: 'Astro', weight: 10, payouts: [12, 40, 150] },
-      { id: 'alien', label: 'Alien', weight: 5, payouts: [25, 100, 400] },
+      { id: 'planet', label: 'Planet', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'astro', label: 'Astro', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'alien', label: 'Alien', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -288,9 +288,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 20% 80%, rgba(20,80,120,0.35), transparent 45%), linear-gradient(165deg,#0a1014,#1a140e 55%,#120c08)',
     highs: [
-      { id: 'parrot', label: 'Parrot', weight: 16, payouts: [8, 25, 80] },
-      { id: 'skull', label: 'Skull', weight: 10, payouts: [12, 40, 150] },
-      { id: 'captain', label: 'Captain', weight: 5, payouts: [25, 100, 400] },
+      { id: 'parrot', label: 'Parrot', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'skull', label: 'Skull', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'captain', label: 'Captain', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -306,9 +306,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 50% 10%, rgba(160,210,255,0.3), transparent 45%), linear-gradient(180deg,#081018,#122028 55%,#0c1018)',
     highs: [
-      { id: 'crystal', label: 'Ice', weight: 16, payouts: [8, 25, 80] },
-      { id: 'wolf', label: 'Wolf', weight: 10, payouts: [12, 40, 150] },
-      { id: 'queen', label: 'Queen', weight: 5, payouts: [25, 100, 400] },
+      { id: 'crystal', label: 'Ice', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'wolf', label: 'Wolf', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'queen', label: 'Queen', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -324,9 +324,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 60% 10%, rgba(220,40,40,0.35), transparent 45%), linear-gradient(165deg,#120404,#2a0c0c 55%,#1a0806)',
     highs: [
-      { id: 'lantern', label: 'Lantern', weight: 16, payouts: [8, 25, 80] },
-      { id: 'seal', label: 'Seal', weight: 10, payouts: [12, 40, 150] },
-      { id: 'boss', label: 'Dragon', weight: 5, payouts: [25, 100, 400] },
+      { id: 'lantern', label: 'Lantern', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'seal', label: 'Seal', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'boss', label: 'Dragon', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -342,9 +342,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 40% 0%, rgba(160,180,210,0.28), transparent 50%), linear-gradient(170deg,#080a10,#161c24 55%,#0c1014)',
     highs: [
-      { id: 'claw', label: 'Claw', weight: 16, payouts: [8, 25, 80] },
-      { id: 'moon', label: 'Moon', weight: 10, payouts: [12, 40, 150] },
-      { id: 'alpha', label: 'Alpha', weight: 5, payouts: [25, 100, 400] },
+      { id: 'claw', label: 'Claw', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'moon', label: 'Moon', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'alpha', label: 'Alpha', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -360,9 +360,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 70% 20%, rgba(180,100,40,0.3), transparent 45%), linear-gradient(160deg,#100a06,#24180e 55%,#120c08)',
     highs: [
-      { id: 'valve', label: 'Valve', weight: 16, payouts: [8, 25, 80] },
-      { id: 'gear', label: 'Gear', weight: 10, payouts: [12, 40, 150] },
-      { id: 'inventor', label: 'Inventor', weight: 5, payouts: [25, 100, 400] },
+      { id: 'valve', label: 'Valve', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'gear', label: 'Gear', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'inventor', label: 'Inventor', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -378,9 +378,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 30% 70%, rgba(20,140,150,0.35), transparent 50%), linear-gradient(165deg,#041014,#0e2420 55%,#1a1408)',
     highs: [
-      { id: 'drink', label: 'Drink', weight: 16, payouts: [8, 25, 80] },
-      { id: 'sun', label: 'Sun', weight: 10, payouts: [12, 40, 150] },
-      { id: 'goddess', label: 'Goddess', weight: 5, payouts: [25, 100, 400] },
+      { id: 'drink', label: 'Drink', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'sun', label: 'Sun', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'goddess', label: 'Goddess', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -396,9 +396,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 50% 0%, rgba(120,100,200,0.28), transparent 45%), linear-gradient(180deg,#080610,#16121e 55%,#0c0a12)',
     highs: [
-      { id: 'bell', label: 'Bell', weight: 16, payouts: [8, 25, 80] },
-      { id: 'rose', label: 'Rose', weight: 10, payouts: [12, 40, 150] },
-      { id: 'saint', label: 'Saint', weight: 5, payouts: [25, 100, 400] },
+      { id: 'bell', label: 'Bell', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'rose', label: 'Rose', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'saint', label: 'Saint', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -414,9 +414,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 80% 30%, rgba(200,60,40,0.32), transparent 45%), linear-gradient(165deg,#100806,#241410 55%,#0c0a08)',
     highs: [
-      { id: 'crystal', label: 'Crystal', weight: 16, payouts: [8, 25, 80] },
-      { id: 'rover', label: 'Rover', weight: 10, payouts: [12, 40, 150] },
-      { id: 'explorer', label: 'Explorer', weight: 5, payouts: [25, 100, 400] },
+      { id: 'crystal', label: 'Crystal', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'rover', label: 'Rover', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'explorer', label: 'Explorer', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -432,9 +432,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 20% 40%, rgba(200,120,30,0.3), transparent 45%), linear-gradient(160deg,#120c06,#24180c 55%,#140e08)',
     highs: [
-      { id: 'cinnamon', label: 'Cinnamon', weight: 16, payouts: [8, 25, 80] },
-      { id: 'jar', label: 'Jar', weight: 10, payouts: [12, 40, 150] },
-      { id: 'merchant', label: 'Merchant', weight: 5, payouts: [25, 100, 400] },
+      { id: 'cinnamon', label: 'Cinnamon', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'jar', label: 'Jar', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'merchant', label: 'Merchant', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -450,9 +450,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 50% 50%, rgba(100,140,220,0.28), transparent 50%), linear-gradient(170deg,#060810,#121820 55%,#0a0c12)',
     highs: [
-      { id: 'prism', label: 'Prism', weight: 16, payouts: [8, 25, 80] },
-      { id: 'glass', label: 'Glass', weight: 10, payouts: [12, 40, 150] },
-      { id: 'mask', label: 'Mask', weight: 5, payouts: [25, 100, 400] },
+      { id: 'prism', label: 'Prism', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'glass', label: 'Glass', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'mask', label: 'Mask', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -468,9 +468,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 70% 80%, rgba(180,120,60,0.25), transparent 45%), linear-gradient(165deg,#0a0a0c,#1a1410 55%,#100c0a)',
     highs: [
-      { id: 'watch', label: 'Watch', weight: 16, payouts: [8, 25, 80] },
-      { id: 'train', label: 'Train', weight: 10, payouts: [12, 40, 150] },
-      { id: 'conductor', label: 'Conductor', weight: 5, payouts: [25, 100, 400] },
+      { id: 'watch', label: 'Watch', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'train', label: 'Train', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'conductor', label: 'Conductor', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
   theme({
@@ -486,9 +486,9 @@ export const SLOT_THEMES: SlotTheme[] = [
     backdrop:
       'radial-gradient(ellipse at 40% 20%, rgba(40,140,100,0.32), transparent 45%), linear-gradient(160deg,#06120e,#102018 55%,#0a1410)',
     highs: [
-      { id: 'seal', label: 'Seal', weight: 16, payouts: [8, 25, 80] },
-      { id: 'phoenix', label: 'Phoenix', weight: 10, payouts: [12, 40, 150] },
-      { id: 'emperor', label: 'Emperor', weight: 5, payouts: [25, 100, 400] },
+      { id: 'seal', label: 'Seal', weight: 14, payouts: [1.5, 5, 18] },
+      { id: 'phoenix', label: 'Phoenix', weight: 10, payouts: [2.5, 8, 30] },
+      { id: 'emperor', label: 'Emperor', weight: 6, payouts: [5, 20, 80] },
     ],
   }),
 ]

@@ -18,12 +18,11 @@ export function pickSymbol(symbols: SlotSymbol[], random = Math.random): SlotSym
   return symbols[symbols.length - 1]
 }
 
-/** Strip blur UI — riusa generatori pesati (non Math.random puro per cella di gioco) */
+/** Strip blur UI — stesso generatore pesato */
 export function buildStrip(theme: SlotTheme, length = 24): SlotSymbol[] {
   return buildWeightedStrip(theme, length)
 }
 
-/** Genera griglia da reel strips pesate (stop indipendente per rullo) */
 export function spinGrid(theme: SlotTheme, random = Math.random): Grid {
   const strips = getReelStrips(theme)
   return strips.map((strip) => stopFromStrip(strip, random))
@@ -34,7 +33,7 @@ export function emptyGrid(theme: SlotTheme): Grid {
 }
 
 function isWild(symbol: SlotSymbol): boolean {
-  return symbol.kind === 'book' || symbol.id === 'wild'
+  return symbol.id === 'wild' || symbol.kind === 'book'
 }
 
 export type LineWin = {
@@ -80,9 +79,16 @@ function applyExpansion(grid: Grid, expanding: SlotSymbol): { grid: Grid; expand
   return { grid: next, expandedReels }
 }
 
+function minMatchFor(symbol: SlotSymbol, themeId: string): number {
+  const math = getSlotMath(themeId)
+  if (symbol.kind === 'letter') return math.lowSymbolMinMatch
+  if (symbol.id === 'wild') return 3
+  return math.midSymbolMinMatch
+}
+
 /**
- * Vincita linea = puntata_per_linea × moltiplicatore_simbolo (3/4/5).
- * Le linee sono quelle fisse in PAYLINES.
+ * Linee L→R, 3+ (o 4+ per lettere).
+ * amount = (puntata / nLinee) × moltiplicatore.
  */
 export function evaluatePaylines(grid: Grid, bet: number, themeId = ''): LineWin[] {
   const wins: LineWin[] = []
@@ -110,12 +116,18 @@ export function evaluatePaylines(grid: Grid, bet: number, themeId = ''): LineWin
       }
     }
 
-    if (!resolved) resolved = cells[0]
+    if (!resolved) {
+      // Linea di soli wild → paga come wild se presente
+      const wildCell = cells.find((c) => c.id === 'wild') ?? cells[0]
+      resolved = wildCell
+    }
 
-    // Wild puri sulla linea: usano payout del wild se tutti wild
-    if (count >= 3 && resolved) {
+    const need = minMatchFor(resolved, themeId)
+    if (count >= need && resolved) {
       const payoutIndex = Math.min(count, 5) - 3
-      const mult = resolved.payouts[payoutIndex] * payoutScale
+      const baseMult = resolved.payouts[payoutIndex]
+      if (baseMult <= 0) return
+      const mult = baseMult * payoutScale
       const winAmount = Number((betPerLine * mult).toFixed(4))
       if (winAmount > 0) {
         wins.push({
@@ -155,7 +167,7 @@ export function applyMysteryMerge(grid: Grid, theme: SlotTheme, random = Math.ra
   let changes = 0
   for (let reel = 0; reel < REEL_COUNT; reel += 1) {
     for (let row = 0; row < ROW_COUNT; row += 1) {
-      if (random() < 0.28) {
+      if (random() < 0.18) {
         next[reel][row] = target
         changes += 1
       }

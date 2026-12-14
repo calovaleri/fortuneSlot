@@ -1,22 +1,9 @@
 import { getSlotMath } from './slotConfig'
 import type { SlotSymbol, SlotTheme } from './types'
+import { REEL_COUNT } from './types'
 
-export type SymbolBand = 'low' | 'mid' | 'premium' | 'special'
-
-/** Scala special/premium sulla strip (ricalibrazione fine) */
-const rarityScaleByTheme = new Map<string, number>()
-/** Scala moltiplicatori di linea (calibrazione RTP primaria) */
 const payoutScaleByTheme = new Map<string, number>()
-
-export function getRarityScale(themeId: string): number {
-  if (rarityScaleByTheme.has(themeId)) return rarityScaleByTheme.get(themeId)!
-  return getSlotMath(themeId).defaultRarityScale
-}
-
-export function setRarityScale(themeId: string, scale: number) {
-  rarityScaleByTheme.set(themeId, Math.max(0.55, Math.min(1.6, scale)))
-  stripCache.delete(themeId)
-}
+const stripCache = new Map<string, SlotSymbol[][]>()
 
 export function getPayoutScale(themeId: string): number {
   if (payoutScaleByTheme.has(themeId)) return payoutScaleByTheme.get(themeId)!
@@ -24,18 +11,15 @@ export function getPayoutScale(themeId: string): number {
 }
 
 export function setPayoutScale(themeId: string, scale: number) {
-  payoutScaleByTheme.set(themeId, Math.max(0.5, Math.min(2.5, scale)))
+  payoutScaleByTheme.set(themeId, Math.max(0.15, Math.min(40, scale)))
 }
 
-export function classifySymbol(symbol: SlotSymbol): SymbolBand {
-  if (symbol.kind === 'book' || symbol.id === 'wild') return 'special'
-  if (symbol.kind === 'letter') return 'low'
-  const top = symbol.payouts[2]
-  if (top >= 200) return 'premium'
-  return 'mid'
+export function clearReelStripCache(themeId?: string) {
+  if (themeId) stripCache.delete(themeId)
+  else stripCache.clear()
 }
 
-function weightedPick(pool: SlotSymbol[], random: () => number): SlotSymbol {
+function pickFrom(pool: SlotSymbol[], random: () => number): SlotSymbol {
   const total = pool.reduce((sum, s) => sum + Math.max(0.01, s.weight), 0)
   let ticket = random() * total
   for (const symbol of pool) {
@@ -45,9 +29,22 @@ function weightedPick(pool: SlotSymbol[], random: () => number): SlotSymbol {
   return pool[pool.length - 1]
 }
 
+function partition(theme: SlotTheme) {
+  const low = theme.symbols.filter((s) => s.kind === 'letter')
+  const wild = theme.symbols.filter((s) => s.id === 'wild')
+  const scatter = theme.symbols.filter((s) => s.kind === 'book')
+  const themeSymbols = theme.symbols.filter((s) => s.kind === 'theme' && s.id !== 'wild')
+  // Premium = payout 5oak più alto; mid = resto
+  const sorted = [...themeSymbols].sort((a, b) => b.payouts[2] - a.payouts[2])
+  const premium = sorted.slice(0, Math.max(1, Math.ceil(sorted.length / 2)))
+  const mid = sorted.length > 1 ? sorted.slice(Math.ceil(sorted.length / 2)) : sorted
+  return { low, mid, premium, wild, scatter }
+}
+
 /**
- * Costruisce una reel strip pesata (40–80 simboli) con mix realistico:
- * bassi ~60%, medi ~25%, premium ~10%, wild/scatter ~5%.
+ * Reel strip da 60 con conteggi fissi:
+ * 36 low / 15 mid / 6 premium / 2 wild / 1 scatter.
+ * Nessun Math.random per-cella in game: solo stop su strip.
  */
 export function buildWeightedStrip(
   theme: SlotTheme,
@@ -56,85 +53,50 @@ export function buildWeightedStrip(
 ): SlotSymbol[] {
   const math = getSlotMath(theme.id)
   const size = length ?? math.reelStripLength
-  const rarity = getRarityScale(theme.id)
-
-  const bands: Record<SymbolBand, SlotSymbol[]> = {
-    low: [],
-    mid: [],
-    premium: [],
-    special: [],
-  }
-  for (const symbol of theme.symbols) {
-    bands[classifySymbol(symbol)].push(symbol)
-  }
-
-  // Fallback se una banda è vuota
-  const safe = (band: SymbolBand): SlotSymbol[] => {
-    if (bands[band].length > 0) return bands[band]
-    if (bands.low.length > 0) return bands.low
-    return theme.symbols
-  }
-
-  const counts = {
-    low: Math.round(size * math.stripMix.low),
-    mid: Math.round(size * math.stripMix.mid),
-    premium: Math.max(1, Math.round(size * math.stripMix.premium * rarity)),
-    special: Math.max(1, Math.round(size * math.stripMix.special * rarity)),
-  }
-
-  let assigned = counts.low + counts.mid + counts.premium + counts.special
-  while (assigned < size) {
-    counts.low += 1
-    assigned += 1
-  }
-  while (assigned > size && counts.low > 8) {
-    counts.low -= 1
-    assigned -= 1
-  }
+  const { low, mid, premium, wild, scatter } = partition(theme)
+  const c = math.stripCounts
 
   const bag: SlotSymbol[] = []
-  const pushBand = (band: SymbolBand, n: number) => {
-    const pool = safe(band)
-    for (let i = 0; i < n; i += 1) bag.push(weightedPick(pool, random))
+  const fill = (pool: SlotSymbol[], n: number, fallback: SlotSymbol[]) => {
+    const src = pool.length > 0 ? pool : fallback
+    for (let i = 0; i < n; i += 1) bag.push(pickFrom(src, random))
   }
-  pushBand('low', counts.low)
-  pushBand('mid', counts.mid)
-  pushBand('premium', counts.premium)
-  pushBand('special', counts.special)
 
-  // Shuffle Fisher–Yates
+  fill(low, c.low, theme.symbols)
+  fill(mid, c.mid, low.length ? low : theme.symbols)
+  fill(premium, c.premium, mid.length ? mid : theme.symbols)
+  fill(wild, c.wild, scatter.length ? scatter : theme.symbols)
+  fill(scatter, c.scatter, wild.length ? wild : theme.symbols)
+
+  // Normalizza lunghezza
+  while (bag.length < size) bag.push(pickFrom(low.length ? low : theme.symbols, random))
+  while (bag.length > size) bag.pop()
+
   for (let i = bag.length - 1; i > 0; i -= 1) {
     const j = Math.floor(random() * (i + 1))
     ;[bag[i], bag[j]] = [bag[j], bag[i]]
   }
 
-  // Anti-cluster: evita 3+ simboli uguali consecutivi (abbassa hit frequency artificiale)
+  // Anti-cluster forte: niente 2 uguali consecutivi se possibile (abbassa 3oak)
   const strip: SlotSymbol[] = []
   const remaining = [...bag]
   while (remaining.length > 0) {
     let idx = 0
-    if (strip.length >= 2) {
-      const a = strip[strip.length - 1]?.id
-      const b = strip[strip.length - 2]?.id
-      if (a && a === b) {
-        const alt = remaining.findIndex((s) => s.id !== a)
-        if (alt >= 0) idx = alt
-      }
+    const prev = strip[strip.length - 1]?.id
+    if (prev) {
+      const alt = remaining.findIndex((s) => s.id !== prev)
+      if (alt >= 0) idx = alt
     }
     strip.push(remaining.splice(idx, 1)[0])
   }
   return strip
 }
 
-const stripCache = new Map<string, SlotSymbol[][]>()
-
-/** 5 reel strips per tema (cache; invalidata da setRarityScale) */
 export function getReelStrips(theme: SlotTheme): SlotSymbol[][] {
   const cached = stripCache.get(theme.id)
   if (cached) return cached
-  const strips = Array.from({ length: 5 }, (_, reel) => {
-    // Seed deterministico leggero per varietà tra rulli senza Math.random puro a ogni cella
-    let s = (reel + 1) * 9973 + theme.id.length * 131
+  const strips = Array.from({ length: REEL_COUNT }, (_, reel) => {
+    let s = (reel + 1) * 7919 + theme.id.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0) * 97
     const random = () => {
       s = (s * 1664525 + 1013904223) >>> 0
       return s / 0x100000000
@@ -145,13 +107,7 @@ export function getReelStrips(theme: SlotTheme): SlotSymbol[][] {
   return strips
 }
 
-export function clearReelStripCache(themeId?: string) {
-  if (themeId) stripCache.delete(themeId)
-  else stripCache.clear()
-}
-
-/** Estrae 3 simboli contigui da uno stop casuale sulla strip */
-export function stopFromStrip(strip: SlotSymbol[], random = Math.random): SlotSymbol[] {
+export function stopFromStrip(strip: SlotSymbol[], random: () => number): SlotSymbol[] {
   const stop = Math.floor(random() * strip.length)
   return [0, 1, 2].map((row) => strip[(stop + row) % strip.length])
 }

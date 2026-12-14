@@ -168,6 +168,11 @@ export function SlotMachine({ theme }: SlotMachineProps) {
   useEffect(() => () => stopReelLoop(), [])
 
   useEffect(() => {
+    if (!import.meta.env.DEV) return
+    void import('../game/simulateRtp').then((m) => m.runDevSlotMathCheck(theme.id))
+  }, [theme.id])
+
+  useEffect(() => {
     if (inBonus && turbo) setTurbo(false)
   }, [inBonus, turbo])
 
