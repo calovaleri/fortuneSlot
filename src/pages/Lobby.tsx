@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { FortuneNav } from '../components/fortune/FortuneNav'
 import '../components/fortune/fortune-hero.css'
+import '../components/fortune/fortune-lab.css'
 import { useAccount } from '../context/AccountContext'
 import { useCredits } from '../context/CreditsContext'
 import { ENV_ART } from '../game/letterStyles'
@@ -48,16 +49,25 @@ export function Lobby() {
         </div>
       </section>
 
-      <section className="rise-in demo-entry" style={{ animationDelay: '30ms' }}>
-        <div>
-          <p className="auth-kicker">Laboratorio</p>
-          <h2>Demo Hall</h2>
-          <p>
-            Casino 1:1 temporaneo per testare tutte le slot senza registrazione, documenti o
-            versamento. Ideale mentre aggiungi e migliori i giochi.
-          </p>
+      <section className="rise-in fortune-lab-card" style={{ animationDelay: '30ms' }}>
+        <div className="fortune-lab-main">
+          <div className="fortune-lab-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M9 3h6" />
+              <path d="M10 3v6.2L5.8 18.2A2.4 2.4 0 0 0 7.9 21.5h8.2a2.4 2.4 0 0 0 2.1-3.3L14 9.2V3" />
+              <path d="M8.2 15.2h7.6" />
+            </svg>
+          </div>
+          <div className="fortune-lab-copy">
+            <p className="fortune-lab-kicker">Laboratorio</p>
+            <h2>Demo Hall</h2>
+            <p>
+              Casino 1:1 temporaneo per testare tutte le slot senza registrazione, documenti o
+              versamento. Ideale mentre aggiungi e migliori i giochi.
+            </p>
+          </div>
         </div>
-        <Link to="/demo" className="dash-btn primary">
+        <Link to="/demo" className="fortune-lab-cta">
           Entra in Demo
         </Link>
       </section>
