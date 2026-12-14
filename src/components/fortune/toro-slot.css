@@ -1,4 +1,4 @@
-/* Fortune Hall only — El Dorado del Toro reel/symbol polish */
+/* El Dorado del Toro — Fortune Hall + Demo Hall */
 
 .toro-premium .glyph-art {
   position: relative;
@@ -135,12 +135,197 @@
   }
 }
 
+/* Vincita piccola: pulse simboli + linee dorate + count-up HUD */
+.toro-premium .reel-cell.is-toro-pulse {
+  animation: toro-win-pulse 0.5s ease-in-out 4;
+  z-index: 2;
+}
+
+.toro-premium .hud-value.win.is-counting {
+  animation: toro-win-count-glow 0.65s ease-out;
+  color: #ffe29a;
+  text-shadow: 0 0 12px rgba(226, 164, 58, 0.75);
+}
+
+.book-reels {
+  position: relative;
+}
+
+.toro-payline-glow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+  overflow: visible;
+}
+
+.toro-payline-glow-stroke {
+  stroke: #f6df9a;
+  stroke-width: 0.12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px rgba(226, 164, 58, 0.95));
+  animation: toro-line-shimmer 1s ease-in-out infinite;
+}
+
+.toro-payline-glow-stroke.soft {
+  stroke: rgba(255, 214, 120, 0.35);
+  stroke-width: 0.28;
+  filter: blur(1.5px);
+  animation: none;
+}
+
+/* BIG / MEGA WIN — overlay non bloccante */
+.toro-win-banner {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.toro-win-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 2, 0, 0.62);
+  animation: toro-veil-in 0.35s ease-out;
+}
+
+.toro-win-confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.toro-win-title-wrap {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  animation: toro-title-zoom 0.85s cubic-bezier(0.16, 0.84, 0.32, 1) both;
+}
+
+.toro-win-banner.kind-mega .toro-win-title-wrap {
+  animation-duration: 1.15s;
+}
+
+.toro-win-kicker {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(255, 226, 154, 0.85);
+}
+
+.toro-win-title {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(2.4rem, 9vw, 4.2rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: #ffe29a;
+  text-shadow:
+    0 0 18px rgba(226, 164, 58, 0.85),
+    0 0 40px rgba(226, 164, 58, 0.45),
+    0 4px 0 #7a4e12;
+}
+
+.toro-win-banner.kind-mega .toro-win-title {
+  font-size: clamp(2.8rem, 11vw, 4.8rem);
+  color: #fff4d0;
+  animation: toro-mega-flicker 0.9s ease-in-out 3;
+}
+
+.toro-win-amount {
+  margin: 0.65rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #f6df9a;
+  text-shadow: 0 0 10px rgba(226, 164, 58, 0.6);
+}
+
+@keyframes toro-win-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.14);
+  }
+}
+
+@keyframes toro-win-count-glow {
+  from {
+    transform: scale(1.18);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes toro-line-shimmer {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes toro-veil-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes toro-title-zoom {
+  from {
+    transform: scale(2.35);
+    opacity: 0;
+    filter: blur(6px);
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes toro-mega-flicker {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  40% {
+    filter: brightness(1.25);
+  }
+  55% {
+    filter: brightness(0.92);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .toro-premium .glyph-art.book,
   .toro-premium .glyph-art.motion-wild,
   .toro-premium .glyph-art.motion-toro,
   .toro-premium:not(.is-spinning) .temple-frame,
-  .toro-premium .reel-column.is-whirling .reel-motion-blur {
+  .toro-premium .reel-column.is-whirling .reel-motion-blur,
+  .toro-premium .reel-cell.is-toro-pulse,
+  .toro-premium .hud-value.win.is-counting,
+  .toro-payline-glow-stroke,
+  .toro-win-title-wrap,
+  .toro-win-banner.kind-mega .toro-win-title,
+  .toro-win-veil {
     animation: none !important;
   }
 

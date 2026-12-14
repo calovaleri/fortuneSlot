@@ -10,6 +10,7 @@ type ReelColumnProps = {
   spinning: boolean
   stopDelayMs: number
   highlightCells: number[]
+  pulseWin?: boolean
   expanded: boolean
   expanding: boolean
   reelIndex: number
@@ -23,6 +24,7 @@ export function ReelColumn({
   spinning,
   stopDelayMs,
   highlightCells,
+  pulseWin = false,
   expanded,
   expanding,
   reelIndex,
@@ -71,6 +73,7 @@ export function ReelColumn({
                   'reel-cell',
                   symbol.kind,
                   highlightCells.includes(row) ? 'is-win' : '',
+                  pulseWin && highlightCells.includes(row) ? 'is-toro-pulse' : '',
                   symbol.kind === 'book' ? 'is-book-pulse' : '',
                   expanded ? 'is-expand-cell' : '',
                 ].join(' ')}

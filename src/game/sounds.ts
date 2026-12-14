@@ -105,3 +105,16 @@ export function playWinChime(enabled: boolean, tier: number) {
     tone(audio, notes[i], 0.18 + tier * 0.02, 'sine', 0.04 + tier * 0.008, i * 0.08)
   }
 }
+
+/** Fanfara MEGA WIN — non blocca il gioco */
+export function playFanfare(enabled: boolean) {
+  if (!enabled) return
+  const audio = getCtx()
+  if (!audio) return
+  const seq = [262, 330, 392, 523, 659, 784, 1046]
+  seq.forEach((freq, i) => {
+    tone(audio, freq, 0.22, 'triangle', 0.05, i * 0.09)
+    tone(audio, freq * 2, 0.16, 'sine', 0.02, i * 0.09 + 0.04)
+  })
+  tone(audio, 1318, 0.55, 'sine', 0.045, 0.7)
+}
