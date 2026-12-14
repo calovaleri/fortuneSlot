@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { useAccount } from '../context/AccountContext'
 import { useCredits } from '../context/CreditsContext'
@@ -53,6 +53,16 @@ function toroWinKind(win: number, stake: number): ToroWinKind | null {
   return 'mega'
 }
 
+function delay(ms: number) {
+  return new Promise<void>((resolve) => {
+    window.setTimeout(resolve, ms)
+  })
+}
+
+function allReels(spinning: boolean) {
+  return Array.from({ length: REEL_COUNT }, () => spinning)
+}
+
 type SlotMachineProps = {
   theme: SlotTheme
 }
@@ -91,7 +101,9 @@ export function SlotMachine({ theme }: SlotMachineProps) {
   const [turbo, setTurbo] = useState(false)
   const [grid, setGrid] = useState<Grid>(() => emptyGrid(theme))
   const [spinning, setSpinning] = useState(false)
+  const [reelSpinning, setReelSpinning] = useState<boolean[]>(() => allReels(false))
   const [stoppedReels, setStoppedReels] = useState<number[]>([])
+  const stopSeqRef = useRef(0)
   const [message, setMessage] = useState('Saldo in euro · non prelevabile')
   const [lastWin, setLastWin] = useState(0)
   const [highlight, setHighlight] = useState<Array<{ reel: number; row: number }>>([])
@@ -126,7 +138,9 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
   useEffect(() => {
     setGrid(emptyGrid(theme))
+    stopSeqRef.current += 1
     setSpinning(false)
+    setReelSpinning(allReels(false))
     setStoppedReels([])
     setLastWin(0)
     setHighlight([])
@@ -165,14 +179,32 @@ export function SlotMachine({ theme }: SlotMachineProps) {
   const displayedWin = useCountUp(lastWin, isToro && toroCountUp, 650)
   const stopDelays = useMemo(
     () =>
-      Array.from({ length: REEL_COUNT }, (_, i) => {
-        if (toroPremium) {
-          // Stop sequenziale con ~200ms di suspense tra i rulli (Fortune Hall)
-          return turboActive ? 160 + i * 140 : 520 + i * 200
+      Array.from({ length: REEL_COUNT }, (_, i) =>
+        turboActive ? 220 + i * 90 : 800 + i * 320,
+      ),
+    [turboActive],
+  )
+
+  /** Stop sequenziale Toro: base 1000ms, poi +250ms per rullo */
+  const runToroSequentialStops = useCallback(
+    async (seq: number) => {
+      const baseMs = turboActive ? 500 : 1000
+      const gapMs = turboActive ? 140 : 250
+      await delay(baseMs)
+      if (stopSeqRef.current !== seq) return
+      for (let i = 0; i < REEL_COUNT; i += 1) {
+        setReelSpinning((prev) => {
+          const next = [...prev]
+          next[i] = false
+          return next
+        })
+        if (i < REEL_COUNT - 1) {
+          await delay(gapMs)
+          if (stopSeqRef.current !== seq) return
         }
-        return turboActive ? 220 + i * 90 : 800 + i * 320
-      }),
-    [turboActive, toroPremium],
+      }
+    },
+    [turboActive],
   )
 
   const clearFxSoon = useCallback(
@@ -399,6 +431,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     if (stoppedReels.length < REEL_COUNT) return
     stopReelLoop()
     setSpinning(false)
+    setReelSpinning(allReels(false))
     finishSpin(pending, pendingEvent)
     setPending(null)
     setPendingEvent(null)
@@ -475,6 +508,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     setToroCountUp(false)
     setToroBanner(null)
     setSpinning(true)
+    setReelSpinning(allReels(true))
     playSpinClick(soundOn)
     playReelStart(soundOn)
     setMessage(
@@ -484,6 +518,11 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           ? 'Respin in corso...'
           : 'I rulli stanno girando...',
     )
+
+    if (theme.id === 'book-of-toro') {
+      const seq = ++stopSeqRef.current
+      void runToroSequentialStops(seq)
+    }
 
     if (outcome.scatterCount >= 2) {
       setFx('scatter')
@@ -506,6 +545,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     canTakeLoss,
     gatesOff,
     soundOn,
+    runToroSequentialStops,
   ])
 
   useEffect(() => {
@@ -622,7 +662,8 @@ export function SlotMachine({ theme }: SlotMachineProps) {
                 key={`${theme.id}-reel-${reelIndex}`}
                 theme={theme}
                 symbols={column}
-                spinning={spinning}
+                spinning={toroPremium ? reelSpinning[reelIndex] : spinning}
+                autoStop={!toroPremium}
                 stopDelayMs={stopDelays[reelIndex]}
                 highlightCells={!spinning ? rows : []}
                 pulseWin={toroPremium && toroPulse && !spinning}

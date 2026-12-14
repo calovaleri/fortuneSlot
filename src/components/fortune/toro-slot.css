@@ -48,8 +48,17 @@
 }
 
 .toro-premium .reel-strip.is-spinning {
-  filter: blur(3px) saturate(1.25) brightness(1.18);
+  filter: blur(4px) saturate(1.25) brightness(1.18);
   animation-duration: 0.12s;
+}
+
+.toro-premium .reel-cell.is-blur-spin {
+  filter: blur(4px);
+}
+
+.toro-premium .reel-column.is-bouncing .reel-strip.is-landing,
+.toro-premium .reel-strip.is-landing {
+  animation: toro-reel-bounce 0.48s cubic-bezier(0.22, 1.55, 0.36, 1) both;
 }
 
 .toro-premium .reel-column.is-whirling .reel-motion-blur {
@@ -132,6 +141,24 @@
   to {
     transform: translateY(40%);
     opacity: 0.7;
+  }
+}
+
+@keyframes toro-reel-bounce {
+  0% {
+    transform: translateY(-14px) scale(1.02);
+    filter: blur(2px);
+  }
+  35% {
+    transform: translateY(7px) scale(0.985);
+    filter: blur(0);
+  }
+  60% {
+    transform: translateY(-4px) scale(1.01);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    filter: blur(0);
   }
 }
 
@@ -530,8 +557,14 @@
   }
 
   .toro-premium .reel-strip.is-spinning,
-  .toro-premium .reel-column.is-whirling .reel-cell {
+  .toro-premium .reel-column.is-whirling .reel-cell,
+  .toro-premium .reel-cell.is-blur-spin {
     filter: none;
+  }
+
+  .toro-premium .reel-strip.is-landing,
+  .toro-premium .reel-column.is-bouncing .reel-strip.is-landing {
+    animation: none !important;
   }
 
   .toro-premium .spin-book.toro-spin,

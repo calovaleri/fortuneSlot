@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { buildStrip } from '../game/engine'
 import { playReelStop } from '../game/sounds'
 import type { SlotSymbol, SlotTheme } from '../game/types'
@@ -7,8 +7,12 @@ import { SymbolGlyph } from './SymbolGlyph'
 type ReelColumnProps = {
   theme: SlotTheme
   symbols: SlotSymbol[]
+  /** Stato isSpinning individuale del rullo */
   spinning: boolean
-  stopDelayMs: number
+  /** Usato solo se autoStop=true (timer interno) */
+  stopDelayMs?: number
+  /** Se false, lo stop è guidato dal parent (spinning → false) */
+  autoStop?: boolean
   highlightCells: number[]
   pulseWin?: boolean
   expanded: boolean
@@ -22,7 +26,8 @@ export function ReelColumn({
   theme,
   symbols,
   spinning,
-  stopDelayMs,
+  stopDelayMs = 800,
+  autoStop = true,
   highlightCells,
   pulseWin = false,
   expanded,
@@ -32,34 +37,52 @@ export function ReelColumn({
   onStopped,
 }: ReelColumnProps) {
   const [phase, setPhase] = useState<'idle' | 'spin' | 'land'>('idle')
+  const wasSpinningRef = useRef(false)
   const blurStrip = useMemo(() => buildStrip(theme, 24), [theme, spinning])
 
+  const landReel = () => {
+    setPhase('land')
+    playReelStop(soundEnabled, reelIndex)
+    onStopped(reelIndex)
+  }
+
   useEffect(() => {
-    if (!spinning) {
-      setPhase('idle')
-      return
+    if (spinning) {
+      wasSpinningRef.current = true
+      setPhase('spin')
+
+      if (!autoStop) return undefined
+
+      const stopTimer = window.setTimeout(() => {
+        wasSpinningRef.current = false
+        landReel()
+      }, stopDelayMs)
+
+      return () => window.clearTimeout(stopTimer)
     }
 
-    setPhase('spin')
-    const stopTimer = window.setTimeout(() => {
-      setPhase('land')
-      playReelStop(soundEnabled, reelIndex)
-      onStopped(reelIndex)
-    }, stopDelayMs)
+    if (wasSpinningRef.current) {
+      wasSpinningRef.current = false
+      landReel()
+      return undefined
+    }
 
-    return () => window.clearTimeout(stopTimer)
-  }, [spinning, stopDelayMs, onStopped, reelIndex, soundEnabled])
+    setPhase('idle')
+    return undefined
+    // landReel closes over latest sound/onStopped; deps cover those
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spinning, stopDelayMs, autoStop, onStopped, reelIndex, soundEnabled])
 
   return (
     <div
-      className={`reel-column ${expanded ? 'is-expanded' : ''} ${expanding ? 'is-expanding' : ''} ${phase === 'spin' ? 'is-whirling' : ''}`}
+      className={`reel-column ${expanded ? 'is-expanded' : ''} ${expanding ? 'is-expanding' : ''} ${phase === 'spin' ? 'is-whirling' : ''} ${phase === 'land' ? 'is-bouncing' : ''}`}
       style={{ '--reel-i': reelIndex } as CSSProperties}
     >
       <div className="reel-window">
         {phase === 'spin' ? (
           <div className="reel-strip is-spinning" aria-hidden="true">
             {[...blurStrip, ...blurStrip].map((symbol, index) => (
-              <div key={`spin-${index}`} className={`reel-cell ${symbol.kind}`}>
+              <div key={`spin-${index}`} className={`reel-cell ${symbol.kind} is-blur-spin`}>
                 <SymbolGlyph symbol={symbol} themeId={theme.id} compact />
               </div>
             ))}
