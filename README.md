@@ -43,6 +43,10 @@ Tutte le **25 slot** usano il percorso premium (sfondo env tematico, neon accent
 24. Stazione Fantasma  
 25. Giardino di Giada  
 
+## Audio slot (placeholder Web Audio)
+
+Le slot non dipendono più da file `.mp3` obbligatori: all’apertura di una sala, `hooks/useSlotAudio.ts` genera in runtime colonne sonore multi-traccia tramite `utils/audioGenerator.ts` (OfflineAudioContext: lead, pad, basso, percussioni, forma intro→tema→variazione→bridge→ritorno). Ogni tema (egizio, giungla, marino, norreno, western, spazio, chicken, …) ha melodia e signature sound distinti (`playSpecial` su scatter / free spin / feature). I path in `public/audio/slots/[slot-id]/ restano disponibili per sostituire in futuro i buffer con asset reali omonimi; i minigiochi continuano a usare `useGameAudio` + WAV statici.
+
 ## Controlli
 
 - Puntata in euro  
