@@ -37,6 +37,7 @@ type Bank = Partial<Record<GameAudioFile, Howl>>
 function baseVol(file: GameAudioFile): number {
   if (file === 'bgm') return BGM_BASE
   if (file === 'spin') return SPIN_BASE
+  if (file === 'special') return 0.85
   return FX_BASE
 }
 
@@ -257,6 +258,8 @@ export function useGameAudio(pathKey: string, enabled = true) {
     play('win-mega')
   }, [play, stop])
   const playGameOver = useCallback(() => play('game-over'), [play])
+  const playSpecial = useCallback(() => play('special'), [play])
+  const playBgm = useCallback(() => play('bgm'), [play])
 
   const setMuted = useCallback((value: boolean | ((prev: boolean) => boolean)) => {
     setMutedState((prev) => {
@@ -292,6 +295,8 @@ export function useGameAudio(pathKey: string, enabled = true) {
     setVolume,
     toggleMute,
     playClick,
+    playBgm,
+    playSpecial,
     playSpin,
     stopSpin,
     playReelStop,

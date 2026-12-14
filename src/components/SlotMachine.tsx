@@ -108,6 +108,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     playWinSmall,
     playWinBig,
     playWinMega,
+    playSpecial,
   } = useSlotAudio(theme.id, soundOn)
   const BET_KEY = 'fortune-hall-last-bet-v1'
   const [bet, setBet] = useState(() => {
@@ -442,15 +443,19 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
         if (sideEvent?.id === 'mystery_merge') {
           showEventFx('Mistero!')
+          playSpecial()
         }
         if (sideEvent?.id === 'sticky_wilds') {
           showEventFx(`Wild ×${sideEvent.count}`)
+          playSpecial()
         }
         if (sideEvent?.id === 'mirror_reels') {
           showEventFx('Specchio!')
+          playSpecial()
         }
 
         if (outcome.freeSpinsTriggered > 0) {
+          playSpecial()
           const special = chooseExpandingSymbol(theme)
           setExpandingSymbol(special)
           setTurbo(false)
@@ -498,6 +503,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
       playWinMega,
       playWinBig,
       playWinSmall,
+      playSpecial,
     ],
   )
 
@@ -612,6 +618,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
     if (outcome.scatterCount >= 2) {
       setFx('scatter')
+      playSpecial()
       clearFxSoon(900)
     }
   }, [
@@ -636,6 +643,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     isPremium,
     playClick,
     playSpin,
+    playSpecial,
   ])
 
   useEffect(() => {

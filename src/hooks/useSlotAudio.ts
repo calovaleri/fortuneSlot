@@ -1,6 +1,9 @@
 import { useGameAudio } from './useGameAudio'
 
-/** Wrapper slot: stessa API, path sotto /audio/slots/[slotId] */
+/**
+ * Audio dedicato per slot: BGM lunga tematica + signature `special`
+ * (scatter / free spins / feature). Path: /audio/slots/[slotId]/
+ */
 export function useSlotAudio(slotId: string, enabled = true) {
   return useGameAudio(slotId, enabled)
 }

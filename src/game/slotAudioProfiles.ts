@@ -52,9 +52,14 @@ export const MINIGAME_AUDIO_PROFILE: Record<string, SlotAudioProfile> = {
   'ali-doro': 'aviator',
 }
 
-/** File audio per slot e minigiochi (path .wav generati; sostituibili con .mp3 reali) */
+/**
+ * File audio per slot (e minigiochi).
+ * special = signature sound (scatter / free spins / feature).
+ * Path .wav generati; sostituibili con .mp3 reali omonimi.
+ */
 export const GAME_AUDIO_FILES = [
   'bgm',
+  'special',
   'spin',
   'reel-stop',
   'win-small',
