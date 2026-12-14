@@ -74,26 +74,6 @@ export function BetControl({
     bump(value - step)
   }
 
-  function setHalf() {
-    if (disabled) return
-    bump(value / 2)
-  }
-
-  function setDouble() {
-    if (disabled) return
-    bump(value * 2)
-  }
-
-  function setMin() {
-    if (disabled) return
-    bump(min)
-  }
-
-  function setMaxBet() {
-    if (disabled) return
-    bump(effectiveMax)
-  }
-
   function commitDraft() {
     const parsed = Number(String(draft).replace(',', '.'))
     bump(parsed)
@@ -170,21 +150,6 @@ export function BetControl({
           aria-label="Aumenta puntata"
         >
           <Plus size={22} strokeWidth={2.5} aria-hidden />
-        </button>
-      </div>
-
-      <div className="bet-quick-row" role="group" aria-label="Puntate rapide">
-        <button type="button" className="bet-quick" disabled={disabled || atMin} onClick={setMin}>
-          MIN
-        </button>
-        <button type="button" className="bet-quick" disabled={disabled || atMin} onClick={setHalf}>
-          ½
-        </button>
-        <button type="button" className="bet-quick" disabled={disabled || atMax} onClick={setDouble}>
-          ×2
-        </button>
-        <button type="button" className="bet-quick" disabled={disabled || atMax} onClick={setMaxBet}>
-          MAX
         </button>
       </div>
     </div>

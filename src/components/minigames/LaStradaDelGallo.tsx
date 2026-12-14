@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Minus, Plus, Volume2, VolumeX } from 'lucide-react'
+import { Minus, Plus } from 'lucide-react'
 import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -11,10 +11,9 @@ import {
   type MiniHistoryItem,
 } from '../../data/minigames'
 import { formatEuro } from '../../game/money'
-import { useGameAudio } from '../../hooks/useGameAudio'
 import { useMiniGameBalance } from '../../hooks/useMiniGameBalance'
 import { CountUp } from './CountUp'
-import { haptic, screenShake } from './miniSounds'
+import { screenShake } from './miniSounds'
 
 const LANES = GALLO_STEPS.length
 const VEHICLE_COLORS = ['#ef4444', '#3b82f6', '#eab308', '#a855f7', '#22c55e', '#f97316']
@@ -109,7 +108,6 @@ function DustBurst({ x, y }: { x: string; y: string }) {
 export function LaStradaDelGallo() {
   const meta = getMiniGame('strada-del-gallo')!
   const { balance, takeBet, creditWin, refill, demoMode, setDemoMode } = useMiniGameBalance()
-  const audio = useGameAudio('minigames/strada-del-gallo')
   const [bet, setBet] = useState(1)
   const [active, setActive] = useState(false)
   const [step, setStep] = useState(0)
@@ -146,15 +144,12 @@ export function LaStradaDelGallo() {
   }, [step])
 
   function bumpBet(next: number) {
-    audio.playClick()
     setBet(clampBet(next, Math.max(balance, bet)))
   }
 
   function start() {
     if (active) return
     if (!takeBet(bet)) return
-    audio.playClick()
-    audio.playSpin()
     setActive(true)
     setStep(0)
     setBust(false)
@@ -165,8 +160,6 @@ export function LaStradaDelGallo() {
 
   function advance() {
     if (!active || bust || step >= GALLO_STEPS.length || passing) return
-    audio.playClick()
-    audio.playSpin()
     setPassing(true)
     setDust(true)
     window.setTimeout(() => setDust(false), 520)
@@ -184,14 +177,11 @@ export function LaStradaDelGallo() {
     const hit = Math.random() < hitChance
 
     window.setTimeout(() => {
-      audio.stopSpin()
       if (hit) {
         setBust(true)
         setActive(false)
         setFlash(true)
         setShake(true)
-        audio.playGameOver()
-        haptic([40, 50, 60])
         screenShake(stageRef.current, 520)
         setHistory((h) =>
           [
@@ -211,7 +201,6 @@ export function LaStradaDelGallo() {
       setStep((s) => s + 1)
       setPassing(false)
       setTraffic(null)
-      audio.playReelStop()
     }, 520)
   }
 
@@ -219,10 +208,6 @@ export function LaStradaDelGallo() {
     if (!active || bust || step === 0) return
     const win = Number((bet * mult).toFixed(2))
     creditWin(win)
-    audio.playClick()
-    if (mult >= 5) audio.playWinMega()
-    else if (mult >= 2) audio.playWinBig()
-    else audio.playWinSmall()
     if (mult >= 5) screenShake(stageRef.current, 360)
     setCelebrate(true)
     setActive(false)
@@ -256,26 +241,6 @@ export function LaStradaDelGallo() {
         <Link to="/mini-giochi" className="mg-back">
           ← Mini-Giochi
         </Link>
-        <div className="slot-audio-bar cr-audio">
-          <button
-            type="button"
-            className="slot-audio-mute"
-            aria-label={audio.muted ? 'Attiva audio' : 'Disattiva audio'}
-            onClick={() => audio.toggleMute()}
-          >
-            {audio.muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-          </button>
-          <input
-            className="slot-audio-vol"
-            type="range"
-            min={0}
-            max={1}
-            step={0.05}
-            value={audio.volume}
-            aria-label="Volume"
-            onChange={(e) => audio.setVolume(Number(e.target.value))}
-          />
-        </div>
       </header>
 
       <div className="cr-layout">
@@ -320,24 +285,6 @@ export function LaStradaDelGallo() {
                 aria-label="Aumenta"
               >
                 <Plus size={18} />
-              </button>
-            </div>
-            <div className="cr-quick">
-              <button type="button" disabled={active} onClick={() => bumpBet(MINI_MIN_BET)}>
-                MIN
-              </button>
-              <button type="button" disabled={active} onClick={() => bumpBet(bet / 2)}>
-                ½
-              </button>
-              <button type="button" disabled={active} onClick={() => bumpBet(bet * 2)}>
-                ×2
-              </button>
-              <button
-                type="button"
-                disabled={active}
-                onClick={() => bumpBet(Math.min(balance, MINI_MAX_BET))}
-              >
-                MAX
               </button>
             </div>
           </div>

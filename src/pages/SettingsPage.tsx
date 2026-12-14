@@ -10,7 +10,7 @@ export function SettingsPage() {
       <main className="page-main rise-in">
         <p className="auth-kicker">Preferenze</p>
         <h1>Impostazioni</h1>
-        <p className="auth-lead">Lingua, audio e opzioni di interfaccia.</p>
+        <p className="auth-lead">Lingua e opzioni di interfaccia.</p>
 
         <div className="settings-list">
           <label className="settings-row">
@@ -27,18 +27,6 @@ export function SettingsPage() {
               <option value="it">Italiano</option>
               <option value="en">English</option>
             </select>
-          </label>
-
-          <label className="settings-row">
-            <span>
-              <strong>Suoni</strong>
-              <em>Effetti di gioco (demo)</em>
-            </span>
-            <input
-              type="checkbox"
-              checked={settings.sound}
-              onChange={(e) => updateSettings({ sound: e.target.checked })}
-            />
           </label>
 
           <label className="settings-row">

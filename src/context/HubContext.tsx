@@ -110,7 +110,7 @@ const DEFAULT_LIMITS: PlayLimits = {
 
 const DEFAULT_SETTINGS: AppSettings = {
   language: 'it',
-  sound: true,
+  sound: false,
   reduceMotion: false,
   emailAlerts: true,
 }

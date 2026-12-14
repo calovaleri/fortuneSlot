@@ -1,4 +1,3 @@
-import { Volume2, VolumeX } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
   MINI_MAX_BET,
@@ -6,7 +5,6 @@ import {
   type MiniGameMeta,
   type MiniHistoryItem,
 } from '../../data/minigames'
-import { useGameAudio } from '../../hooks/useGameAudio'
 import { CountUp } from './CountUp'
 
 type MiniGameShellProps = {
@@ -43,20 +41,6 @@ export function MiniGameShell({
   actions,
   betDisabled,
 }: MiniGameShellProps) {
-  const audio = useGameAudio(`minigames/${meta.id}`)
-  const setHalf = () => {
-    audio.playClick()
-    onBetChange(clampBet(bet / 2))
-  }
-  const setDouble = () => {
-    audio.playClick()
-    onBetChange(clampBet(Math.min(balance, bet * 2)))
-  }
-  const setMax = () => {
-    audio.playClick()
-    onBetChange(clampBet(Math.min(balance, MINI_MAX_BET)))
-  }
-
   return (
     <div
       className="mg-play"
@@ -71,26 +55,6 @@ export function MiniGameShell({
         <Link to="/mini-giochi" className="mg-back">
           ← Mini-Giochi
         </Link>
-        <div className="slot-audio-bar" style={{ margin: 0 }}>
-          <button
-            type="button"
-            className="slot-audio-mute"
-            aria-label={audio.muted ? 'Attiva audio' : 'Disattiva audio'}
-            onClick={() => audio.toggleMute()}
-          >
-            {audio.muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-          </button>
-          <input
-            className="slot-audio-vol"
-            type="range"
-            min={0}
-            max={1}
-            step={0.05}
-            value={audio.volume}
-            aria-label="Volume"
-            onChange={(e) => audio.setVolume(Number(e.target.value))}
-          />
-        </div>
         <div className="mg-play-balance mg-balance-pill">
           <span>{demoMode ? 'Saldo mini (demo)' : 'Saldo mini'}</span>
           <strong>
@@ -126,15 +90,6 @@ export function MiniGameShell({
                 value={bet}
                 onChange={(e) => onBetChange(clampBet(Number(e.target.value)))}
               />
-              <button type="button" className="mg-chip" disabled={betDisabled} onClick={setHalf}>
-                ½
-              </button>
-              <button type="button" className="mg-chip" disabled={betDisabled} onClick={setDouble}>
-                ×2
-              </button>
-              <button type="button" className="mg-chip" disabled={betDisabled} onClick={setMax}>
-                MAX
-              </button>
             </div>
           </div>
 
