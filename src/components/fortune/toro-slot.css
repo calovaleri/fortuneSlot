@@ -162,10 +162,14 @@
   }
 }
 
-/* Vincita piccola: pulse simboli + linee dorate + count-up HUD */
+/* Vincita normale: pulse 1.5s (scale 1 → 1.1 → 1) + bagliore dorato */
 .toro-premium .reel-cell.is-toro-pulse {
-  animation: toro-win-pulse 0.5s ease-in-out 4;
+  animation: toro-win-pulse 0.5s ease-in-out 3;
   z-index: 2;
+  box-shadow:
+    0 0 12px rgba(226, 164, 58, 0.75),
+    0 0 24px rgba(226, 164, 58, 0.4),
+    inset 0 0 10px rgba(255, 226, 154, 0.25);
 }
 
 .toro-premium .hud-value.win.is-counting {
@@ -202,7 +206,8 @@
   animation: none;
 }
 
-/* BIG / MEGA WIN — overlay non bloccante */
+/* BIG / MEGA WIN — overlay (GIRA bloccato dal parent fino a onComplete) */
+.toro-win-overlay,
 .toro-win-banner {
   position: absolute;
   inset: 0;
@@ -215,11 +220,21 @@
   overflow: hidden;
 }
 
+.toro-win-overlay-veil,
 .toro-win-veil {
   position: absolute;
   inset: 0;
-  background: rgba(4, 2, 0, 0.62);
-  animation: toro-veil-in 0.35s ease-out;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.toro-win-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  pointer-events: none;
+  z-index: 3;
 }
 
 .toro-win-confetti {
@@ -247,7 +262,7 @@
 .toro-win-title {
   margin: 0;
   font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(2.4rem, 9vw, 4.2rem);
+  font-size: clamp(2.8rem, 12vw, 4.5rem);
   font-weight: 900;
   letter-spacing: 0.06em;
   line-height: 1;
@@ -258,9 +273,22 @@
     0 4px 0 #7a4e12;
 }
 
+.toro-win-title.is-mega,
+.toro-win-overlay.kind-mega .toro-win-title,
 .toro-win-banner.kind-mega .toro-win-title {
-  font-size: clamp(2.8rem, 11vw, 4.8rem);
+  font-size: clamp(3rem, 13vw, 5rem);
   color: #fff4d0;
+  text-shadow:
+    0 0 22px rgba(255, 244, 208, 0.95),
+    0 0 48px rgba(226, 164, 58, 0.7),
+    0 4px 0 #7a4e12;
+}
+
+.toro-win-mult {
+  margin: 0.35rem 0 0;
+  font-size: 0.95rem;
+  letter-spacing: 0.18em;
+  color: rgba(255, 226, 154, 0.8);
 }
 
 .toro-win-amount {
@@ -277,7 +305,7 @@
     transform: scale(1);
   }
   50% {
-    transform: scale(1.14);
+    transform: scale(1.1);
   }
 }
 

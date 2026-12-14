@@ -20,9 +20,7 @@ import {
 } from '../game/events'
 import { formatEuro } from '../game/money'
 import {
-  playBigWinFanfare,
   playCoinDrop,
-  playFanfare,
   playReelStart,
   playSpinClick,
   playWinChime,
@@ -38,20 +36,15 @@ import { SlotFX } from './SlotFX'
 import { SymbolGlyph } from './SymbolGlyph'
 import { EventIcon } from './toro/EventIcon'
 import { PaylineGlow } from './toro/PaylineGlow'
-import { ToroWinBanner } from './toro/ToroWinBanner'
 import { ToroWinValue } from './toro/ToroWinValue'
 import { useCountUp } from './toro/useCountUp'
+import {
+  getProgressiveWinTier,
+  winCountUpMs,
+  WinOverlay,
+  type ProgressiveWinTier,
+} from './toro/WinOverlay'
 import { WinSpectacle } from './WinSpectacle'
-
-type ToroWinKind = 'small' | 'medium' | 'mega'
-
-function toroWinKind(win: number, stake: number): ToroWinKind | null {
-  if (win <= 0 || stake <= 0) return null
-  const mult = win / stake
-  if (mult < 5) return 'small'
-  if (mult <= 20) return 'medium'
-  return 'mega'
-}
 
 function delay(ms: number) {
   return new Promise<void>((resolve) => {
@@ -127,7 +120,9 @@ export function SlotMachine({ theme }: SlotMachineProps) {
   const [toroLines, setToroLines] = useState<SpinOutcome['lineWins']>([])
   const [toroPulse, setToroPulse] = useState(false)
   const [toroCountUp, setToroCountUp] = useState(false)
-  const [toroBanner, setToroBanner] = useState<{ kind: 'big' | 'mega'; amount: number } | null>(
+  const [toroCountMs, setToroCountMs] = useState(700)
+  const [winFxLock, setWinFxLock] = useState(false)
+  const [toroWinFx, setToroWinFx] = useState<{ winAmount: number; betAmount: number } | null>(
     null,
   )
 
@@ -159,7 +154,9 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     setToroLines([])
     setToroPulse(false)
     setToroCountUp(false)
-    setToroBanner(null)
+    setToroCountMs(700)
+    setWinFxLock(false)
+    setToroWinFx(null)
     stopReelLoop()
     setMessage(
       isDemo
@@ -176,7 +173,14 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
   const isToro = theme.id === 'book-of-toro'
   const toroPremium = isToro
-  const displayedWin = useCountUp(lastWin, isToro && toroCountUp, 650)
+  const displayedWin = useCountUp(lastWin, isToro && toroCountUp, toroCountMs)
+
+  const clearToroWinFx = useCallback(() => {
+    setWinFxLock(false)
+    setToroWinFx(null)
+    setToroPulse(false)
+    setToroCountUp(false)
+  }, [])
   const stopDelays = useMemo(
     () =>
       Array.from({ length: REEL_COUNT }, (_, i) =>
@@ -285,36 +289,36 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
         if (win > 0) {
           setCredits((value) => value + win)
-          const toroKind = isToro ? toroWinKind(win, bet) : null
+          const toroKind: ProgressiveWinTier | null = isToro
+            ? getProgressiveWinTier(win, bet)
+            : null
 
           if (toroKind) {
-            const countMs = 650
+            const countMs = winCountUpMs(toroKind)
             setToroLines(outcome.lineWins)
             setToroPulse(true)
             setToroCountUp(true)
-            window.setTimeout(() => setToroPulse(false), 2000)
-            // FX dedicati Toro (pulse/banner) — evita il popup SlotFX sopra la puntata
+            setToroCountMs(countMs)
+            setWinFxLock(true)
+            setToroWinFx({ winAmount: win, betAmount: bet })
+            window.setTimeout(() => setToroPulse(false), 1500)
+            // FX dedicati Toro (pulse / WinOverlay) — evita il popup SlotFX sopra la puntata
             setFx('none')
             setFxAmount(win)
-            playWinChime(soundOn, toroKind === 'mega' ? 5 : toroKind === 'medium' ? 3 : 1)
+            playWinChime(soundOn, toroKind === 'mega' ? 5 : toroKind === 'big' ? 3 : 1)
             playCoinDrop(soundOn, countMs)
-            vibrateWin(toroKind)
+            vibrateWin(toroKind === 'normal' ? 'small' : toroKind === 'big' ? 'medium' : 'mega')
             setSpectacle(null)
 
-            if (toroKind === 'medium') {
-              setToroBanner({ kind: 'big', amount: win })
-              playBigWinFanfare(soundOn)
+            if (toroKind === 'big') {
               setMessage(`BIG WIN! +${formatEuro(win)}`)
             } else if (toroKind === 'mega') {
-              setToroBanner({ kind: 'mega', amount: win })
-              playFanfare(soundOn)
               setMessage(`MEGA WIN! +${formatEuro(win)}`)
             } else {
-              setToroBanner(null)
               setMessage(`Vincita: +${formatEuro(win)}`)
             }
 
-            if (toroKind !== 'small' && !gatesOff) {
+            if (toroKind !== 'normal' && !gatesOff) {
               pushNotification({
                 title: toroKind === 'mega' ? 'Mega win' : 'Big win',
                 body: `${theme.name}: +${formatEuro(win)}`,
@@ -444,7 +448,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
   }, [])
 
   const spin = useCallback(() => {
-    if (spinning) return
+    if (spinning || winFxLock) return
     const inFeature = freeSpins > 0
     const inGratis = autoSpinLeft > 0 && freeSpins <= 0
     const freePlay = inFeature || inGratis
@@ -506,7 +510,8 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     setToroLines([])
     setToroPulse(false)
     setToroCountUp(false)
-    setToroBanner(null)
+    setToroWinFx(null)
+    setWinFxLock(false)
     setSpinning(true)
     setReelSpinning(allReels(true))
     playSpinClick(soundOn)
@@ -530,6 +535,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     }
   }, [
     spinning,
+    winFxLock,
     freeSpins,
     autoSpinLeft,
     credits,
@@ -549,13 +555,14 @@ export function SlotMachine({ theme }: SlotMachineProps) {
   ])
 
   useEffect(() => {
-    if (spinning || autoSpinLeft <= 0) return
+    if (spinning || winFxLock || autoSpinLeft <= 0) return
     if (!gatesOff && !canPlay && freeSpins <= 0) return
     if (!gatesOff && sessionExpired && freeSpins <= 0) return
     const t = window.setTimeout(() => spin(), turboActive ? 450 : 1400)
     return () => window.clearTimeout(t)
   }, [
     spinning,
+    winFxLock,
     autoSpinLeft,
     spin,
     lastWin,
@@ -569,6 +576,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
   const canSpin =
     !spinning &&
+    !winFxLock &&
     (freeSpins > 0 ||
       autoSpinLeft > 0 ||
       (credits >= bet &&
@@ -591,7 +599,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
       }
     >
       <SlotFX
-        mode={spectacle || toroBanner ? 'none' : fx}
+        mode={spectacle || winFxLock ? 'none' : fx}
         themeId={theme.id}
         expandingSymbol={expandingSymbol}
         amount={fxAmount}
@@ -605,12 +613,13 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           salt={spectacle.salt}
         />
       ) : null}
-      {toroBanner ? (
-        <ToroWinBanner
-          kind={toroBanner.kind}
-          amount={toroBanner.amount}
-          durationMs={toroBanner.kind === 'mega' ? 5000 : 3000}
-          onDone={() => setToroBanner(null)}
+      {isToro && toroWinFx ? (
+        <WinOverlay
+          winAmount={toroWinFx.winAmount}
+          betAmount={toroWinFx.betAmount}
+          active={winFxLock}
+          soundEnabled={soundOn}
+          onComplete={clearToroWinFx}
         />
       ) : null}
 
@@ -717,11 +726,11 @@ export function SlotMachine({ theme }: SlotMachineProps) {
       <div className="action-row">
         <button
           type="button"
-          className={`spin-book${toroPremium ? ' toro-spin' : ''}${spinning ? ' is-spinning' : ''}`}
+          className={`spin-book${toroPremium ? ' toro-spin' : ''}${spinning || winFxLock ? ' is-spinning' : ''}`}
           disabled={!canSpin}
           onClick={spin}
         >
-          {spinning ? 'Stop' : freeSpins > 0 ? 'Free spin' : 'Gira'}
+          {spinning ? 'Stop' : winFxLock ? '…' : freeSpins > 0 ? 'Free spin' : 'Gira'}
         </button>
         <button
           type="button"
