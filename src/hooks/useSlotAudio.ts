@@ -357,8 +357,15 @@ export function useSlotAudio(slotId: string, enabled = true) {
   }, [])
 
   const toggleMute = useCallback(() => {
-    setMuted((m) => !m)
-  }, [setMuted])
+    setMuted((m) => {
+      const next = !m
+      if (!next) {
+        // Resume AudioContext on the mute-button gesture (autoplay policy).
+        void ensureRunning().then(() => startBgm())
+      }
+      return next
+    })
+  }, [setMuted, ensureRunning, startBgm])
 
   return {
     ready,
