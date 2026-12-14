@@ -126,12 +126,18 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     if (inBonus && turbo) setTurbo(false)
   }, [inBonus, turbo])
 
+  const isToro = theme.id === 'book-of-toro'
+  const toroPremium = isToro && !isDemo
   const stopDelays = useMemo(
     () =>
-      Array.from({ length: REEL_COUNT }, (_, i) =>
-        turboActive ? 220 + i * 90 : 800 + i * 320,
-      ),
-    [turboActive],
+      Array.from({ length: REEL_COUNT }, (_, i) => {
+        if (toroPremium) {
+          // Stop sequenziale con ~200ms di suspense tra i rulli (Fortune Hall)
+          return turboActive ? 160 + i * 140 : 520 + i * 200
+        }
+        return turboActive ? 220 + i * 90 : 800 + i * 320
+      }),
+    [turboActive, toroPremium],
   )
 
   const clearFxSoon = useCallback(
@@ -455,7 +461,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
   return (
     <div
-      className={`slot-shell book-shell temple-shell frame-${frame} ${freeSpins > 0 ? 'in-freespins' : ''}`}
+      className={`slot-shell book-shell temple-shell frame-${frame}${freeSpins > 0 ? ' in-freespins' : ''}${toroPremium ? ' toro-premium' : ''}${spinning ? ' is-spinning' : ''}`}
       style={
         {
           '--slot-accent': theme.accent,

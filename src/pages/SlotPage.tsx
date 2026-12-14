@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { FortuneNav } from '../components/fortune/FortuneNav'
+import '../components/fortune/toro-slot.css'
 import { SlotMachine } from '../components/SlotMachine'
 import { getTheme } from '../game/themes'
 
