@@ -1,0 +1,134 @@
+/* Lobby selection layout — quieter chrome */
+
+.lobby-select {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.5rem 1rem 2rem;
+  display: grid;
+  gap: 1.35rem;
+}
+
+.lobby-lab-slim {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid rgba(226, 184, 74, 0.18);
+  border-bottom: 1px solid rgba(226, 184, 74, 0.18);
+}
+
+.lobby-lab-slim p {
+  margin: 0;
+  font-family: var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-size: 0.85rem;
+}
+
+.lobby-lab-slim span {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: #9cb5a7;
+}
+
+.lobby-lab-slim a {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
+  border: 1px solid rgba(226, 184, 74, 0.35);
+  color: var(--gold-soft);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lobby-gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid rgba(226, 184, 74, 0.28);
+  background: rgba(0, 0, 0, 0.22);
+  color: #d7e6dc;
+}
+
+.lobby-gate > svg {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.lobby-gate-copy {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.lobby-gate-copy strong {
+  display: block;
+  font-family: var(--font-display);
+  letter-spacing: 0.06em;
+  color: var(--gold-soft);
+  font-size: 0.95rem;
+}
+
+.lobby-gate-copy p {
+  margin: 0.25rem 0 0.45rem;
+  font-size: 0.85rem;
+  color: #9cb5a7;
+  line-height: 1.4;
+}
+
+.lobby-gate-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.lobby-gate-links a {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c5d5cb;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.lobby-gate-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--gold);
+  background: linear-gradient(180deg, #f0d27a, var(--gold));
+  color: #120a04;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lobby-library {
+  padding-top: 0.35rem;
+}
+
+@media (max-width: 640px) {
+  .lobby-select {
+    padding-inline: 0.85rem;
+    gap: 1.1rem;
+  }
+
+  .lobby-lab-slim {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

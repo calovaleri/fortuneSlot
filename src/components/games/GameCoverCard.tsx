@@ -1,5 +1,4 @@
 import { Heart } from 'lucide-react'
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { CatalogGame } from '../../game/catalog'
 import './game-library.css'
@@ -11,22 +10,8 @@ type GameCoverCardProps = {
 }
 
 export function GameCoverCard({ game, favorite, onToggleFavorite }: GameCoverCardProps) {
-  const [pressed, setPressed] = useState(false)
-
   return (
-    <Link
-      to={game.to}
-      className={`game-cover-card${pressed ? ' is-pressed' : ''}`}
-      onClick={(event) => {
-        // Tap on mobile: first tap reveals meta/play; second follows link if already pressed.
-        const coarse = window.matchMedia('(hover: none)').matches
-        if (coarse && !pressed) {
-          event.preventDefault()
-          setPressed(true)
-        }
-      }}
-      onBlur={() => setPressed(false)}
-    >
+    <Link to={game.to} className="game-cover-card">
       <div className="game-cover-media">
         <img src={game.image} alt="" loading="lazy" decoding="async" />
         <div className="game-cover-shade" />
@@ -51,7 +36,6 @@ export function GameCoverCard({ game, favorite, onToggleFavorite }: GameCoverCar
       </div>
       <div className="game-cover-body">
         <h2>{game.title}</h2>
-        <p className="game-cover-meta">{game.blurb}</p>
         <span className="game-cover-play">Gioca</span>
       </div>
     </Link>

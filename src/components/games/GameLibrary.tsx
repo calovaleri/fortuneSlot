@@ -16,37 +16,48 @@ import './game-library.css'
 type ViewTab = 'all' | 'favorites'
 
 type GameLibraryProps = {
-  /** Preselect category filter */
   defaultKind?: CatalogKind | 'all'
   title?: string
+}
+
+type FilterState = {
+  kind: CatalogKind | 'all'
+  provider: string | 'all'
+  sort: CatalogSort
 }
 
 export function GameLibrary({ defaultKind = 'all', title }: GameLibraryProps) {
   const { favorites, recents, isFavorite, toggleFavorite } = useGameLibrary()
   const [query, setQuery] = useState('')
-  const [kind, setKind] = useState<CatalogKind | 'all'>(defaultKind)
-  const [provider, setProvider] = useState<string | 'all'>('all')
-  const [sort, setSort] = useState<CatalogSort>('popular')
   const [tab, setTab] = useState<ViewTab>('all')
-  const [sheetOpen, setSheetOpen] = useState(false)
+  const [panelOpen, setPanelOpen] = useState(false)
+  const [applied, setApplied] = useState<FilterState>({
+    kind: defaultKind,
+    provider: 'all',
+    sort: 'popular',
+  })
+  const [draft, setDraft] = useState<FilterState>(applied)
 
   useEffect(() => {
-    setKind(defaultKind)
+    const next = { kind: defaultKind, provider: 'all' as const, sort: 'popular' as const }
+    setApplied(next)
+    setDraft(next)
   }, [defaultKind])
 
   useEffect(() => {
-    if (!sheetOpen) return
+    if (!panelOpen) return
+    setDraft(applied)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setSheetOpen(false)
+      if (event.key === 'Escape') setPanelOpen(false)
     }
     document.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = prev
       document.removeEventListener('keydown', onKey)
     }
-  }, [sheetOpen])
+  }, [panelOpen, applied])
 
   const recentGames = useMemo(
     () => recents.map((id) => getCatalogGame(id)).filter(Boolean),
@@ -58,115 +69,119 @@ export function GameLibrary({ defaultKind = 'all', title }: GameLibraryProps) {
       filterCatalog({
         games: CATALOG_GAMES,
         query,
-        kind,
-        provider,
-        sort,
+        kind: applied.kind,
+        provider: applied.provider,
+        sort: applied.sort,
         onlyIds: tab === 'favorites' ? favorites : null,
       }),
-    [query, kind, provider, sort, tab, favorites],
+    [query, applied, tab, favorites],
   )
 
-  const activeChips = [
-    kind !== 'all'
-      ? {
-          key: 'kind',
-          label: kind === 'slot' ? 'Slot' : 'Mini-Giochi',
-          clear: () => setKind('all'),
-        }
-      : null,
-    provider !== 'all'
-      ? { key: 'provider', label: provider, clear: () => setProvider('all') }
-      : null,
-    sort !== 'popular'
-      ? {
-          key: 'sort',
-          label: sort === 'new' ? 'Nuovi' : 'A-Z',
-          clear: () => setSort('popular'),
-        }
-      : null,
-    query.trim()
-      ? { key: 'query', label: `“${query.trim()}”`, clear: () => setQuery('') }
-      : null,
-  ].filter(Boolean) as { key: string; label: string; clear: () => void }[]
+  const activeFilterCount =
+    Number(applied.kind !== 'all' && applied.kind !== defaultKind) +
+    Number(applied.provider !== 'all') +
+    Number(applied.sort !== 'popular')
 
-  const filterControls = (
-    <>
-      <div className="game-filters-row">
-        <span>Categorie</span>
-        {(
-          [
-            ['all', 'Tutti'],
-            ['slot', 'Slot'],
-            ['mini', 'Mini-Giochi'],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            className={`game-chip${kind === id ? ' is-active' : ''}`}
-            onClick={() => setKind(id)}
-          >
-            {label}
-          </button>
-        ))}
+  const applyFilters = () => {
+    setApplied(draft)
+    setPanelOpen(false)
+  }
+
+  const resetFilters = () => {
+    const next: FilterState = { kind: defaultKind, provider: 'all', sort: 'popular' }
+    setDraft(next)
+    setApplied(next)
+    setPanelOpen(false)
+  }
+
+  const filterPanel = (
+    <div className="game-filter-panel">
+      <div className="game-filter-section">
+        <h4>Categorie</h4>
+        <div className="game-filters-row">
+          {(
+            [
+              ['all', 'Tutti'],
+              ['slot', 'Slot'],
+              ['mini', 'Mini-Giochi'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={`game-chip${draft.kind === id ? ' is-active' : ''}`}
+              onClick={() => setDraft((d) => ({ ...d, kind: id }))}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="game-filters-row">
-        <span>Provider</span>
-        <button
-          type="button"
-          className={`game-chip${provider === 'all' ? ' is-active' : ''}`}
-          onClick={() => setProvider('all')}
-        >
-          Tutti
+      <div className="game-filter-section">
+        <h4>Provider</h4>
+        <div className="game-filters-row">
+          <button
+            type="button"
+            className={`game-chip${draft.provider === 'all' ? ' is-active' : ''}`}
+            onClick={() => setDraft((d) => ({ ...d, provider: 'all' }))}
+          >
+            Tutti
+          </button>
+          {CATALOG_PROVIDERS.map((name) => (
+            <button
+              key={name}
+              type="button"
+              className={`game-chip${draft.provider === name ? ' is-active' : ''}`}
+              onClick={() => setDraft((d) => ({ ...d, provider: name }))}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="game-filter-section">
+        <h4>Ordine</h4>
+        <div className="game-filters-row">
+          {(
+            [
+              ['popular', 'Popolari'],
+              ['new', 'Nuovi'],
+              ['az', 'A-Z'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={`game-chip${draft.sort === id ? ' is-active' : ''}`}
+              onClick={() => setDraft((d) => ({ ...d, sort: id }))}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="game-filter-actions">
+        <button type="button" className="game-filter-reset" onClick={resetFilters}>
+          Reimposta
         </button>
-        {CATALOG_PROVIDERS.map((name) => (
-          <button
-            key={name}
-            type="button"
-            className={`game-chip${provider === name ? ' is-active' : ''}`}
-            onClick={() => setProvider(name)}
-          >
-            {name}
-          </button>
-        ))}
+        <button type="button" className="game-filter-apply" onClick={applyFilters}>
+          Applica
+        </button>
       </div>
-
-      <div className="game-filters-row">
-        <span>Ordine</span>
-        {(
-          [
-            ['popular', 'Popolari'],
-            ['new', 'Nuovi'],
-            ['az', 'A-Z'],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            className={`game-chip${sort === id ? ' is-active' : ''}`}
-            onClick={() => setSort(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-    </>
+    </div>
   )
 
   return (
     <section className="game-library" aria-label={title ?? 'Elenco giochi'}>
-      {title ? (
-        <div className="game-rail-head">
-          <h3>{title}</h3>
-        </div>
-      ) : null}
+      {title ? <h2 className="game-library-title">{title}</h2> : null}
 
       {recentGames.length > 0 ? (
         <div className="game-rail">
           <div className="game-rail-head">
             <h3>Continua a giocare</h3>
-            <span>{recentGames.length} recenti</span>
           </div>
           <div className="game-rail-track">
             {recentGames.map((game) =>
@@ -182,6 +197,33 @@ export function GameLibrary({ defaultKind = 'all', title }: GameLibraryProps) {
           </div>
         </div>
       ) : null}
+
+      <div className="game-toolbar">
+        <label className="game-library-search">
+          <Search size={18} aria-hidden />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Cerca un gioco..."
+            aria-label="Cerca un gioco"
+          />
+          {query ? (
+            <button type="button" aria-label="Pulisci ricerca" onClick={() => setQuery('')}>
+              <X size={16} />
+            </button>
+          ) : null}
+        </label>
+
+        <button
+          type="button"
+          className={`game-filters-open${activeFilterCount ? ' has-active' : ''}`}
+          onClick={() => setPanelOpen(true)}
+        >
+          <Filter size={16} />
+          Filtri
+          {activeFilterCount ? <sup>{activeFilterCount}</sup> : null}
+        </button>
+      </div>
 
       <div className="game-tabs" role="tablist" aria-label="Vista elenco">
         <button
@@ -200,66 +242,14 @@ export function GameLibrary({ defaultKind = 'all', title }: GameLibraryProps) {
           className={tab === 'favorites' ? 'is-active' : undefined}
           onClick={() => setTab('favorites')}
         >
-          Preferiti{favorites.length ? ` (${favorites.length})` : ''}
+          Preferiti{favorites.length ? ` · ${favorites.length}` : ''}
         </button>
-      </div>
-
-      <div className="game-filters">
-        <div className="game-filters-desktop">
-          <label className="game-library-search">
-            <Search size={16} aria-hidden />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cerca un gioco…"
-              aria-label="Cerca giochi"
-            />
-            {query ? (
-              <button type="button" aria-label="Pulisci ricerca" onClick={() => setQuery('')}>
-                <X size={14} />
-              </button>
-            ) : null}
-          </label>
-          {filterControls}
-        </div>
-
-        <div className="game-filters-mobile-bar">
-          <label className="game-library-search">
-            <Search size={16} aria-hidden />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cerca…"
-              aria-label="Cerca giochi"
-            />
-          </label>
-          <button type="button" className="game-filters-open" onClick={() => setSheetOpen(true)}>
-            <Filter size={15} />
-            Filtri
-          </button>
-        </div>
-
-        {activeChips.length > 0 ? (
-          <div className="game-active-chips" aria-label="Filtri attivi">
-            {activeChips.map((chip) => (
-              <button key={chip.key} type="button" className="game-chip is-active" onClick={chip.clear}>
-                {chip.label}
-                <span className="game-chip-remove" aria-hidden>
-                  ×
-                </span>
-              </button>
-            ))}
-          </div>
-        ) : null}
       </div>
 
       {filtered.length === 0 ? (
         <div className="game-empty">
           <strong>Nessun gioco trovato</strong>
-          <p>
-            Prova con un altro termine, oppure togli un filtro. Suggerimenti: Toro, Giungla, Gallo,
-            Promo.
-          </p>
+          <p>Prova con un altro termine. Suggerimenti: Toro, Giungla, Gallo.</p>
         </div>
       ) : (
         <div className="game-grid">
@@ -278,28 +268,28 @@ export function GameLibrary({ defaultKind = 'all', title }: GameLibraryProps) {
         ? createPortal(
             <>
               <div
-                className={`game-sheet-backdrop${sheetOpen ? ' is-open' : ''}`}
-                onClick={() => setSheetOpen(false)}
-                aria-hidden={!sheetOpen}
+                className={`game-sheet-backdrop${panelOpen ? ' is-open' : ''}`}
+                onClick={() => setPanelOpen(false)}
+                aria-hidden={!panelOpen}
               />
               <div
-                className={`game-sheet${sheetOpen ? ' is-open' : ''}`}
+                className={`game-filter-drawer${panelOpen ? ' is-open' : ''}`}
                 role="dialog"
                 aria-modal="true"
                 aria-label="Filtri giochi"
-                aria-hidden={!sheetOpen}
+                aria-hidden={!panelOpen}
               >
                 <div className="game-sheet-head">
                   <h3>Filtri</h3>
                   <button
                     type="button"
                     aria-label="Chiudi filtri"
-                    onClick={() => setSheetOpen(false)}
+                    onClick={() => setPanelOpen(false)}
                   >
                     <X size={16} />
                   </button>
                 </div>
-                {filterControls}
+                {filterPanel}
               </div>
             </>,
             document.body,

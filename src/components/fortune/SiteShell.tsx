@@ -31,9 +31,11 @@ type SiteShellProps = {
 
 function readCollapsed(): boolean {
   try {
-    return localStorage.getItem(SIDEBAR_KEY) === '1'
+    const raw = localStorage.getItem(SIDEBAR_KEY)
+    if (raw == null) return true
+    return raw === '1'
   } catch {
-    return false
+    return true
   }
 }
 

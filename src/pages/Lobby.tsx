@@ -1,3 +1,4 @@
+import { ShieldAlert } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { GameLibrary } from '../components/games/GameLibrary'
 import { SiteShell } from '../components/fortune/SiteShell'
@@ -6,6 +7,7 @@ import '../components/fortune/fortune-lab.css'
 import { useAccount } from '../context/AccountContext'
 import { useCredits } from '../context/CreditsContext'
 import { formatEuro } from '../game/money'
+import './lobby-select.css'
 
 export function Lobby() {
   const { credits } = useCredits()
@@ -13,7 +15,7 @@ export function Lobby() {
 
   return (
     <SiteShell>
-      <div className="relative mx-auto flex w-full max-w-6xl flex-col px-4 pb-6 pt-2">
+      <div className="lobby-select">
         <section className="fortune-hero" aria-label="Hero Fortune Hall">
           <div className="fortune-hero-media" aria-hidden="true">
             <img
@@ -28,7 +30,7 @@ export function Lobby() {
           </div>
 
           <div className="fortune-hero-content">
-            <p className="fortune-hero-kicker">25 mondi · saldo in euro</p>
+            <p className="fortune-hero-kicker">25 mondi</p>
             <div className="fortune-hero-title-wrap">
               <div className="fortune-hero-glow" aria-hidden="true" />
               <h1 className="fortune-hero-title">
@@ -36,67 +38,55 @@ export function Lobby() {
                 <span className="fortune-hero-title-line">HALL</span>
               </h1>
             </div>
-            <p className="fortune-hero-sub">
-              Scegli un mondo e gioca. Serve verifica documenti e un versamento.
-            </p>
+            <p className="fortune-hero-sub">Scegli un mondo e gioca.</p>
             <div className="fortune-hero-actions">
               <span className="fortune-hero-balance">
                 Saldo: <strong>{formatEuro(credits)}</strong>
               </span>
               <Link to="/demo" className="fortune-hero-demo">
-                Sezione Demo
+                Demo
               </Link>
             </div>
           </div>
         </section>
 
-        <section className="rise-in fortune-lab-card" style={{ animationDelay: '30ms' }}>
-          <div className="fortune-lab-main">
-            <div className="fortune-lab-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M9 3h6" />
-                <path d="M10 3v6.2L5.8 18.2A2.4 2.4 0 0 0 7.9 21.5h8.2a2.4 2.4 0 0 0 2.1-3.3L14 9.2V3" />
-                <path d="M8.2 15.2h7.6" />
-              </svg>
-            </div>
-            <div className="fortune-lab-copy">
-              <p className="fortune-lab-kicker">Laboratorio</p>
-              <h2>Demo Hall</h2>
-              <p>
-                Casino 1:1 temporaneo per testare tutte le slot senza registrazione, documenti o
-                versamento. Ideale mentre aggiungi e migliori i giochi.
-              </p>
-            </div>
+        <section className="lobby-lab-slim">
+          <div>
+            <p>Demo Hall</p>
+            <span>Prova le slot senza registrazione</span>
           </div>
-          <Link to="/demo" className="fortune-lab-cta">
-            Entra in Demo
-          </Link>
+          <Link to="/demo">Entra</Link>
         </section>
 
         {!canPlay ? (
-          <div className="rise-in status-box warn gate-banner" style={{ animationDelay: '40ms' }}>
-            <strong>Non puoi ancora girare i rulli</strong>
-            <p>{playBlockReason}</p>
-            <div className="dash-cta-row">
-              {kycStatus === 'none' ? (
-                <Link to="/verifica" className="dash-btn primary">
-                  Verifica identità
-                </Link>
-              ) : null}
-              {!hasDeposited ? (
-                <Link to="/versamenti" className="dash-btn primary">
-                  Versamenti
-                </Link>
-              ) : null}
-              <Link to="/demo" className="dash-btn">
-                Oppure testa in Demo
-              </Link>
+          <div className="lobby-gate" role="status">
+            <ShieldAlert size={20} aria-hidden />
+            <div className="lobby-gate-copy">
+              <strong>Non puoi ancora girare i rulli</strong>
+              <p>{playBlockReason}</p>
+              <div className="lobby-gate-links">
+                {!hasDeposited ? <Link to="/versamenti">Versamenti</Link> : null}
+                <Link to="/demo">Testa in Demo</Link>
+              </div>
             </div>
+            {kycStatus === 'none' ? (
+              <Link to="/verifica" className="lobby-gate-cta">
+                Verifica identità
+              </Link>
+            ) : !hasDeposited ? (
+              <Link to="/versamenti" className="lobby-gate-cta">
+                Versamenti
+              </Link>
+            ) : (
+              <Link to="/demo" className="lobby-gate-cta">
+                Demo
+              </Link>
+            )}
           </div>
         ) : null}
 
-        <div id="slot-grid" className="mt-8 rise-in" style={{ animationDelay: '70ms' }}>
-          <GameLibrary defaultKind="slot" title="Scegli un gioco" />
+        <div id="slot-grid" className="lobby-library">
+          <GameLibrary defaultKind="all" title="Giochi" />
         </div>
       </div>
     </SiteShell>
