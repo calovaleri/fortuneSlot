@@ -35,7 +35,7 @@ export function MiniGamePlay() {
   return (
     <PlayShell
       title={meta.title}
-      subtitle={meta.blurb}
+      subtitle="Mini-gioco"
       exitTo="/mini-giochi"
       balance={balance}
       balanceLabel={demoMode ? 'Saldo mini (demo)' : 'Saldo mini'}

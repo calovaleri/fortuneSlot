@@ -337,8 +337,36 @@
 }
 
 @media (max-width: 767px) {
-  .play-shell-back span.hide-sm {
+  .play-shell-back span.hide-sm,
+  .play-shell-info-btn span.hide-sm {
     display: none;
+  }
+
+  .play-shell-bar {
+    gap: 0.35rem;
+    padding-inline: 0.45rem;
+  }
+
+  .play-shell-title span {
+    display: none;
+  }
+
+  .play-shell-title strong {
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+  }
+
+  .play-shell-balance {
+    padding-inline: 0.4rem;
+  }
+
+  .play-shell-balance strong {
+    font-size: 0.8rem;
+  }
+
+  .play-shell-exit {
+    padding-inline: 0.5rem;
+    font-size: 0.62rem;
   }
 
   .play-shell-stage {
