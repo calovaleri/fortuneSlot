@@ -86,7 +86,7 @@ export function Lobby() {
         ) : null}
 
         <div id="slot-grid" className="lobby-library">
-          <GameLibrary defaultKind="all" title="Giochi" />
+          <GameLibrary defaultKind="slot" title="Slot" />
         </div>
       </div>
     </SiteShell>

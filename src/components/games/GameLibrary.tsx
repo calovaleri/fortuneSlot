@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   CATALOG_GAMES,
-  CATALOG_PROVIDERS,
   filterCatalog,
   getCatalogGame,
   type CatalogKind,
@@ -28,6 +27,7 @@ type FilterState = {
 
 export function GameLibrary({ defaultKind = 'all', title }: GameLibraryProps) {
   const { favorites, recents, isFavorite, toggleFavorite } = useGameLibrary()
+  const lockedKind = defaultKind === 'slot' || defaultKind === 'mini' ? defaultKind : null
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState<ViewTab>('all')
   const [panelOpen, setPanelOpen] = useState(false)
@@ -59,31 +59,51 @@ export function GameLibrary({ defaultKind = 'all', title }: GameLibraryProps) {
     }
   }, [panelOpen, applied])
 
+  const scopedGames = useMemo(
+    () =>
+      lockedKind
+        ? CATALOG_GAMES.filter((game) => game.kind === lockedKind)
+        : CATALOG_GAMES,
+    [lockedKind],
+  )
+
+  const providers = useMemo(
+    () =>
+      Array.from(new Set(scopedGames.map((game) => game.provider))).sort((a, b) =>
+        a.localeCompare(b, 'it'),
+      ),
+    [scopedGames],
+  )
+
   const recentGames = useMemo(
-    () => recents.map((id) => getCatalogGame(id)).filter(Boolean),
-    [recents],
+    () =>
+      recents
+        .map((id) => getCatalogGame(id))
+        .filter((game): game is NonNullable<typeof game> => Boolean(game))
+        .filter((game) => (lockedKind ? game.kind === lockedKind : true)),
+    [recents, lockedKind],
   )
 
   const filtered = useMemo(
     () =>
       filterCatalog({
-        games: CATALOG_GAMES,
+        games: scopedGames,
         query,
-        kind: applied.kind,
+        kind: lockedKind ?? applied.kind,
         provider: applied.provider,
         sort: applied.sort,
         onlyIds: tab === 'favorites' ? favorites : null,
       }),
-    [query, applied, tab, favorites],
+    [scopedGames, query, lockedKind, applied, tab, favorites],
   )
 
   const activeFilterCount =
-    Number(applied.kind !== 'all' && applied.kind !== defaultKind) +
+    Number(!lockedKind && applied.kind !== 'all' && applied.kind !== defaultKind) +
     Number(applied.provider !== 'all') +
     Number(applied.sort !== 'popular')
 
   const applyFilters = () => {
-    setApplied(draft)
+    setApplied(lockedKind ? { ...draft, kind: lockedKind } : draft)
     setPanelOpen(false)
   }
 
@@ -96,27 +116,29 @@ export function GameLibrary({ defaultKind = 'all', title }: GameLibraryProps) {
 
   const filterPanel = (
     <div className="game-filter-panel">
-      <div className="game-filter-section">
-        <h4>Categorie</h4>
-        <div className="game-filters-row">
-          {(
-            [
-              ['all', 'Tutti'],
-              ['slot', 'Slot'],
-              ['mini', 'Mini-Giochi'],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              className={`game-chip${draft.kind === id ? ' is-active' : ''}`}
-              onClick={() => setDraft((d) => ({ ...d, kind: id }))}
-            >
-              {label}
-            </button>
-          ))}
+      {!lockedKind ? (
+        <div className="game-filter-section">
+          <h4>Categorie</h4>
+          <div className="game-filters-row">
+            {(
+              [
+                ['all', 'Tutti'],
+                ['slot', 'Slot'],
+                ['mini', 'Mini-Giochi'],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className={`game-chip${draft.kind === id ? ' is-active' : ''}`}
+                onClick={() => setDraft((d) => ({ ...d, kind: id }))}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <div className="game-filter-section">
         <h4>Provider</h4>
@@ -128,7 +150,7 @@ export function GameLibrary({ defaultKind = 'all', title }: GameLibraryProps) {
           >
             Tutti
           </button>
-          {CATALOG_PROVIDERS.map((name) => (
+          {providers.map((name) => (
             <button
               key={name}
               type="button"
