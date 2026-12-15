@@ -19,6 +19,17 @@
 
 html, body, #root { min-height: 100%; }
 
+html.play-immersive,
+html.play-immersive body {
+  overflow-x: hidden;
+  overscroll-behavior: none;
+}
+
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--gold) 75%, white);
+  outline-offset: 2px;
+}
+
 body {
   margin: 0;
   font-family: var(--font-body);

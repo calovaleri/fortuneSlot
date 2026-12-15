@@ -18,6 +18,7 @@ import {
   rollSideEvent,
   type TriggeredEvent,
 } from '../game/events'
+import { tapFeedback } from '../game/haptics'
 import { formatEuro } from '../game/money'
 import type { Grid, SlotSymbol, SlotTheme } from '../game/types'
 import { MAX_BET, MIN_BET, REEL_COUNT } from '../game/types'
@@ -763,7 +764,10 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           type="button"
           className={`spin-book${isPremium ? ' toro-spin' : ''}${spinning || winFxLock ? ' is-spinning' : ''}`}
           disabled={!canSpin}
-          onClick={() => spin()}
+          onClick={() => {
+            tapFeedback([12, 20, 12])
+            spin()
+          }}
         >
           {spinning ? 'Stop' : winFxLock ? '…' : freeSpins > 0 ? 'Free spin' : 'Gira'}
         </button>
@@ -772,7 +776,10 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           className={`turbo-btn ${turboActive ? 'is-active' : ''}`}
           disabled={spinning || inBonus}
           title={inBonus ? 'Non disponibile durante il bonus' : undefined}
-          onClick={() => setTurbo((value) => !value)}
+          onClick={() => {
+            tapFeedback(8)
+            setTurbo((value) => !value)
+          }}
         >
           {inBonus ? 'Veloce bloccato' : turboActive ? 'Veloce ON' : 'Veloce'}
         </button>

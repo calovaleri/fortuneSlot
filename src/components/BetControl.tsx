@@ -1,5 +1,6 @@
 import { Minus, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { tapFeedback } from '../game/haptics'
 import { formatEuro } from '../game/money'
 import { MAX_BET, MIN_BET } from '../game/types'
 
@@ -58,6 +59,7 @@ export function BetControl({
     const clamped = clampBet(next, min, effectiveMax)
     if (clamped === value) return
     onClickSound?.()
+    tapFeedback(10)
     onChange(clamped)
     setPulse(true)
     window.setTimeout(() => setPulse(false), 220)
