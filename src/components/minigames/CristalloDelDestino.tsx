@@ -1,10 +1,13 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useMemo, useRef, useState } from 'react'
 import {
-  CRISTALLO_CURSE_CHANCE,
+  CRISTALLO_DEFAULT_MINES,
   CRISTALLO_GEM,
-  CRISTALLO_MULTS,
+  CRISTALLO_MINE_OPTIONS,
+  CRISTALLO_TILES,
   getMiniGame,
+  minesMultiplier,
+  placeMines,
   type MiniHistoryItem,
 } from '../../data/minigames'
 import { formatEuro } from '../../game/money'
@@ -18,7 +21,7 @@ type Cell =
   | { state: 'curse' }
 
 function freshGrid(): Cell[] {
-  return Array.from({ length: 25 }, () => ({ state: 'hidden' as const }))
+  return Array.from({ length: CRISTALLO_TILES }, () => ({ state: 'hidden' as const }))
 }
 
 function histId() {
@@ -29,16 +32,20 @@ export function CristalloDelDestino() {
   const meta = getMiniGame('cristallo-del-destino')!
   const { balance, takeBet, creditWin, refill, demoMode, setDemoMode } = useMiniGameBalance()
   const [bet, setBet] = useState(1)
+  const [mines, setMines] = useState<number>(CRISTALLO_DEFAULT_MINES)
   const [grid, setGrid] = useState<Cell[]>(freshGrid)
+  const [mineSet, setMineSet] = useState<Set<number>>(() => new Set())
+  const [gems, setGems] = useState(0)
   const [active, setActive] = useState(false)
   const [stake, setStake] = useState(0)
-  const [mult, setMult] = useState(1)
   const [bust, setBust] = useState(false)
   const [flash, setFlash] = useState(false)
   const [history, setHistory] = useState<MiniHistoryItem[]>([])
   const stageRef = useRef<HTMLDivElement>(null)
 
+  const mult = useMemo(() => minesMultiplier(gems, mines), [gems, mines])
   const potential = useMemo(() => Number((stake * mult).toFixed(2)), [stake, mult])
+  const nextMult = useMemo(() => minesMultiplier(gems + 1, mines), [gems, mines])
 
   function pushHist(item: Omit<MiniHistoryItem, 'id'>) {
     setHistory((h) => [{ ...item, id: histId() }, ...h].slice(0, 10))
@@ -49,8 +56,9 @@ export function CristalloDelDestino() {
     if (!takeBet(bet)) return
     miniBet()
     setStake(bet)
-    setMult(1)
+    setGems(0)
     setGrid(freshGrid())
+    setMineSet(placeMines(mines))
     setActive(true)
     setBust(false)
     setFlash(false)
@@ -59,28 +67,34 @@ export function CristalloDelDestino() {
   function reveal(index: number) {
     if (!active || bust || grid[index].state !== 'hidden') return
     miniClick()
-    const cursed = Math.random() < CRISTALLO_CURSE_CHANCE
-    if (cursed) {
-      setGrid((g) => g.map((c, i) => (i === index ? { state: 'curse' } : c)))
+    if (mineSet.has(index)) {
+      setGrid((g) =>
+        g.map((c, i) => {
+          if (i === index) return { state: 'curse' }
+          if (mineSet.has(i) && c.state === 'hidden') return { state: 'curse' }
+          return c
+        }),
+      )
       setActive(false)
       setBust(true)
       setFlash(true)
       miniCrash()
       haptic([40, 50, 40])
       screenShake(stageRef.current, 520)
-      pushHist({ label: `Bust −${formatEuro(stake)}`, kind: 'lose' })
+      pushHist({ label: `Mina −${formatEuro(stake)}`, kind: 'lose' })
       setStake(0)
-      setMult(1)
+      setGems(0)
       window.setTimeout(() => setFlash(false), 480)
       return
     }
-    const gem = CRISTALLO_MULTS[Math.floor(Math.random() * CRISTALLO_MULTS.length)]
-    setGrid((g) => g.map((c, i) => (i === index ? { state: 'gem', mult: gem } : c)))
-    setMult((m) => Number((m * gem).toFixed(2)))
+    const nextGems = gems + 1
+    const m = minesMultiplier(nextGems, mines)
+    setGems(nextGems)
+    setGrid((g) => g.map((c, i) => (i === index ? { state: 'gem', mult: m } : c)))
   }
 
   function cashOut() {
-    if (!active || bust || stake <= 0) return
+    if (!active || bust || stake <= 0 || gems <= 0) return
     const win = Number((stake * mult).toFixed(2))
     creditWin(win)
     playOutcome(mult, true)
@@ -92,7 +106,7 @@ export function CristalloDelDestino() {
     })
     setActive(false)
     setStake(0)
-    setMult(1)
+    setGems(0)
   }
 
   return (
@@ -108,24 +122,39 @@ export function CristalloDelDestino() {
       betDisabled={active}
       actions={
         !active ? (
-          <button type="button" className="mg-btn primary xl" onClick={startRound}>
-            Inizia
-          </button>
+          <>
+            <div className="cristallo-mines" role="group" aria-label="Numero mine">
+              {CRISTALLO_MINE_OPTIONS.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  className={`mg-chip ${mines === n ? 'active' : ''}`}
+                  onClick={() => setMines(n)}
+                >
+                  {n} mine
+                </button>
+              ))}
+            </div>
+            <button type="button" className="mg-btn primary xl" onClick={startRound}>
+              Inizia
+            </button>
+          </>
         ) : (
           <button
             type="button"
             className="mg-btn primary xl cashout-pulse"
             onClick={cashOut}
-            disabled={mult <= 1}
+            disabled={gems <= 0}
           >
             Incassa {formatEuro(potential)}
+            {gems > 0 ? ` (prox ×${nextMult.toFixed(2)})` : ''}
           </button>
         )
       }
     >
       <div ref={stageRef} className={`cristallo-stage ${flash ? 'is-flash' : ''}`}>
         <AnimatePresence>
-          {active && mult > 1 ? (
+          {active && gems > 0 ? (
             <motion.div
               key={mult}
               className="cristallo-mult-banner"
@@ -138,7 +167,7 @@ export function CristalloDelDestino() {
           ) : null}
         </AnimatePresence>
 
-        <div className="cristallo-board" role="grid" aria-label="Griglia cristalli">
+        <div className="cristallo-board" role="grid" aria-label="Griglia mine">
           {grid.map((cell, i) => (
             <button
               key={i}
@@ -166,7 +195,7 @@ export function CristalloDelDestino() {
                     animate={{ scale: [1.2, 1], rotate: 0 }}
                     transition={{ duration: 0.35 }}
                   >
-                    💀
+                    💣
                   </motion.span>
                 ) : (
                   <motion.span
@@ -176,8 +205,8 @@ export function CristalloDelDestino() {
                     animate={{ scale: [1.25, 1], rotateY: 0 }}
                     transition={{ type: 'spring', stiffness: 320, damping: 16 }}
                   >
-                    <span className="gem-ico">{CRISTALLO_GEM[cell.mult] ?? '💎'}</span>
-                    <span className="gem-mult">×{cell.mult}</span>
+                    <span className="gem-ico">{CRISTALLO_GEM}</span>
+                    <span className="gem-mult">×{cell.mult.toFixed(2)}</span>
                   </motion.span>
                 )}
               </AnimatePresence>
@@ -185,7 +214,7 @@ export function CristalloDelDestino() {
           ))}
         </div>
 
-        {bust ? <p className="cristallo-bust">Pietra maledetta!</p> : null}
+        {bust ? <p className="cristallo-bust">Mina trovata!</p> : null}
       </div>
     </MiniGameShell>
   )

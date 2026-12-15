@@ -27,6 +27,11 @@ export function MiniGamePlay() {
     if (gameId && meta) recordRecentPlay(catalogIdForMini(gameId))
   }, [gameId, meta])
 
+  useEffect(() => {
+    if (!gameId) return
+    void import('../game/miniMath').then((m) => m.runDevMiniMathCheck(gameId))
+  }, [gameId])
+
   if (!meta || !gameId || !(gameId in GAMES)) {
     return <Navigate to="/mini-giochi" replace />
   }

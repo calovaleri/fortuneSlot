@@ -67,50 +67,42 @@ export function getMiniGame(id: string): MiniGameMeta | undefined {
   return MINI_GAMES.find((g) => g.id === id)
 }
 
-/** Moltiplicatori Cristallo del Destino (RTP ~96.5% — miniMath) */
-export { CRISTALLO_GEM_MULTS as CRISTALLO_MULTS, CRISTALLO_CURSE_P as CRISTALLO_CURSE_CHANCE } from '../game/miniMath'
-export const CRISTALLO_GEM: Record<number, string> = {
-  1.2: '🟢',
-  1.35: '🔷',
-  1.55: '🟣',
-  2.1: '💎',
-}
+/** Cristallo = Mines (RTP 96%) — vedi miniMath / minigameConfig */
+export {
+  CRISTALLO_GEM_MULTS as CRISTALLO_MULTS,
+  CRISTALLO_CURSE_P as CRISTALLO_CURSE_CHANCE,
+  minesMultiplier,
+  minesNextSafeChance,
+  placeMines,
+} from '../game/miniMath'
+export {
+  CRISTALLO_TILES,
+  CRISTALLO_MINE_OPTIONS,
+  CRISTALLO_DEFAULT_MINES,
+} from '../game/minigameConfig'
 
-/** Caduta d’Oro — stile Plinko (righe → bucket = righe + 1) */
+export const CRISTALLO_GEM = '💎'
+
+/** Caduta d’Oro — Plinko calibrato 97–99% (miniMath) */
 export const CADUTA_ROW_OPTIONS = [8, 12, 16] as const
 export type CadutaRows = (typeof CADUTA_ROW_OPTIONS)[number]
 export type CadutaRisk = 'low' | 'medium' | 'high'
 export const CADUTA_BALL_OPTIONS = [1, 5, 10, 25, 50, 100] as const
 
-/** Tabelle moltiplicatori per righe × rischio (simmetriche, stile Stake) */
-export const CADUTA_TABLE: Record<
-  CadutaRows,
-  Record<CadutaRisk, readonly number[]>
-> = {
-  8: {
-    low: [5.6, 2.1, 1.1, 1, 0.5, 1, 1.1, 2.1, 5.6],
-    medium: [13, 3, 1.3, 0.7, 0.4, 0.7, 1.3, 3, 13],
-    high: [29, 4, 1.5, 0.3, 0.2, 0.3, 1.5, 4, 29],
-  },
-  12: {
-    low: [9.5, 2.9, 1.55, 1.35, 1.05, 0.95, 0.5, 0.95, 1.05, 1.35, 1.55, 2.9, 9.5],
-    /** ~96–97% EV binomiale (calibrato miniMath) */
-    medium: [32, 10.8, 3.9, 1.95, 1.08, 0.58, 0.32, 0.58, 1.08, 1.95, 3.9, 10.8, 32],
-    high: [160, 22, 7.6, 1.9, 0.65, 0.2, 0.2, 0.2, 0.65, 1.9, 7.6, 22, 160],
-  },
-  16: {
-    low: [15, 8.5, 1.9, 1.35, 1.35, 1.15, 1.05, 0.95, 0.5, 0.95, 1.05, 1.15, 1.35, 1.35, 1.9, 8.5, 15],
-    medium: [100, 38, 9.5, 4.7, 2.8, 1.4, 0.95, 0.5, 0.3, 0.5, 0.95, 1.4, 2.8, 4.7, 9.5, 38, 100],
-    high: [920, 120, 24, 8.4, 3.7, 1.9, 0.2, 0.2, 0.2, 0.2, 0.2, 1.9, 3.7, 8.4, 24, 120, 920],
-  },
-}
+export {
+  CADUTA_TABLE,
+  getCadutaBuckets,
+  sampleCadutaBucket,
+} from '../game/miniMath'
 
-export function getCadutaBuckets(rows: CadutaRows, risk: CadutaRisk): readonly number[] {
-  return CADUTA_TABLE[rows][risk]
-}
-
-/** Passi Strada del Gallo (10 tappe, RTP ~97%) — vedi src/game/miniMath.ts */
-export { GALLO_MULTS as GALLO_STEPS, GALLO_HIT as GALLO_HIT_CHANCE } from '../game/miniMath'
+/** Passi Strada del Gallo — RTP 97%, 4 difficoltà */
+export {
+  GALLO_MULTS as GALLO_STEPS,
+  GALLO_HIT as GALLO_HIT_CHANCE,
+  getGalloProfile,
+  GALLO_BY_DIFFICULTY,
+} from '../game/miniMath'
+export type { GalloDifficulty } from '../game/miniMath'
 
 export const MINI_BETS = [0.5, 1, 2, 5, 10, 25, 50, 100] as const
 export const MINI_MIN_BET = 0.5

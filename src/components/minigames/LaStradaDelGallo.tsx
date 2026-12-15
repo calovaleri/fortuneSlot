@@ -3,11 +3,12 @@ import { Minus, Plus } from 'lucide-react'
 import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  GALLO_HIT_CHANCE,
-  GALLO_STEPS,
+  GALLO_BY_DIFFICULTY,
+  getGalloProfile,
   getMiniGame,
   MINI_MAX_BET,
   MINI_MIN_BET,
+  type GalloDifficulty,
   type MiniHistoryItem,
 } from '../../data/minigames'
 import { formatEuro } from '../../game/money'
@@ -15,8 +16,8 @@ import { useMiniGameBalance } from '../../hooks/useMiniGameBalance'
 import { CountUp } from './CountUp'
 import { screenShake } from './miniSounds'
 
-const LANES = GALLO_STEPS.length
 const VEHICLE_COLORS = ['#ef4444', '#3b82f6', '#eab308', '#a855f7', '#22c55e', '#f97316']
+const DIFFS = Object.keys(GALLO_BY_DIFFICULTY) as GalloDifficulty[]
 
 function histId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
@@ -109,6 +110,11 @@ export function LaStradaDelGallo() {
   const meta = getMiniGame('strada-del-gallo')!
   const { balance, takeBet, creditWin, refill, demoMode, setDemoMode } = useMiniGameBalance()
   const [bet, setBet] = useState(1)
+  const [difficulty, setDifficulty] = useState<GalloDifficulty>('medium')
+  const profile = useMemo(() => getGalloProfile(difficulty), [difficulty])
+  const steps = profile.mults
+  const hitChances = profile.hits
+  const lanes = steps.length
   const [active, setActive] = useState(false)
   const [step, setStep] = useState(0)
   const [bust, setBust] = useState(false)
@@ -126,22 +132,21 @@ export function LaStradaDelGallo() {
   const [history, setHistory] = useState<MiniHistoryItem[]>([])
   const stageRef = useRef<HTMLDivElement>(null)
 
-  const mult = step === 0 ? 1 : GALLO_STEPS[step - 1]
+  const mult = step === 0 ? 1 : steps[step - 1]
   const potential = useMemo(
     () => (active ? Number((bet * mult).toFixed(2)) : 0),
     [active, bet, mult],
   )
   const nextRisk =
-    step >= GALLO_STEPS.length ? 0 : GALLO_HIT_CHANCE[Math.min(step, GALLO_HIT_CHANCE.length - 1)]
+    step >= lanes ? 0 : hitChances[Math.min(step, hitChances.length - 1)]
 
   const chickenPos = useMemo(() => {
-    // Bottom-left start → top-right finish across lanes 0..LANES
-    const t = step / LANES
+    const t = step / lanes
     return {
       left: `${8 + t * 72}%`,
       bottom: `${10 + t * 62}%`,
     }
-  }, [step])
+  }, [step, lanes])
 
   function bumpBet(next: number) {
     setBet(clampBet(next, Math.max(balance, bet)))
@@ -159,7 +164,7 @@ export function LaStradaDelGallo() {
   }
 
   function advance() {
-    if (!active || bust || step >= GALLO_STEPS.length || passing) return
+    if (!active || bust || step >= lanes || passing) return
     setPassing(true)
     setDust(true)
     window.setTimeout(() => setDust(false), 520)
@@ -173,7 +178,7 @@ export function LaStradaDelGallo() {
       kind: (lane % 3) as 0 | 1 | 2,
     })
 
-    const hitChance = GALLO_HIT_CHANCE[step] ?? 0.5
+    const hitChance = hitChances[step] ?? 0.5
     const hit = Math.random() < hitChance
 
     window.setTimeout(() => {
@@ -256,13 +261,13 @@ export function LaStradaDelGallo() {
             <div className="cr-start">PARTENZA</div>
 
             <div className="cr-road-iso" aria-label="Strada a corsie">
-              {GALLO_STEPS.map((m, i) => {
+              {steps.map((m, i) => {
                 const current = step === i + 1
                 const next = step === i && active
                 const done = step > i
                 return (
                   <div
-                    key={m}
+                    key={`${difficulty}-${m}-${i}`}
                     className={`cr-lane ${done ? 'done' : ''} ${current ? 'current' : ''} ${
                       next ? 'next' : ''
                     }`}
@@ -382,14 +387,28 @@ export function LaStradaDelGallo() {
             </div>
           </div>
 
+          <div className="cr-diff" role="group" aria-label="Difficoltà">
+            {DIFFS.map((d) => (
+              <button
+                key={d}
+                type="button"
+                className={`mg-chip ${difficulty === d ? 'active' : ''}`}
+                disabled={active}
+                onClick={() => setDifficulty(d)}
+              >
+                {GALLO_BY_DIFFICULTY[d].label}
+              </button>
+            ))}
+          </div>
+
           <div className="cr-progress">
             <span>
-              Passo {step}/{LANES}
+              Passo {step}/{lanes}
             </span>
             <div className="cr-progress-track" aria-hidden>
-              {GALLO_STEPS.map((m, i) => (
+              {steps.map((m, i) => (
                 <span
-                  key={m}
+                  key={`${m}-${i}`}
                   className={`${i < step ? 'done' : ''} ${i === step - 1 ? 'current' : ''}`}
                 />
               ))}
@@ -406,7 +425,7 @@ export function LaStradaDelGallo() {
                 <button
                   type="button"
                   className="cr-btn primary"
-                  disabled={bust || step >= LANES || passing}
+                  disabled={bust || step >= lanes || passing}
                   onClick={advance}
                 >
                   Avanza

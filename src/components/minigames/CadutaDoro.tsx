@@ -4,6 +4,7 @@ import {
   CADUTA_ROW_OPTIONS,
   getCadutaBuckets,
   getMiniGame,
+  sampleCadutaBucket,
   type CadutaRisk,
   type CadutaRows,
   type MiniHistoryItem,
@@ -24,6 +25,8 @@ type SimBall = {
   trail: Array<{ x: number; y: number }>
   done: boolean
   landedIdx: number | null
+  /** Bucket binomiale pre-campionato (RTP indipendente dalla fisica). */
+  targetIdx: number
 }
 type Particle = { x: number; y: number; vx: number; vy: number; life: number }
 type PendingDrop = { stake: number }
@@ -215,10 +218,9 @@ export function CadutaDoro() {
   const settleBall = useCallback(
     (ball: SimBall) => {
       const bucketList = bucketsRef.current
-      const idx = Math.min(
-        bucketList.length - 1,
-        Math.max(0, Math.floor(ball.x / (W / bucketList.length))),
-      )
+      const idx = Math.min(bucketList.length - 1, Math.max(0, ball.targetIdx))
+      // Snap visuale sul bucket matematico
+      ball.x = ((idx + 0.5) / bucketList.length) * W
       ball.landedIdx = idx
       ball.done = true
       const mult = bucketList[idx]
@@ -256,19 +258,23 @@ export function CadutaDoro() {
     [creditWin],
   )
 
-  const spawnBall = useCallback((stake: number) => {
-    ballsRef.current.push({
-      id: nextIdRef.current++,
-      x: W / 2 + (Math.random() - 0.5) * 10,
-      y: 18,
-      vx: (Math.random() - 0.5) * 0.9,
-      vy: 0.2,
-      stake,
-      trail: [],
-      done: false,
-      landedIdx: null,
-    })
-  }, [])
+  const spawnBall = useCallback(
+    (stake: number) => {
+      ballsRef.current.push({
+        id: nextIdRef.current++,
+        x: W / 2 + (Math.random() - 0.5) * 10,
+        y: 18,
+        vx: (Math.random() - 0.5) * 0.9,
+        vy: 0.2,
+        stake,
+        trail: [],
+        done: false,
+        landedIdx: null,
+        targetIdx: sampleCadutaBucket(rows),
+      })
+    },
+    [rows],
+  )
 
   const tick = useCallback(() => {
     const pegList = pegsRef.current
