@@ -1,27 +1,22 @@
-import { Link } from 'react-router-dom'
+import { GameCoverCard } from '../games/GameCoverCard'
+import { catalogIdForMini, getCatalogGame } from '../../game/catalog'
+import { useGameLibrary } from '../../hooks/useGameLibrary'
 import type { MiniGameMeta } from '../../data/minigames'
 
 type GameCardProps = {
   game: MiniGameMeta
 }
 
+/** Compatibility wrapper — listing uses GameCoverCard. */
 export function GameCard({ game }: GameCardProps) {
+  const catalog = getCatalogGame(catalogIdForMini(game.id))
+  const { isFavorite, toggleFavorite } = useGameLibrary()
+  if (!catalog) return null
   return (
-    <article className="mg-card">
-      <div className="mg-card-media">
-        <img src={game.cover} alt="" loading="lazy" />
-        <span className={`mg-card-badge badge-${game.badge.toLowerCase()}`} aria-label={game.badge}>
-          {game.badge === 'HOT' ? '★ HOT' : '✦ NUOVO'}
-        </span>
-        <div className="mg-card-shade" />
-      </div>
-      <div className="mg-card-body">
-        <h2>{game.title}</h2>
-        <p title={game.blurb}>{game.blurb}</p>
-        <Link to={`/mini-giochi/${game.id}`} className="mg-card-cta">
-          Gioca
-        </Link>
-      </div>
-    </article>
+    <GameCoverCard
+      game={catalog}
+      favorite={isFavorite(catalog.id)}
+      onToggleFavorite={toggleFavorite}
+    />
   )
 }

@@ -1,13 +1,11 @@
 import { Link } from 'react-router-dom'
+import { GameLibrary } from '../components/games/GameLibrary'
 import { SiteShell } from '../components/fortune/SiteShell'
 import '../components/fortune/fortune-hero.css'
 import '../components/fortune/fortune-lab.css'
-import '../components/fortune/fortune-world-cards.css'
 import { useAccount } from '../context/AccountContext'
 import { useCredits } from '../context/CreditsContext'
-import { ENV_ART } from '../game/letterStyles'
 import { formatEuro } from '../game/money'
-import { SLOT_THEMES } from '../game/themes'
 
 export function Lobby() {
   const { credits } = useCredits()
@@ -97,38 +95,9 @@ export function Lobby() {
           </div>
         ) : null}
 
-        <section
-          id="slot-grid"
-          className="fortune-worlds mt-8"
-          style={{ animationDelay: '70ms' }}
-          aria-label="Scegli un mondo"
-        >
-          {SLOT_THEMES.map((theme, index) => {
-            const env = ENV_ART[theme.id]
-            const badge = index < 3 ? 'HOT' : index >= SLOT_THEMES.length - 10 ? 'NUOVO' : null
-            return (
-              <Link
-                key={theme.id}
-                to={`/slot/${theme.id}`}
-                className="fortune-world-card"
-                style={{ animationDelay: `${index * 35}ms` }}
-              >
-                <div className="fortune-world-media">
-                  <img src={env} alt="" />
-                  <div className="fortune-world-shade" />
-                  {badge ? <span className="fortune-world-badge">{badge}</span> : null}
-                </div>
-                <div className="fortune-world-body">
-                  <div className="fortune-world-text">
-                    <h2>{theme.name}</h2>
-                    <p>{theme.tagline}</p>
-                  </div>
-                  <span className="fortune-world-play">Gioca</span>
-                </div>
-              </Link>
-            )
-          })}
-        </section>
+        <div id="slot-grid" className="mt-8 rise-in" style={{ animationDelay: '70ms' }}>
+          <GameLibrary defaultKind="slot" title="Scegli un gioco" />
+        </div>
       </div>
     </SiteShell>
   )

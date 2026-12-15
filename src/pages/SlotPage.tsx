@@ -3,7 +3,9 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { SiteShell } from '../components/fortune/SiteShell'
 import '../components/fortune/toro-slot.css'
 import { SlotMachine } from '../components/SlotMachine'
+import { catalogIdForSlot } from '../game/catalog'
 import { getTheme } from '../game/themes'
+import { recordRecentPlay } from '../hooks/useGameLibrary'
 
 export function SlotPage() {
   const { slotId } = useParams()
@@ -11,6 +13,7 @@ export function SlotPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0)
+    if (slotId) recordRecentPlay(catalogIdForSlot(slotId))
   }, [slotId])
 
   if (!theme) {
