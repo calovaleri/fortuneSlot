@@ -1,9 +1,9 @@
-import { FortuneNav } from '../components/fortune/FortuneNav'
+import { SiteShell } from '../components/fortune/SiteShell'
 
 export function SupportPage() {
   return (
-    <div className="page-shell">
-      <FortuneNav />
+    <SiteShell>
+      <div className="page-shell">
       <main className="page-main rise-in">
         <p className="auth-kicker">Assistenza</p>
         <h1>Supporto</h1>
@@ -33,6 +33,7 @@ export function SupportPage() {
           </li>
         </ul>
       </main>
-    </div>
+      </div>
+    </SiteShell>
   )
 }

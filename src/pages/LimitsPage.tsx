@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FortuneNav } from '../components/fortune/FortuneNav'
+import { SiteShell } from '../components/fortune/SiteShell'
 import { useHub } from '../context/HubContext'
 import { formatEuro } from '../game/money'
 
@@ -24,8 +24,8 @@ export function LimitsPage() {
   }
 
   return (
-    <div className="page-shell">
-      <FortuneNav />
+    <SiteShell>
+      <div className="page-shell">
       <main className="page-main rise-in">
         <p className="auth-kicker">Gioco responsabile</p>
         <h1>Limiti di gioco</h1>
@@ -100,6 +100,7 @@ export function LimitsPage() {
           </button>
         </form>
       </main>
-    </div>
+      </div>
+    </SiteShell>
   )
 }

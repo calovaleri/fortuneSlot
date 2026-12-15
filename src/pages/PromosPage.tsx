@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FortuneNav } from '../components/fortune/FortuneNav'
+import { SiteShell } from '../components/fortune/SiteShell'
 import { useAccount } from '../context/AccountContext'
 import { useCredits } from '../context/CreditsContext'
 import { PROMO_OFFERS, useHub } from '../context/HubContext'
@@ -52,8 +52,8 @@ export function PromosPage() {
   }
 
   return (
-    <div className="page-shell">
-      <FortuneNav />
+    <SiteShell>
+      <div className="page-shell">
       <main className="page-main rise-in">
         <p className="auth-kicker">Offerte</p>
         <h1>Promozioni</h1>
@@ -98,6 +98,7 @@ export function PromosPage() {
         {error ? <p className="auth-error">{error}</p> : null}
         {message ? <p className="auth-ok">{message}</p> : null}
       </main>
-    </div>
+      </div>
+    </SiteShell>
   )
 }

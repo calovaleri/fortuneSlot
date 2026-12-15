@@ -1,4 +1,4 @@
-import { FortuneNav } from '../components/fortune/FortuneNav'
+import { SiteShell } from '../components/fortune/SiteShell'
 import { useCredits } from '../context/CreditsContext'
 import { formatEuro } from '../game/money'
 
@@ -6,8 +6,8 @@ export function WithdrawPage() {
   const { credits } = useCredits()
 
   return (
-    <div className="page-shell">
-      <FortuneNav />
+    <SiteShell>
+      <div className="page-shell">
       <main className="page-main rise-in">
         <p className="auth-kicker">Cassa</p>
         <h1>Prelievi</h1>
@@ -37,6 +37,7 @@ export function WithdrawPage() {
           </button>
         </form>
       </main>
-    </div>
+      </div>
+    </SiteShell>
   )
 }

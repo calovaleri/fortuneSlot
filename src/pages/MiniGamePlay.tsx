@@ -3,7 +3,7 @@ import { AliDoro } from '../components/minigames/AliDoro'
 import { CadutaDoro } from '../components/minigames/CadutaDoro'
 import { CristalloDelDestino } from '../components/minigames/CristalloDelDestino'
 import { LaStradaDelGallo } from '../components/minigames/LaStradaDelGallo'
-import { FortuneNav } from '../components/fortune/FortuneNav'
+import { SiteShell } from '../components/fortune/SiteShell'
 import { getMiniGame, type MiniGameId } from '../data/minigames'
 import '../components/minigames/minigames.css'
 
@@ -23,11 +23,12 @@ export function MiniGamePlay() {
   const Play = GAMES[gameId as MiniGameId]
 
   return (
-    <div className="page-shell mg-page">
-      <FortuneNav />
+    <SiteShell>
+      <div className="page-shell mg-page">
       <main className="page-main rise-in mg-play-wrap">
         <Play />
       </main>
-    </div>
+      </div>
+    </SiteShell>
   )
 }

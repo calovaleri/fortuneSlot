@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { FortuneNav } from '../components/fortune/FortuneNav'
+import { SiteShell } from '../components/fortune/SiteShell'
 import { useHub } from '../context/HubContext'
 import { formatEuro } from '../game/money'
 
@@ -9,8 +9,8 @@ export function HistoryPage() {
   const totalWin = history.reduce((s, h) => s + h.win, 0)
 
   return (
-    <div className="page-shell page-shell-wide">
-      <FortuneNav />
+    <SiteShell>
+      <div className="page-shell page-shell-wide">
       <main className="page-main rise-in">
         <p className="auth-kicker">Attività</p>
         <h1>Storico giocate</h1>
@@ -54,6 +54,7 @@ export function HistoryPage() {
           </ul>
         )}
       </main>
-    </div>
+      </div>
+    </SiteShell>
   )
 }

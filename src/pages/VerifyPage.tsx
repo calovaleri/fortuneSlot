@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { FortuneNav } from '../components/fortune/FortuneNav'
+import { SiteShell } from '../components/fortune/SiteShell'
 import { useAccount } from '../context/AccountContext'
 import { useHub } from '../context/HubContext'
 
@@ -28,8 +28,8 @@ export function VerifyPage() {
   }
 
   return (
-    <div className="page-shell">
-      <FortuneNav />
+    <SiteShell>
+      <div className="page-shell">
       <main className="page-main rise-in">
         <p className="auth-kicker">KYC</p>
         <h1>Verifica identità</h1>
@@ -76,6 +76,7 @@ export function VerifyPage() {
           </form>
         )}
       </main>
-    </div>
+      </div>
+    </SiteShell>
   )
 }

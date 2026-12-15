@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { FortuneNav } from '../components/fortune/FortuneNav'
+import { SiteShell } from '../components/fortune/SiteShell'
 import { useAccount } from '../context/AccountContext'
 import { useCredits } from '../context/CreditsContext'
 import { formatEuro } from '../game/money'
@@ -9,8 +9,8 @@ export function ProfilePage() {
   const { credits } = useCredits()
 
   return (
-    <div className="page-shell">
-      <FortuneNav />
+    <SiteShell>
+      <div className="page-shell">
       <main className="page-main rise-in">
         <p className="auth-kicker">Account</p>
         <h1>Profilo</h1>
@@ -58,6 +58,7 @@ export function ProfilePage() {
           )}
         </div>
       </main>
-    </div>
+      </div>
+    </SiteShell>
   )
 }

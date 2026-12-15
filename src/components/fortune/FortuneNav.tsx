@@ -1,43 +1,69 @@
+import {
+  Bell,
+  CreditCard,
+  FlaskConical,
+  LifeBuoy,
+  Settings,
+  ShieldCheck,
+  User,
+  Wallet,
+  History,
+  Gauge,
+  UserCircle,
+  ArrowDownToLine,
+} from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useCredits } from '../../context/CreditsContext'
 import { useHub } from '../../context/HubContext'
 import { formatEuro } from '../../game/money'
+import { GlobalSearch } from './GlobalSearch'
 import './fortune-nav.css'
 
 const PRIMARY = [
   { to: '/', label: 'Home', end: true },
-  { to: '/demo', label: 'Demo', end: false },
-  { to: '/#slot-grid', label: 'Slot', end: false, hash: true },
-  { to: '/mini-giochi', label: 'Mini-Giochi', end: false },
-  { to: '/promozioni', label: 'Promo', end: false },
-] as const
-
-const ACCOUNT = [
-  { to: '/verifica', label: 'Verifica' },
-  { to: '/versamenti', label: 'Versamenti' },
-  { to: '/prelievi', label: 'Prelievi' },
-  { to: '/storico', label: 'Storico' },
+  { to: '/#slot-grid', label: 'Slot', hash: true },
+  { to: '/mini-giochi', label: 'Mini-Giochi' },
   { to: '/promozioni', label: 'Promo' },
-  { to: '/limiti', label: 'Limiti' },
-  { to: '/notifiche', label: 'Notifiche' },
-  { to: '/profilo', label: 'Profilo' },
-  { to: '/impostazioni', label: 'Impostazioni' },
-  { to: '/supporto', label: 'Supporto' },
 ] as const
 
-export function FortuneNav() {
+const ACCOUNT_SECTIONS = [
+  {
+    title: 'Gioca',
+    items: [{ to: '/demo', label: 'Demo', icon: FlaskConical }],
+  },
+  {
+    title: 'Account',
+    items: [
+      { to: '/verifica', label: 'Verifica', icon: ShieldCheck },
+      { to: '/versamenti', label: 'Versamenti', icon: Wallet },
+      { to: '/prelievi', label: 'Prelievi', icon: ArrowDownToLine },
+      { to: '/storico', label: 'Storico', icon: History },
+      { to: '/limiti', label: 'Limiti', icon: Gauge },
+      { to: '/notifiche', label: 'Notifiche', icon: Bell },
+      { to: '/profilo', label: 'Profilo', icon: UserCircle },
+      { to: '/impostazioni', label: 'Impostazioni', icon: Settings },
+    ],
+  },
+  {
+    title: 'Supporto',
+    items: [{ to: '/supporto', label: 'Supporto', icon: LifeBuoy }],
+  },
+] as const
+
+type FortuneNavProps = {
+  onOpenMobile?: () => void
+}
+
+export function FortuneNav({ onOpenMobile }: FortuneNavProps) {
   const { credits } = useCredits()
   const { unreadCount } = useHub()
   const location = useLocation()
-  const [menuOpen, setMenuOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
-  const [currency, setCurrency] = useState<'EUR' | 'USD'>('EUR')
   const accountRef = useRef<HTMLDivElement>(null)
   const accountId = useId()
 
   useEffect(() => {
-    setMenuOpen(false)
     setAccountOpen(false)
   }, [location.pathname, location.hash])
 
@@ -61,25 +87,23 @@ export function FortuneNav() {
 
   return (
     <header className="fortune-nav">
-      <Link to="/" className="fortune-nav-logo">
-        FORTUNE HALL
-      </Link>
+      <div className="fortune-nav-inner">
+        <button
+          type="button"
+          className="fortune-nav-burger"
+          aria-label="Apri menu"
+          onClick={onOpenMobile}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
 
-      <button
-        type="button"
-        className={`fortune-nav-burger${menuOpen ? ' is-open' : ''}`}
-        aria-expanded={menuOpen}
-        aria-controls="fortune-nav-panel"
-        aria-label={menuOpen ? 'Chiudi menu' : 'Apri menu'}
-        onClick={() => setMenuOpen((open) => !open)}
-      >
-        <span />
-        <span />
-        <span />
-      </button>
+        <Link to="/" className="fortune-nav-logo">
+          FORTUNE HALL
+        </Link>
 
-      <div id="fortune-nav-panel" className={`fortune-nav-panel${menuOpen ? ' is-open' : ''}`}>
-        <nav className="fortune-nav-links" aria-label="Navigazione Fortune Hall">
+        <nav className="fortune-nav-links" aria-label="Navigazione principale">
           {PRIMARY.map((link) =>
             'hash' in link && link.hash ? (
               <a
@@ -93,7 +117,7 @@ export function FortuneNav() {
               <NavLink
                 key={link.label}
                 to={link.to}
-                end={'end' in link ? link.end : false}
+                end={'end' in link ? Boolean(link.end) : false}
                 className={({ isActive }) => `fortune-nav-link${isActive ? ' is-active' : ''}`}
               >
                 {link.label}
@@ -109,54 +133,50 @@ export function FortuneNav() {
               aria-controls={accountId}
               onClick={() => setAccountOpen((open) => !open)}
             >
-              <span className="fortune-nav-user" aria-hidden="true">
-                ◉
-              </span>
+              <User size={15} aria-hidden />
               Account
               {unreadCount > 0 ? <sup className="fortune-nav-badge">{unreadCount}</sup> : null}
             </button>
             {accountOpen ? (
               <div id={accountId} className="fortune-nav-dropdown" role="menu">
-                {ACCOUNT.map((item) => (
-                  <NavLink key={item.to + item.label} to={item.to} role="menuitem">
-                    {item.label}
-                    {item.to === '/notifiche' && unreadCount > 0 ? (
-                      <span className="fortune-nav-badge inline">{unreadCount}</span>
-                    ) : null}
-                  </NavLink>
+                {ACCOUNT_SECTIONS.map((section) => (
+                  <div key={section.title} className="fortune-nav-drop-section">
+                    <p>{section.title}</p>
+                    {section.items.map((item) => {
+                      const Icon = item.icon
+                      return (
+                        <NavLink key={item.to} to={item.to} role="menuitem">
+                          <Icon size={14} aria-hidden />
+                          <span>{item.label}</span>
+                          {item.to === '/notifiche' && unreadCount > 0 ? (
+                            <span className="fortune-nav-badge inline">{unreadCount}</span>
+                          ) : null}
+                        </NavLink>
+                      )
+                    })}
+                  </div>
                 ))}
               </div>
             ) : null}
           </div>
         </nav>
 
-        <div className="fortune-nav-wallet">
-          <div className="fortune-nav-balance-box">
-            <label className="fortune-nav-currency">
-              <span className="sr-only">Valuta</span>
-              <select
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value === 'USD' ? 'USD' : 'EUR')}
-                aria-label="Valuta"
-              >
-                <option value="EUR">EUR</option>
-                <option value="USD">USD</option>
-              </select>
-            </label>
+        <div className="fortune-nav-tools">
+          <GlobalSearch />
+          <div className="fortune-nav-wallet">
             <div className="fortune-nav-balance">
               <span>Saldo</span>
-              <strong>
-                {currency === 'EUR'
-                  ? formatEuro(credits)
-                  : `$${(credits * 1.08).toFixed(2)}`}
-              </strong>
+              <strong>{formatEuro(credits)}</strong>
             </div>
+            <Link to="/versamenti" className="fortune-nav-deposit">
+              <CreditCard size={15} aria-hidden />
+              Deposita
+            </Link>
           </div>
-          <Link to="/versamenti" className="fortune-nav-deposit">
-            Deposita
-          </Link>
         </div>
       </div>
     </header>
   )
 }
+
+export { ACCOUNT_SECTIONS }

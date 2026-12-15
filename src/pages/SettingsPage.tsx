@@ -1,12 +1,12 @@
-import { FortuneNav } from '../components/fortune/FortuneNav'
+import { SiteShell } from '../components/fortune/SiteShell'
 import { useHub } from '../context/HubContext'
 
 export function SettingsPage() {
   const { settings, updateSettings } = useHub()
 
   return (
-    <div className="page-shell">
-      <FortuneNav />
+    <SiteShell>
+      <div className="page-shell">
       <main className="page-main rise-in">
         <p className="auth-kicker">Preferenze</p>
         <h1>Impostazioni</h1>
@@ -58,6 +58,7 @@ export function SettingsPage() {
           Lingua EN: preferenza salvata; i testi restano in italiano in questa demo.
         </p>
       </main>
-    </div>
+      </div>
+    </SiteShell>
   )
 }

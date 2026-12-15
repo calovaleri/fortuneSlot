@@ -1,4 +1,4 @@
-import { FortuneNav } from '../components/fortune/FortuneNav'
+import { SiteShell } from '../components/fortune/SiteShell'
 import { CountUp } from '../components/minigames/CountUp'
 import { GameCard } from '../components/minigames/GameCard'
 import { MINI_GAMES } from '../data/minigames'
@@ -9,8 +9,8 @@ export function MiniGames() {
   const { balance, demoMode, setDemoMode, refill } = useMiniGameBalance()
 
   return (
-    <div className="page-shell mg-page">
-      <FortuneNav />
+    <SiteShell>
+      <div className="page-shell mg-page">
       <main className="page-main rise-in">
         <header className="mg-header">
           <h1>MINI-GIOCHI</h1>
@@ -41,6 +41,7 @@ export function MiniGames() {
           ))}
         </div>
       </main>
-    </div>
+      </div>
+    </SiteShell>
   )
 }

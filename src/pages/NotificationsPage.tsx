@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { FortuneNav } from '../components/fortune/FortuneNav'
+import { SiteShell } from '../components/fortune/SiteShell'
 import { useHub } from '../context/HubContext'
 
 export function NotificationsPage() {
@@ -11,8 +11,8 @@ export function NotificationsPage() {
   } = useHub()
 
   return (
-    <div className="page-shell">
-      <FortuneNav />
+    <SiteShell>
+      <div className="page-shell">
       <main className="page-main rise-in">
         <p className="auth-kicker">Inbox</p>
         <h1>Notifiche</h1>
@@ -52,6 +52,7 @@ export function NotificationsPage() {
           </ul>
         )}
       </main>
-    </div>
+      </div>
+    </SiteShell>
   )
 }

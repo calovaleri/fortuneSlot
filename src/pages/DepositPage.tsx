@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { FortuneNav } from '../components/fortune/FortuneNav'
+import { SiteShell } from '../components/fortune/SiteShell'
 import { useAccount } from '../context/AccountContext'
 import { useCredits } from '../context/CreditsContext'
 import { useHub } from '../context/HubContext'
@@ -48,8 +48,8 @@ export function DepositPage() {
   }
 
   return (
-    <div className="page-shell">
-      <FortuneNav />
+    <SiteShell>
+      <div className="page-shell">
       <main className="page-main rise-in">
         <p className="auth-kicker">Cassa</p>
         <h1>Versamenti</h1>
@@ -129,6 +129,7 @@ export function DepositPage() {
           )}
         </section>
       </main>
-    </div>
+      </div>
+    </SiteShell>
   )
 }
