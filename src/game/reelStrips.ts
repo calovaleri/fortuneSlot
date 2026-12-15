@@ -34,7 +34,6 @@ function partition(theme: SlotTheme) {
   const wild = theme.symbols.filter((s) => s.id === 'wild')
   const scatter = theme.symbols.filter((s) => s.kind === 'book')
   const themeSymbols = theme.symbols.filter((s) => s.kind === 'theme' && s.id !== 'wild')
-  // Premium = payout 5oak più alto; mid = resto
   const sorted = [...themeSymbols].sort((a, b) => b.payouts[2] - a.payouts[2])
   const premium = sorted.slice(0, Math.max(1, Math.ceil(sorted.length / 2)))
   const mid = sorted.length > 1 ? sorted.slice(Math.ceil(sorted.length / 2)) : sorted
@@ -42,34 +41,62 @@ function partition(theme: SlotTheme) {
 }
 
 /**
- * Reel strip da 60 con conteggi fissi:
- * 36 low / 15 mid / 6 premium / 2 wild / 1 scatter.
+ * Bias lettere per rullo: i rulli L/R preferiscono set diversi
+ * → meno 3oak L→R, hit frequency ~25–27%.
+ */
+function biasedLowPool(low: SlotSymbol[], reelIndex: number): SlotSymbol[] {
+  if (low.length < 3) return low
+  const order = [...low]
+  // Rotazione del set dominante per rullo
+  const shift = reelIndex % order.length
+  const rotated = [...order.slice(shift), ...order.slice(0, shift)]
+  return rotated.map((s, i) => ({
+    ...s,
+    // Bias moderato: abbastanza per ~25–27% hit, non troppo aggressivo
+    weight: i < 2 ? s.weight * 3.4 : s.weight * 0.45,
+  }))
+}
+
+/**
+ * Reel strip pesata 60–80 simboli.
  * Nessun Math.random per-cella in game: solo stop su strip.
  */
 export function buildWeightedStrip(
   theme: SlotTheme,
   length?: number,
   random: () => number = Math.random,
+  reelIndex = 0,
 ): SlotSymbol[] {
   const math = getSlotMath(theme.id)
   const size = length ?? math.reelStripLength
   const { low, mid, premium, wild, scatter } = partition(theme)
   const c = math.stripCounts
+  const lowPool = biasedLowPool(low, reelIndex)
+
+  // Rulli centrali: leggermente più premium/wild rari; esterni più low
+  const lowN = reelIndex === 2 ? c.low - 2 : c.low
+  const midN = reelIndex === 2 ? c.mid + 1 : c.mid
+  const premN = reelIndex === 2 ? c.premium + 1 : c.premium
+  const wildN = reelIndex === 0 || reelIndex === 4 ? Math.max(0, c.wild - 1) : c.wild
 
   const bag: SlotSymbol[] = []
   const fill = (pool: SlotSymbol[], n: number, fallback: SlotSymbol[]) => {
     const src = pool.length > 0 ? pool : fallback
-    for (let i = 0; i < n; i += 1) bag.push(pickFrom(src, random))
+    for (let i = 0; i < Math.max(0, n); i += 1) bag.push(pickFrom(src, random))
   }
 
-  fill(low, c.low, theme.symbols)
-  fill(mid, c.mid, low.length ? low : theme.symbols)
-  fill(premium, c.premium, mid.length ? mid : theme.symbols)
-  fill(wild, c.wild, scatter.length ? scatter : theme.symbols)
-  fill(scatter, c.scatter, wild.length ? wild : theme.symbols)
+  fill(lowPool, lowN, theme.symbols)
+  fill(mid, midN, low.length ? low : theme.symbols)
+  fill(premium, premN, mid.length ? mid : theme.symbols)
+  // Se manca il Wild, NON sostituire con Scatter (gonfierebbe i libri): usa mid/low
+  if (wild.length > 0) {
+    fill(wild, wildN, mid.length ? mid : theme.symbols)
+  } else {
+    fill(mid.length ? mid : lowPool, wildN, theme.symbols)
+  }
+  fill(scatter, c.scatter, mid.length ? mid : theme.symbols)
 
-  // Normalizza lunghezza
-  while (bag.length < size) bag.push(pickFrom(low.length ? low : theme.symbols, random))
+  while (bag.length < size) bag.push(pickFrom(lowPool.length ? lowPool : theme.symbols, random))
   while (bag.length > size) bag.pop()
 
   for (let i = bag.length - 1; i > 0; i -= 1) {
@@ -77,16 +104,15 @@ export function buildWeightedStrip(
     ;[bag[i], bag[j]] = [bag[j], bag[i]]
   }
 
-  // Anti-cluster forte: niente 2 uguali consecutivi se possibile (abbassa 3oak)
+  // Anti-cluster verticale (finestra 3 righe)
   const strip: SlotSymbol[] = []
   const remaining = [...bag]
   while (remaining.length > 0) {
-    let idx = 0
-    const prev = strip[strip.length - 1]?.id
-    if (prev) {
-      const alt = remaining.findIndex((s) => s.id !== prev)
-      if (alt >= 0) idx = alt
-    }
+    const blocked = new Set(
+      [strip[strip.length - 1]?.id, strip[strip.length - 2]?.id].filter(Boolean) as string[],
+    )
+    let idx = remaining.findIndex((s) => !blocked.has(String(s.id)))
+    if (idx < 0) idx = 0
     strip.push(remaining.splice(idx, 1)[0])
   }
   return strip
@@ -101,7 +127,7 @@ export function getReelStrips(theme: SlotTheme): SlotSymbol[][] {
       s = (s * 1664525 + 1013904223) >>> 0
       return s / 0x100000000
     }
-    return buildWeightedStrip(theme, getSlotMath(theme.id).reelStripLength, random)
+    return buildWeightedStrip(theme, getSlotMath(theme.id).reelStripLength, random, reel)
   })
   stripCache.set(theme.id, strips)
   return strips

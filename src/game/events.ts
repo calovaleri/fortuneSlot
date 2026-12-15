@@ -182,37 +182,40 @@ export type TriggeredEvent =
   | { id: 'ember_burst'; amount: number }
   | null
 
+/**
+ * Side-event a EV basso (~1–2% RTP totale).
+ * Premi piccoli così non rompono il target 94–96.5%.
+ */
 export function rollSideEvent(themeId: string, bet: number, random = Math.random): TriggeredEvent {
   const pool = (THEME_EVENTS[themeId] ?? ['book_expand']).filter((id) => id !== 'book_expand')
-  // Chance da slotConfig.sideEventChance per RTP realistico
   if (random() > getSlotMath(themeId).sideEventChance || pool.length === 0) return null
   const pick = pool[Math.floor(random() * pool.length)]
   switch (pick) {
     case 'multiplier_storm':
-      return { id: 'multiplier_storm', mult: [2, 3, 4, 5][Math.floor(random() * 4)] }
+      return { id: 'multiplier_storm', mult: [1.5, 2, 2, 3][Math.floor(random() * 4)] }
     case 'mystery_merge':
       return { id: 'mystery_merge' }
     case 'coin_rain':
-      return { id: 'coin_rain', amount: Number((bet * (1 + random() * 4)).toFixed(2)) }
+      return { id: 'coin_rain', amount: Number((bet * (0.2 + random() * 0.8)).toFixed(2)) }
     case 'sticky_wilds':
-      return { id: 'sticky_wilds', count: 1 + Math.floor(random() * 3) }
+      return { id: 'sticky_wilds', count: 1 }
     case 'respins':
       return { id: 'respins' }
     case 'aurora_boost':
-      return { id: 'aurora_boost', spins: 3 }
+      return { id: 'aurora_boost', spins: 2 }
     case 'duel_strike':
       return {
         id: 'duel_strike',
-        amount: random() > 0.45 ? Number((bet * (3 + random() * 8)).toFixed(2)) : 0,
+        amount: random() > 0.55 ? Number((bet * (0.5 + random() * 1.5)).toFixed(2)) : 0,
       }
     case 'tide_surge':
-      return { id: 'tide_surge', mult: Number((1.5 + random() * 2.5).toFixed(1)) }
+      return { id: 'tide_surge', mult: Number((1.2 + random() * 0.8).toFixed(1)) }
     case 'mirror_reels':
       return { id: 'mirror_reels' }
     case 'jackpot_tease':
-      return { id: 'jackpot_tease', amount: Number((bet * (5 + random() * 15)).toFixed(2)) }
+      return { id: 'jackpot_tease', amount: Number((bet * (0.8 + random() * 2.2)).toFixed(2)) }
     case 'ember_burst':
-      return { id: 'ember_burst', amount: Number((bet * (2 + random() * 6)).toFixed(2)) }
+      return { id: 'ember_burst', amount: Number((bet * (0.4 + random() * 1.2)).toFixed(2)) }
     default:
       return null
   }

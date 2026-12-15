@@ -4,7 +4,7 @@ import {
   getReelStrips,
   stopFromStrip,
 } from './reelStrips'
-import { FREE_SPINS_AWARD, getSlotMath } from './slotConfig'
+import { getSlotMath } from './slotConfig'
 import type { Grid, SlotSymbol, SlotTheme } from './types'
 import { PAYLINES, REEL_COUNT, ROW_COUNT } from './types'
 
@@ -32,8 +32,9 @@ export function emptyGrid(theme: SlotTheme): Grid {
   return spinGrid(theme)
 }
 
+/** Solo il simbolo Wild sostituisce — lo Scatter/Book NON è wild. */
 function isWild(symbol: SlotSymbol): boolean {
-  return symbol.id === 'wild' || symbol.kind === 'book'
+  return symbol.id === 'wild'
 }
 
 export type LineWin = {
@@ -147,13 +148,12 @@ export function evaluatePaylines(grid: Grid, bet: number, themeId = ''): LineWin
   return wins
 }
 
+/** Scatter: moltiplicatore sulla puntata totale (non per linea). */
 function scatterPayout(book: SlotSymbol, count: number, bet: number, themeId = ''): number {
   if (count < 3) return 0
-  const lineCount = Math.max(1, PAYLINES.length)
-  const betPerLine = bet / lineCount
   const idx = Math.min(count, 5) - 3
   const scale = themeId ? getPayoutScale(themeId) : 1
-  return Number((betPerLine * book.payouts[idx] * scale).toFixed(2))
+  return Number((bet * book.payouts[idx] * scale).toFixed(2))
 }
 
 export function chooseExpandingSymbol(theme: SlotTheme, random = Math.random): SlotSymbol {
@@ -162,12 +162,13 @@ export function chooseExpandingSymbol(theme: SlotTheme, random = Math.random): S
 }
 
 export function applyMysteryMerge(grid: Grid, theme: SlotTheme, random = Math.random): Grid {
-  const target = pickSymbol(theme.symbols.filter((s) => s.kind !== 'book'))
+  const pool = theme.symbols.filter((s) => s.kind === 'letter' || s.kind === 'theme')
+  const target = pickSymbol(pool.length ? pool : theme.symbols, random)
   const next = grid.map((reel) => reel.map((cell) => cell))
   let changes = 0
   for (let reel = 0; reel < REEL_COUNT; reel += 1) {
     for (let row = 0; row < ROW_COUNT; row += 1) {
-      if (random() < 0.18) {
+      if (random() < 0.08) {
         next[reel][row] = target
         changes += 1
       }
@@ -241,7 +242,7 @@ export function resolveSpin(
   const scatterCount = countScatters(baseGrid)
   const book = theme.symbols.find((s) => s.kind === 'book')!
   const scatterWin = scatterPayout(book, scatterCount, bet, theme.id)
-  const freeSpinsTriggered = scatterCount >= 3 ? FREE_SPINS_AWARD : 0
+  const freeSpinsTriggered = scatterCount >= 3 ? math.freeSpinsAward : 0
 
   const featureMult = expandingSymbol ? math.freeSpinsWinMult : 1
   const raw =
