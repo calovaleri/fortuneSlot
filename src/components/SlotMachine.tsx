@@ -39,6 +39,7 @@ import {
 } from './toro/WinOverlay'
 import { WinSpectacle } from './WinSpectacle'
 import { ENV_ART } from '../game/letterStyles'
+import { playCoinDrop, playReelStart, stopReelLoop } from '../game/sounds'
 import './fortune/slot-premium.css'
 import './fortune/toro-slot.css'
 import './fortune/smeraldo-slot.css'
@@ -143,6 +144,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
   useEffect(
     () => () => {
       stopSeqRef.current += 1
+      stopReelLoop()
     },
     [],
   )
@@ -181,6 +183,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
   const turboActive = turbo && !inBonus
 
   useEffect(() => {
+    stopReelLoop()
     setGrid(emptyGrid(theme))
     stopSeqRef.current += 1
     setSpinning(false)
@@ -291,6 +294,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
   const finishSpin = useCallback(
     (outcome: SpinOutcome, sideEvent: TriggeredEvent) => {
+      stopReelLoop()
       const expandWait = turboActive ? 320 : 900
 
       const applyResult = () => {
@@ -350,6 +354,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         }
 
         if (win > 0) {
+          playCoinDrop(true, win >= bet * 20 ? 1100 : 700)
           setCredits((value) => value + win)
           const premiumKind: ProgressiveWinTier | null = isPremium
             ? getProgressiveWinTier(win, bet, megaAt)
@@ -569,6 +574,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     setWinFxLock(false)
     setSpinning(true)
     setReelSpinning(allReels(true))
+    playReelStart(true)
     setMessage(
       inFeature
         ? `Free spin… resta ${Math.max(0, freeSpins - 1)}`
