@@ -189,48 +189,40 @@ export function startSpinLoop(enabled = true) {
   belt.source.playbackRate.setValueAtTime(0.96 * pitch, now)
   belt.source.playbackRate.linearRampToValueAtTime(1.08 * pitch, now + 0.22)
 
-  spinCleanup = () => {
-    const t = ac.currentTime
-    try {
-      master.gain.cancelScheduledValues(t)
-      master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), t)
-      master.gain.exponentialRampToValueAtTime(0.0001, t + 0.08)
-    } catch {
-      // ignore
-    }
-    window.setTimeout(() => {
-      for (const layer of [motor, belt]) {
+  const tearDown = () => {
+    for (const layer of [motor, belt]) {
+      try {
+        layer.source.stop()
+      } catch {
+        // ignore
+      }
+      for (const lfo of layer.lfos) {
         try {
-          layer.source.stop()
+          lfo.stop()
         } catch {
           // ignore
         }
-        for (const lfo of layer.lfos) {
-          try {
-            lfo.stop()
-          } catch {
-            // ignore
-          }
-          try {
-            lfo.disconnect()
-          } catch {
-            // ignore
-          }
-        }
         try {
-          layer.source.disconnect()
+          lfo.disconnect()
         } catch {
           // ignore
         }
       }
       try {
-        master.disconnect()
+        layer.source.disconnect()
       } catch {
         // ignore
       }
-      if (spinMaster === master) spinMaster = null
-    }, 100)
+    }
+    try {
+      master.disconnect()
+    } catch {
+      // ignore
+    }
+    if (spinMaster === master) spinMaster = null
   }
+
+  spinCleanup = tearDown
 }
 
 export function stopSpinLoop(fadeSec = 0.08) {
