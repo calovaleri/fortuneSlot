@@ -64,6 +64,8 @@ export function MiniGameShell({
       </header>
 
       <div className="mg-play-layout">
+        <section className="mg-play-main">{children}</section>
+
         <aside className="mg-play-side">
           <h1>{meta.title}</h1>
           <p className="mg-play-blurb">{meta.blurb}</p>
@@ -118,8 +120,6 @@ export function MiniGameShell({
             </ul>
           </div>
         </aside>
-
-        <section className="mg-play-main">{children}</section>
       </div>
     </div>
   )

@@ -244,6 +244,84 @@ export function LaStradaDelGallo() {
       </header>
 
       <div className="cr-layout">
+        <section className="cr-stage-wrap">
+          <div
+            ref={stageRef}
+            className={`cr-stage ${flash ? 'is-flash' : ''} ${shake ? 'is-shake' : ''}`}
+          >
+            <div className="cr-sky" />
+            <div className="cr-grass cr-grass-left" />
+            <div className="cr-grass cr-grass-right" />
+            <div className="cr-finish">ARRIVO</div>
+            <div className="cr-start">PARTENZA</div>
+
+            <div className="cr-road-iso" aria-label="Strada a corsie">
+              {GALLO_STEPS.map((m, i) => {
+                const current = step === i + 1
+                const next = step === i && active
+                const done = step > i
+                return (
+                  <div
+                    key={m}
+                    className={`cr-lane ${done ? 'done' : ''} ${current ? 'current' : ''} ${
+                      next ? 'next' : ''
+                    }`}
+                    style={{ ['--lane' as string]: i }}
+                  >
+                    <div className="cr-lane-asphalt">
+                      <span className="cr-dash" />
+                    </div>
+                    <div className={`cr-sign ${current || next ? 'glow' : ''}`}>×{m}</div>
+                    <AnimatePresence>
+                      {traffic && traffic.lane === i ? (
+                        <motion.div
+                          className={`cr-vehicle dir-${traffic.dir > 0 ? 'ltr' : 'rtl'}`}
+                          initial={{
+                            left: traffic.dir > 0 ? '-28%' : '108%',
+                            opacity: 1,
+                          }}
+                          animate={{ left: traffic.dir > 0 ? '108%' : '-28%' }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.55, ease: 'linear' }}
+                        >
+                          <VehicleSvg color={traffic.color} kind={traffic.kind} />
+                        </motion.div>
+                      ) : null}
+                    </AnimatePresence>
+                  </div>
+                )
+              })}
+            </div>
+
+            <motion.div
+              className={`cr-chicken ${bust ? 'hit' : ''} ${celebrate ? 'win' : ''}`}
+              animate={{
+                left: chickenPos.left,
+                bottom: chickenPos.bottom,
+                y: passing && !bust ? [0, -28, 0] : 0,
+                rotate: bust ? 65 : 0,
+                scaleY: bust ? 0.35 : 1,
+                scaleX: bust ? 1.4 : 1,
+              }}
+              transition={{ type: 'spring', stiffness: 160, damping: 16 }}
+            >
+              <div className={!passing && !bust ? 'cr-chicken-bob' : undefined}>
+                <ChickenSvg hit={bust} win={celebrate} />
+              </div>
+            </motion.div>
+
+            {dust ? <DustBurst x={chickenPos.left} y={chickenPos.bottom} /> : null}
+
+            {celebrate ? (
+              <div className="cr-sparks" aria-hidden>
+                {Array.from({ length: 24 }, (_, i) => (
+                  <span key={i} style={{ ['--i' as string]: i }} />
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </section>
+
         <aside className="cr-panel">
           <p className="cr-eyebrow">Mini-gioco</p>
           <h1>{meta.title}</h1>
@@ -366,84 +444,6 @@ export function LaStradaDelGallo() {
             </ul>
           </div>
         </aside>
-
-        <section className="cr-stage-wrap">
-          <div
-            ref={stageRef}
-            className={`cr-stage ${flash ? 'is-flash' : ''} ${shake ? 'is-shake' : ''}`}
-          >
-            <div className="cr-sky" />
-            <div className="cr-grass cr-grass-left" />
-            <div className="cr-grass cr-grass-right" />
-            <div className="cr-finish">ARRIVO</div>
-            <div className="cr-start">PARTENZA</div>
-
-            <div className="cr-road-iso" aria-label="Strada a corsie">
-              {GALLO_STEPS.map((m, i) => {
-                const current = step === i + 1
-                const next = step === i && active
-                const done = step > i
-                return (
-                  <div
-                    key={m}
-                    className={`cr-lane ${done ? 'done' : ''} ${current ? 'current' : ''} ${
-                      next ? 'next' : ''
-                    }`}
-                    style={{ ['--lane' as string]: i }}
-                  >
-                    <div className="cr-lane-asphalt">
-                      <span className="cr-dash" />
-                    </div>
-                    <div className={`cr-sign ${current || next ? 'glow' : ''}`}>×{m}</div>
-                    <AnimatePresence>
-                      {traffic && traffic.lane === i ? (
-                        <motion.div
-                          className={`cr-vehicle dir-${traffic.dir > 0 ? 'ltr' : 'rtl'}`}
-                          initial={{
-                            left: traffic.dir > 0 ? '-28%' : '108%',
-                            opacity: 1,
-                          }}
-                          animate={{ left: traffic.dir > 0 ? '108%' : '-28%' }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.55, ease: 'linear' }}
-                        >
-                          <VehicleSvg color={traffic.color} kind={traffic.kind} />
-                        </motion.div>
-                      ) : null}
-                    </AnimatePresence>
-                  </div>
-                )
-              })}
-            </div>
-
-            <motion.div
-              className={`cr-chicken ${bust ? 'hit' : ''} ${celebrate ? 'win' : ''}`}
-              animate={{
-                left: chickenPos.left,
-                bottom: chickenPos.bottom,
-                y: passing && !bust ? [0, -28, 0] : 0,
-                rotate: bust ? 65 : 0,
-                scaleY: bust ? 0.35 : 1,
-                scaleX: bust ? 1.4 : 1,
-              }}
-              transition={{ type: 'spring', stiffness: 160, damping: 16 }}
-            >
-              <div className={!passing && !bust ? 'cr-chicken-bob' : undefined}>
-                <ChickenSvg hit={bust} win={celebrate} />
-              </div>
-            </motion.div>
-
-            {dust ? <DustBurst x={chickenPos.left} y={chickenPos.bottom} /> : null}
-
-            {celebrate ? (
-              <div className="cr-sparks" aria-hidden>
-                {Array.from({ length: 24 }, (_, i) => (
-                  <span key={i} style={{ ['--i' as string]: i }} />
-                ))}
-              </div>
-            ) : null}
-          </div>
-        </section>
       </div>
     </div>
   )
