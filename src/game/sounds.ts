@@ -1,186 +1,247 @@
 /**
  * Unici suoni attivi sulle slot:
- * - loop rulli mentre girano
+ * - loop rulli (rumore filtrato + LFO, mai bianco puro)
+ * - impulso decay al reel-stop
  * - monete su giro vincente
- * Tutto il resto resta no-op.
  */
 
 let audioCtx: AudioContext | null = null
 let reelStop: (() => void) | null = null
 let coinTimer = 0
+let sharedPink: AudioBuffer | null = null
 
 function ctx(): AudioContext | null {
   if (typeof window === 'undefined') return null
-  const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+  const AC =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
   if (!AC) return null
   if (!audioCtx) audioCtx = new AC()
   if (audioCtx.state === 'suspended') void audioCtx.resume()
   return audioCtx
 }
 
-function noiseBuffer(ac: AudioContext, seconds = 1): AudioBuffer {
+function rand(min: number, max: number) {
+  return min + Math.random() * (max - min)
+}
+
+/** Rumore rosa (non bianco) — Voss-McCartney semplificato. */
+function pinkNoiseBuffer(ac: AudioContext, seconds = 1.2): AudioBuffer {
+  if (sharedPink && sharedPink.sampleRate === ac.sampleRate) return sharedPink
   const length = Math.max(1, Math.floor(ac.sampleRate * seconds))
   const buffer = ac.createBuffer(1, length, ac.sampleRate)
   const data = buffer.getChannelData(0)
-  for (let i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1
-  return buffer
-}
-
-/** Click meccanici ritmati (simboli che passano). */
-function tickBuffer(ac: AudioContext): AudioBuffer {
-  const length = Math.max(1, Math.floor(ac.sampleRate * 0.085))
-  const buffer = ac.createBuffer(1, length, ac.sampleRate)
-  const data = buffer.getChannelData(0)
+  let b0 = 0
+  let b1 = 0
+  let b2 = 0
+  let b3 = 0
+  let b4 = 0
+  let b5 = 0
+  let b6 = 0
   for (let i = 0; i < length; i += 1) {
-    const t = i / ac.sampleRate
-    const env = Math.exp(-t * 95)
-    const click = Math.sin(2 * Math.PI * (2400 - t * 9000) * t) * env
-    const grit = (Math.random() * 2 - 1) * env * 0.35
-    data[i] = (click + grit) * 0.9
+    const white = Math.random() * 2 - 1
+    b0 = 0.99886 * b0 + white * 0.0555179
+    b1 = 0.99332 * b1 + white * 0.0750759
+    b2 = 0.969 * b2 + white * 0.153852
+    b3 = 0.8665 * b3 + white * 0.3104856
+    b4 = 0.55 * b4 + white * 0.5329522
+    b5 = -0.7616 * b5 - white * 0.016898
+    const pink = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362
+    b6 = white * 0.115926
+    data[i] = pink * 0.11
   }
+  sharedPink = buffer
   return buffer
 }
 
-function makeNoiseLayer(
+type NoiseLayer = {
+  source: AudioBufferSourceNode
+  band: BiquadFilterNode
+  gain: GainNode
+}
+
+function makeFilteredNoiseLayer(
   ac: AudioContext,
-  master: GainNode,
-  opts: { freq: number; q: number; gain: number; rate?: number },
-) {
+  dest: AudioNode,
+  opts: {
+    freq: number
+    q: number
+    gain: number
+    rate: number
+    lfoRate: number
+    lfoDepth: number
+    gainLfoRate?: number
+    gainLfoDepth?: number
+  },
+): NoiseLayer & { lfos: OscillatorNode[] } {
   const source = ac.createBufferSource()
-  source.buffer = noiseBuffer(ac, 0.45)
+  source.buffer = pinkNoiseBuffer(ac)
   source.loop = true
-  if (opts.rate) source.playbackRate.value = opts.rate
+  source.playbackRate.value = opts.rate
 
   const band = ac.createBiquadFilter()
   band.type = 'bandpass'
   band.frequency.value = opts.freq
   band.Q.value = opts.q
 
+  // Mai rumore grezzo: lowpass di sicurezza dopo il bandpass
+  const safe = ac.createBiquadFilter()
+  safe.type = 'lowpass'
+  safe.frequency.value = Math.min(4200, opts.freq * 3.2)
+  safe.Q.value = 0.5
+
   const gain = ac.createGain()
   gain.gain.value = opts.gain
 
+  const lfos: OscillatorNode[] = []
+
+  const freqLfo = ac.createOscillator()
+  freqLfo.type = 'sine'
+  freqLfo.frequency.value = opts.lfoRate
+  const freqDepth = ac.createGain()
+  freqDepth.gain.value = opts.lfoDepth
+  freqLfo.connect(freqDepth)
+  freqDepth.connect(band.frequency)
+  freqLfo.start()
+  lfos.push(freqLfo)
+
+  if (opts.gainLfoRate && opts.gainLfoDepth) {
+    const gLfo = ac.createOscillator()
+    gLfo.type = 'sine'
+    gLfo.frequency.value = opts.gainLfoRate
+    const gDepth = ac.createGain()
+    gDepth.gain.value = opts.gainLfoDepth
+    gLfo.connect(gDepth)
+    gDepth.connect(gain.gain)
+    gLfo.start()
+    lfos.push(gLfo)
+  }
+
   source.connect(band)
-  band.connect(gain)
-  gain.connect(master)
+  band.connect(safe)
+  safe.connect(gain)
+  gain.connect(dest)
   source.start()
-  return { source, band }
+
+  return { source, band, gain, lfos }
 }
 
-/** Avvia (o riparte) il rumore dei rulli in loop — whir meccanico + tick. */
+/** Loop rulli: solo rumore filtrato + LFO, pitch/volume casuali per spin. */
 export function playReelStart(enabled: boolean) {
   if (!enabled) return
   stopReelLoop()
   const ac = ctx()
   if (!ac) return
 
+  const pitch = rand(0.9, 1.12)
+  const vol = rand(0.15, 0.24)
+  const tickPace = rand(9.5, 13.5)
+
   const master = ac.createGain()
   master.gain.value = 0
-  master.gain.linearRampToValueAtTime(0.22, ac.currentTime + 0.05)
+  master.gain.linearRampToValueAtTime(vol, ac.currentTime + 0.06)
   master.connect(ac.destination)
 
-  // Whir principale (aria + meccanica)
-  const whir = makeNoiseLayer(ac, master, { freq: 780, q: 1.1, gain: 0.55, rate: 1.05 })
-  // Corpo medio-basso dei rulli
-  const body = makeNoiseLayer(ac, master, { freq: 210, q: 0.85, gain: 0.4, rate: 0.92 })
-  // Sibilo acuto leggero
-  const hiss = makeNoiseLayer(ac, master, { freq: 2400, q: 0.55, gain: 0.12, rate: 1.2 })
+  // Tre bande di rumore rosa filtrato (corpo / whir / frizione), modulate da LFO
+  const body = makeFilteredNoiseLayer(ac, master, {
+    freq: 190 * pitch,
+    q: 1.05,
+    gain: 0.48,
+    rate: 0.88 * pitch,
+    lfoRate: rand(4.5, 6.8),
+    lfoDepth: 34 * pitch,
+    gainLfoRate: rand(2.2, 3.4),
+    gainLfoDepth: 0.07,
+  })
+  const whir = makeFilteredNoiseLayer(ac, master, {
+    freq: 720 * pitch,
+    q: 1.35,
+    gain: 0.38,
+    rate: 1.02 * pitch,
+    lfoRate: rand(5.8, 8.2),
+    lfoDepth: 110 * pitch,
+    gainLfoRate: rand(3.5, 5.2),
+    gainLfoDepth: 0.06,
+  })
+  const grit = makeFilteredNoiseLayer(ac, master, {
+    freq: 1650 * pitch,
+    q: 0.9,
+    gain: 0.1,
+    rate: 1.15 * pitch,
+    lfoRate: rand(7, 11),
+    lfoDepth: 160 * pitch,
+    gainLfoRate: rand(6, 9),
+    gainLfoDepth: 0.035,
+  })
 
-  // Modulazione velocità/tono (rulli non perfettamente costanti)
-  const wobble = ac.createOscillator()
-  wobble.type = 'sine'
-  wobble.frequency.value = 6.2
-  const wobbleDepth = ac.createGain()
-  wobbleDepth.gain.value = 90
-  wobble.connect(wobbleDepth)
-  wobbleDepth.connect(whir.band.frequency)
-  const wobbleBody = ac.createGain()
-  wobbleBody.gain.value = 28
-  wobble.connect(wobbleBody)
-  wobbleBody.connect(body.band.frequency)
-  wobble.start()
+  // Impulsi meccanici: burst di rumore filtrato in loop (non oscillatore tonale)
+  const tickSrc = ac.createBufferSource()
+  tickSrc.buffer = impulseGrainBuffer(ac)
+  tickSrc.loop = true
+  tickSrc.playbackRate.value = 1.05 * pitch
 
-  // Motore / ronzio basso
-  const motor = ac.createOscillator()
-  motor.type = 'sawtooth'
-  motor.frequency.value = 52
-  const motorFilter = ac.createBiquadFilter()
-  motorFilter.type = 'lowpass'
-  motorFilter.frequency.value = 140
-  const motorGain = ac.createGain()
-  motorGain.gain.value = 0.028
-  motor.connect(motorFilter)
-  motorFilter.connect(motorGain)
-  motorGain.connect(master)
-  motor.start()
+  const tickBp = ac.createBiquadFilter()
+  tickBp.type = 'bandpass'
+  tickBp.frequency.value = 1100 * pitch
+  tickBp.Q.value = 2.4
 
-  // Secondo rullo leggermente sfasato
-  const motor2 = ac.createOscillator()
-  motor2.type = 'triangle'
-  motor2.frequency.value = 67
-  const motor2Gain = ac.createGain()
-  motor2Gain.gain.value = 0.016
-  motor2.connect(motor2Gain)
-  motor2Gain.connect(master)
-  motor2.start()
+  const tickHp = ac.createBiquadFilter()
+  tickHp.type = 'highpass'
+  tickHp.frequency.value = 650
 
-  // Tick ritmici dei simboli
-  const ticks = ac.createBufferSource()
-  ticks.buffer = tickBuffer(ac)
-  ticks.loop = true
-  ticks.playbackRate.value = 1.35
-  const tickFilter = ac.createBiquadFilter()
-  tickFilter.type = 'highpass'
-  tickFilter.frequency.value = 900
   const tickGain = ac.createGain()
-  tickGain.gain.value = 0.14
-  // Pulse del volume dei tick
+  tickGain.gain.value = 0.11
+
   const tickLfo = ac.createOscillator()
   tickLfo.type = 'sine'
-  tickLfo.frequency.value = 11
-  const tickLfoGain = ac.createGain()
-  tickLfoGain.gain.value = 0.05
-  tickLfo.connect(tickLfoGain)
-  tickLfoGain.connect(tickGain.gain)
-  ticks.connect(tickFilter)
-  tickFilter.connect(tickGain)
+  tickLfo.frequency.value = tickPace
+  const tickLfoDepth = ac.createGain()
+  tickLfoDepth.gain.value = 0.045
+  tickLfo.connect(tickLfoDepth)
+  tickLfoDepth.connect(tickGain.gain)
+
+  const tickRateLfo = ac.createOscillator()
+  tickRateLfo.type = 'triangle'
+  tickRateLfo.frequency.value = rand(0.35, 0.7)
+  const tickRateDepth = ac.createGain()
+  tickRateDepth.gain.value = 0.08 * pitch
+  tickRateLfo.connect(tickRateDepth)
+  tickRateDepth.connect(tickSrc.playbackRate)
+
+  tickSrc.connect(tickBp)
+  tickBp.connect(tickHp)
+  tickHp.connect(tickGain)
   tickGain.connect(master)
-  ticks.start()
+  tickSrc.start()
   tickLfo.start()
+  tickRateLfo.start()
 
-  // Accelera leggermente i tick nei primi ms
-  ticks.playbackRate.setValueAtTime(1.05, ac.currentTime)
-  ticks.playbackRate.linearRampToValueAtTime(1.45, ac.currentTime + 0.25)
-  whir.source.playbackRate.setValueAtTime(0.95, ac.currentTime)
-  whir.source.playbackRate.linearRampToValueAtTime(1.08, ac.currentTime + 0.2)
+  // Spin-up
+  const now = ac.currentTime
+  whir.source.playbackRate.setValueAtTime(0.92 * pitch, now)
+  whir.source.playbackRate.linearRampToValueAtTime(1.08 * pitch, now + 0.22)
+  tickSrc.playbackRate.setValueAtTime(0.95 * pitch, now)
+  tickSrc.playbackRate.linearRampToValueAtTime(1.2 * pitch, now + 0.28)
 
-  const nodesToStop = [
-    whir.source,
-    body.source,
-    hiss.source,
-    wobble,
-    motor,
-    motor2,
-    ticks,
-    tickLfo,
-  ]
+  const lfos = [...body.lfos, ...whir.lfos, ...grit.lfos, tickLfo, tickRateLfo]
+  const sources = [body.source, whir.source, grit.source, tickSrc]
 
   reelStop = () => {
     try {
-      const now = ac.currentTime
-      // Rallenta un attimo prima di spegnere
+      const t = ac.currentTime
       try {
-        ticks.playbackRate.cancelScheduledValues(now)
-        ticks.playbackRate.setValueAtTime(ticks.playbackRate.value, now)
-        ticks.playbackRate.linearRampToValueAtTime(0.7, now + 0.12)
-        whir.source.playbackRate.linearRampToValueAtTime(0.85, now + 0.12)
+        whir.source.playbackRate.cancelScheduledValues(t)
+        whir.source.playbackRate.setValueAtTime(whir.source.playbackRate.value, t)
+        whir.source.playbackRate.linearRampToValueAtTime(0.82 * pitch, t + 0.14)
+        tickSrc.playbackRate.linearRampToValueAtTime(0.7 * pitch, t + 0.14)
       } catch {
         // ignore
       }
-      master.gain.cancelScheduledValues(now)
-      master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now)
-      master.gain.linearRampToValueAtTime(0.0001, now + 0.14)
+      master.gain.cancelScheduledValues(t)
+      master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), t)
+      master.gain.exponentialRampToValueAtTime(0.0001, t + 0.16)
       window.setTimeout(() => {
-        for (const node of nodesToStop) {
+        for (const node of [...sources, ...lfos]) {
           try {
             node.stop()
           } catch {
@@ -197,11 +258,27 @@ export function playReelStart(enabled: boolean) {
         } catch {
           // ignore
         }
-      }, 160)
+      }, 180)
     } catch {
       // ignore
     }
   }
+}
+
+/** Grain di impulso meccanico (rumore con envelope, non tono). */
+function impulseGrainBuffer(ac: AudioContext): AudioBuffer {
+  const length = Math.max(1, Math.floor(ac.sampleRate * 0.07))
+  const buffer = ac.createBuffer(1, length, ac.sampleRate)
+  const data = buffer.getChannelData(0)
+  let pink = 0
+  for (let i = 0; i < length; i += 1) {
+    const t = i / ac.sampleRate
+    const env = Math.exp(-t * 70)
+    const white = Math.random() * 2 - 1
+    pink = pink * 0.97 + white * 0.03
+    data[i] = pink * env * 1.6
+  }
+  return buffer
 }
 
 export function stopReelLoop() {
@@ -209,6 +286,50 @@ export function stopReelLoop() {
   const stop = reelStop
   reelStop = null
   stop()
+}
+
+/**
+ * Stop rullo: impulso breve di rumore filtrato + decay esponenziale (niente bip).
+ */
+export function playReelStop(enabled: boolean, reelIndex = 0) {
+  if (!enabled) return
+  const ac = ctx()
+  if (!ac) return
+
+  const t = ac.currentTime
+  const pitch = rand(0.92, 1.1) * (1 + reelIndex * 0.035)
+  const vol = rand(0.14, 0.22)
+
+  const src = ac.createBufferSource()
+  src.buffer = pinkNoiseBuffer(ac, 0.4)
+  src.playbackRate.value = rand(1.4, 2.1) * pitch
+
+  const bp = ac.createBiquadFilter()
+  bp.type = 'bandpass'
+  bp.frequency.value = (780 + reelIndex * 95) * pitch
+  bp.Q.value = rand(3.2, 5.5)
+
+  const hp = ac.createBiquadFilter()
+  hp.type = 'highpass'
+  hp.frequency.value = 400
+
+  const lp = ac.createBiquadFilter()
+  lp.type = 'lowpass'
+  lp.frequency.value = 3200
+
+  const gain = ac.createGain()
+  gain.gain.setValueAtTime(0.0001, t)
+  gain.gain.exponentialRampToValueAtTime(vol, t + 0.004)
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + rand(0.05, 0.09))
+
+  src.connect(bp)
+  bp.connect(hp)
+  hp.connect(lp)
+  lp.connect(gain)
+  gain.connect(ac.destination)
+
+  src.start(t)
+  src.stop(t + 0.12)
 }
 
 /** Tintinnio monete breve su vincita. */
@@ -220,28 +341,34 @@ export function playCoinDrop(enabled: boolean, ms = 700) {
 
   const count = Math.max(4, Math.min(10, Math.round(ms / 90)))
   const now = ac.currentTime
+  const baseVol = rand(0.09, 0.13)
 
   for (let i = 0; i < count; i += 1) {
     const t = now + i * 0.07
-    const osc = ac.createOscillator()
+    const src = ac.createBufferSource()
+    src.buffer = pinkNoiseBuffer(ac, 0.35)
+    src.playbackRate.value = rand(2.4, 3.6)
+
+    const bp = ac.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.frequency.value = 2200 + (i % 4) * 280 + rand(-60, 60)
+    bp.Q.value = 8
+
+    const hp = ac.createBiquadFilter()
+    hp.type = 'highpass'
+    hp.frequency.value = 1400
+
     const gain = ac.createGain()
-    const filter = ac.createBiquadFilter()
-    filter.type = 'highpass'
-    filter.frequency.value = 1800
-
-    osc.type = 'triangle'
-    osc.frequency.setValueAtTime(1800 + (i % 4) * 220 + Math.random() * 80, t)
-    osc.frequency.exponentialRampToValueAtTime(900 + Math.random() * 200, t + 0.12)
-
     gain.gain.setValueAtTime(0.0001, t)
-    gain.gain.exponentialRampToValueAtTime(0.12, t + 0.01)
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14)
+    gain.gain.exponentialRampToValueAtTime(baseVol, t + 0.005)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.09)
 
-    osc.connect(filter)
-    filter.connect(gain)
+    src.connect(bp)
+    bp.connect(hp)
+    hp.connect(gain)
     gain.connect(ac.destination)
-    osc.start(t)
-    osc.stop(t + 0.16)
+    src.start(t)
+    src.stop(t + 0.11)
   }
 
   coinTimer = window.setTimeout(() => {
@@ -250,8 +377,6 @@ export function playCoinDrop(enabled: boolean, ms = 700) {
 }
 
 export function playSpinClick(_enabled: boolean) {}
-
-export function playReelStop(_enabled: boolean, _reelIndex = 0) {}
 
 export function playWinChime(enabled: boolean, _tier = 1) {
   playCoinDrop(enabled, 650)

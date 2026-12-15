@@ -749,7 +749,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
                 expanded={!expandingAnim && expandedReels.includes(reelIndex)}
                 expanding={expandingAnim && expandedReels.includes(reelIndex)}
                 reelIndex={reelIndex}
-                soundEnabled={false}
+                soundEnabled
                 onStopped={onReelStopped}
               />
             )
