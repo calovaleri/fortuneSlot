@@ -236,18 +236,21 @@ export function startSpinLoop(enabled = true) {
 export function stopSpinLoop(fadeSec = 0.08) {
   if (!spinCleanup) return
   const ac = audioCtx
+  const cleanup = spinCleanup
+  spinCleanup = null
+  const fade = Math.max(0.05, fadeSec)
   if (ac && spinMaster) {
     const t = ac.currentTime
     try {
       spinMaster.gain.cancelScheduledValues(t)
       spinMaster.gain.setValueAtTime(Math.max(0.0001, spinMaster.gain.value), t)
-      spinMaster.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.04, fadeSec))
+      spinMaster.gain.exponentialRampToValueAtTime(0.0001, t + fade)
     } catch {
       // ignore
     }
+    window.setTimeout(() => cleanup(), Math.ceil(fade * 1000) + 20)
+    return
   }
-  const cleanup = spinCleanup
-  spinCleanup = null
   cleanup()
 }
 

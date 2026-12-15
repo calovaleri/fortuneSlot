@@ -20,13 +20,15 @@ export function useSlotAudio(slotId: string, enabled = true) {
   enabledRef.current = enabled && !muted && volume > 0.01
 
   useEffect(() => {
-    // Warm-up contesto + buffer rosa
-    const ac = getReelAudioContext()
-    if (ac) setReady(true)
+    setReady(true)
     return () => {
       disposeReelAudio()
     }
   }, [slotId])
+
+  const ensureCtx = useCallback(() => {
+    getReelAudioContext()
+  }, [])
 
   useEffect(() => {
     enabledRef.current = enabled && !muted && volume > 0.01
@@ -34,24 +36,35 @@ export function useSlotAudio(slotId: string, enabled = true) {
   }, [enabled, muted, volume])
 
   const playSpinLoop = useCallback(() => {
-    startSpinLoop(enabledRef.current)
-  }, [])
+    if (!enabledRef.current) return
+    ensureCtx()
+    startSpinLoop(true)
+  }, [ensureCtx])
 
   const stopSpin = useCallback(() => {
     stopSpinLoop(0.08)
   }, [])
 
-  const playReelStop = useCallback((reelIndex = 0) => {
-    playReelStopSound(enabledRef.current, reelIndex)
-  }, [])
+  const playReelStop = useCallback(
+    (reelIndex = 0) => {
+      if (!enabledRef.current) return
+      ensureCtx()
+      playReelStopSound(true, reelIndex)
+    },
+    [ensureCtx],
+  )
 
   const playWinSmall = useCallback(() => {
-    if (enabledRef.current) playCoinDrop(true, 700)
-  }, [])
+    if (!enabledRef.current) return
+    ensureCtx()
+    playCoinDrop(true, 700)
+  }, [ensureCtx])
 
   const playWinBig = useCallback(() => {
-    if (enabledRef.current) playCoinDrop(true, 1100)
-  }, [])
+    if (!enabledRef.current) return
+    ensureCtx()
+    playCoinDrop(true, 1100)
+  }, [ensureCtx])
 
   const noop = useCallback(() => undefined, [])
 
