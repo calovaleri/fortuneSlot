@@ -32,24 +32,43 @@
   min-height: 0;
 }
 
-/* Quick sidebar — desktop only */
+/* Hero full-bleed resta dentro la colonna contenuto (non sotto la sidebar) */
+.site-shell .fortune-hero {
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* Quick sidebar — desktop only (fixed rail, content padded) */
 .quick-sidebar {
   display: none;
-  position: sticky;
+  position: fixed;
   top: 3.6rem;
-  align-self: flex-start;
+  left: 0;
+  bottom: 0;
   width: var(--sidebar-w);
-  max-height: calc(100svh - 3.6rem);
   padding: 0.75rem 0.55rem;
   border-right: 1px solid rgba(226, 184, 74, 0.18);
-  background: rgba(5, 12, 10, 0.55);
-  backdrop-filter: blur(10px);
+  background: rgba(5, 12, 10, 0.88);
+  backdrop-filter: blur(12px);
   transition: width 0.25s ease;
   z-index: 30;
+  overflow: auto;
 }
 
 .site-shell.is-sidebar-collapsed .quick-sidebar {
   width: var(--sidebar-w-collapsed);
+}
+
+@media (min-width: 1024px) {
+  .site-shell-main {
+    padding-left: var(--sidebar-w);
+    transition: padding-left 0.25s ease;
+  }
+
+  .site-shell.is-sidebar-collapsed .site-shell-main {
+    padding-left: var(--sidebar-w-collapsed);
+  }
 }
 
 .quick-sidebar-toggle {
@@ -109,6 +128,10 @@
 
 @media (min-width: 1024px) {
   .quick-sidebar {
+    display: block;
+  }
+
+  .site-shell-body {
     display: block;
   }
 }
