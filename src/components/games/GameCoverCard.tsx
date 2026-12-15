@@ -36,6 +36,10 @@ export function GameCoverCard({ game, favorite, onToggleFavorite }: GameCoverCar
           className={`game-cover-fav${favorite ? ' is-on' : ''}`}
           aria-label={favorite ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'}
           aria-pressed={favorite}
+          onPointerDown={(event) => {
+            event.preventDefault()
+            event.stopPropagation()
+          }}
           onClick={(event) => {
             event.preventDefault()
             event.stopPropagation()

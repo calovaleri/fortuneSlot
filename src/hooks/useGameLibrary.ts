@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 const FAV_KEY = 'fortune-game-favorites-v1'
 const RECENT_KEY = 'fortune-game-recents-v1'
@@ -35,6 +35,7 @@ export function recordRecentPlay(catalogId: string) {
 export function useGameLibrary() {
   const [favorites, setFavorites] = useState<string[]>(() => readList(FAV_KEY))
   const [recents, setRecents] = useState<string[]>(() => readList(RECENT_KEY))
+  const favLock = useRef(false)
 
   useEffect(() => {
     const sync = () => {
@@ -52,12 +53,16 @@ export function useGameLibrary() {
   const isFavorite = useCallback((id: string) => favorites.includes(id), [favorites])
 
   const toggleFavorite = useCallback((id: string) => {
+    if (favLock.current) return
+    favLock.current = true
     setFavorites((prev) => {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [id, ...prev]
       writeList(FAV_KEY, next)
-      window.dispatchEvent(new CustomEvent('fortune-game-library-changed'))
       return next
     })
+    window.setTimeout(() => {
+      favLock.current = false
+    }, 180)
   }, [])
 
   const markRecent = useCallback((id: string) => {

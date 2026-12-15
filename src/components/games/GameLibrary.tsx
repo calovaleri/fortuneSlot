@@ -1,5 +1,6 @@
 import { Filter, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   CATALOG_GAMES,
   CATALOG_PROVIDERS,
@@ -273,26 +274,37 @@ export function GameLibrary({ defaultKind = 'all', title }: GameLibraryProps) {
         </div>
       )}
 
-      <div
-        className={`game-sheet-backdrop${sheetOpen ? ' is-open' : ''}`}
-        onClick={() => setSheetOpen(false)}
-        aria-hidden={!sheetOpen}
-      />
-      <div
-        className={`game-sheet${sheetOpen ? ' is-open' : ''}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Filtri giochi"
-        aria-hidden={!sheetOpen}
-      >
-        <div className="game-sheet-head">
-          <h3>Filtri</h3>
-          <button type="button" aria-label="Chiudi filtri" onClick={() => setSheetOpen(false)}>
-            <X size={16} />
-          </button>
-        </div>
-        {filterControls}
-      </div>
+      {typeof document !== 'undefined'
+        ? createPortal(
+            <>
+              <div
+                className={`game-sheet-backdrop${sheetOpen ? ' is-open' : ''}`}
+                onClick={() => setSheetOpen(false)}
+                aria-hidden={!sheetOpen}
+              />
+              <div
+                className={`game-sheet${sheetOpen ? ' is-open' : ''}`}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Filtri giochi"
+                aria-hidden={!sheetOpen}
+              >
+                <div className="game-sheet-head">
+                  <h3>Filtri</h3>
+                  <button
+                    type="button"
+                    aria-label="Chiudi filtri"
+                    onClick={() => setSheetOpen(false)}
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+                {filterControls}
+              </div>
+            </>,
+            document.body,
+          )
+        : null}
     </section>
   )
 }
