@@ -40,7 +40,9 @@ import {
 import { WinSpectacle } from './WinSpectacle'
 import { ENV_ART } from '../game/letterStyles'
 import { isLowSlotPerf } from '../game/slotPerf'
-import { playCoinDrop, playReelStart, stopReelLoop } from '../game/sounds'
+import { stopSpinLoop as stopReelSpinLoop } from '../game/reelAudio'
+import { playCoinDrop } from '../game/sounds'
+import { useSlotAudio } from '../hooks/useSlotAudio'
 import './fortune/slot-premium.css'
 import './fortune/toro-slot.css'
 import './fortune/smeraldo-slot.css'
@@ -93,6 +95,7 @@ const LINE_NUMBERS_RIGHT = [6, 7, 8, 9, 10]
 
 export function SlotMachine({ theme }: SlotMachineProps) {
   const schedule = useSpinTimers()
+  const slotAudio = useSlotAudio(theme.id, true)
   const live = useCredits()
   const demo = useDemo()
   const { isDemo, demoCredits, setDemoCredits } = demo
@@ -148,7 +151,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     else delete document.documentElement.dataset.slotPerf
     return () => {
       stopSeqRef.current += 1
-      stopReelLoop()
+      stopReelSpinLoop(0.05)
       delete document.documentElement.dataset.slotPerf
     }
   }, [])
@@ -207,7 +210,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
   const turboActive = turbo && !inBonus
 
   useEffect(() => {
-    stopReelLoop()
+    stopReelSpinLoop(0.05)
     setGrid(emptyGrid(theme))
     stopSeqRef.current += 1
     setSpinning(false)
@@ -318,7 +321,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
   const finishSpin = useCallback(
     (outcome: SpinOutcome, sideEvent: TriggeredEvent) => {
-      stopReelLoop()
+      stopReelSpinLoop(0.08)
       const expandWait = turboActive ? 320 : 900
 
       const applyResult = () => {
@@ -598,7 +601,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     setWinFxLock(false)
     setSpinning(true)
     setReelSpinning(allReels(true))
-    playReelStart(true)
+    slotAudio.playSpinLoop()
     setMessage(
       inFeature
         ? `Free spin… resta ${Math.max(0, freeSpins - 1)}`
@@ -635,6 +638,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     gatesOff,
     runToroSequentialStops,
     isPremium,
+    slotAudio,
   ])
 
   useEffect(() => {
@@ -774,6 +778,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
                 expanding={expandingAnim && expandedReels.includes(reelIndex)}
                 reelIndex={reelIndex}
                 soundEnabled
+                onReelStopSound={slotAudio.playReelStop}
                 onStopped={onReelStopped}
               />
             )
