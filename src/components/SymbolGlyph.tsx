@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { resolveArt } from '../game/artMap'
 import { THEME_LETTER_STYLES } from '../game/letterStyles'
 import type { SlotSymbol } from '../game/types'
@@ -8,7 +9,7 @@ type SymbolGlyphProps = {
   compact?: boolean
 }
 
-export function SymbolGlyph({ symbol, themeId, compact = false }: SymbolGlyphProps) {
+function SymbolGlyphInner({ symbol, themeId, compact = false }: SymbolGlyphProps) {
   if (symbol.kind === 'letter') {
     const palette = THEME_LETTER_STYLES[themeId]
     const color = palette?.colors[symbol.id as '10' | 'J' | 'Q' | 'K' | 'A'] ?? '#f6df9a'
@@ -16,7 +17,7 @@ export function SymbolGlyph({ symbol, themeId, compact = false }: SymbolGlyphPro
     return (
       <span
         className={`glyph-letter letter-skin-${skin} ${compact ? 'is-compact' : ''}`}
-        style={{ color, textShadow: `0 0 12px ${color}88` }}
+        style={{ color, textShadow: compact ? undefined : `0 0 12px ${color}88` }}
         aria-hidden="true"
       >
         {symbol.glyph}
@@ -48,3 +49,5 @@ export function SymbolGlyph({ symbol, themeId, compact = false }: SymbolGlyphPro
     </span>
   )
 }
+
+export const SymbolGlyph = memo(SymbolGlyphInner)

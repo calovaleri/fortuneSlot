@@ -39,6 +39,7 @@ import {
 } from './toro/WinOverlay'
 import { WinSpectacle } from './WinSpectacle'
 import { ENV_ART } from '../game/letterStyles'
+import { isLowSlotPerf } from '../game/slotPerf'
 import { playCoinDrop, playReelStart, stopReelLoop } from '../game/sounds'
 import './fortune/slot-premium.css'
 import './fortune/toro-slot.css'
@@ -141,13 +142,36 @@ export function SlotMachine({ theme }: SlotMachineProps) {
   const [stoppedReels, setStoppedReels] = useState<number[]>([])
   const stopSeqRef = useRef(0)
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const low = isLowSlotPerf()
+    if (low) document.documentElement.dataset.slotPerf = 'low'
+    else delete document.documentElement.dataset.slotPerf
+    return () => {
       stopSeqRef.current += 1
       stopReelLoop()
-    },
-    [],
-  )
+      delete document.documentElement.dataset.slotPerf
+    }
+  }, [])
+
+  useEffect(() => {
+    // Precarica immagini simboli della theme (static JPG)
+    const urls = new Set<string>()
+    for (const col of emptyGrid(theme)) {
+      for (const sym of col) {
+        const src = resolveArt(theme.id, sym.id)
+        if (src) urls.add(src)
+      }
+    }
+    const imgs = [...urls].map((src) => {
+      const img = new Image()
+      img.decoding = 'async'
+      img.src = src
+      return img
+    })
+    return () => {
+      for (const img of imgs) img.src = ''
+    }
+  }, [theme])
   const [message, setMessage] = useState('Saldo in euro · non prelevabile')
   const [lastWin, setLastWin] = useState(0)
   const [highlight, setHighlight] = useState<Array<{ reel: number; row: number }>>([])

@@ -25,9 +25,12 @@ function isMobilePerf(): boolean {
 }
 
 function particlesForTier(tier: WinTier): number {
+  if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return 0
+  }
   const base =
     tier >= 200 ? 28 : tier >= 100 ? 22 : tier >= 50 ? 16 : tier >= 20 ? 12 : tier >= 10 ? 9 : 6
-  return isMobilePerf() ? Math.max(3, Math.floor(base / 2)) : base
+  return isMobilePerf() ? Math.min(8, Math.max(3, Math.floor(base / 2))) : base
 }
 
 export function WinSpectacle({ themeId, amount, tier, salt }: WinSpectacleProps) {

@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { buildStrip } from '../game/engine'
+import { isLowSlotPerf, isMobileSlotViewport } from '../game/slotPerf'
 import { playReelStop } from '../game/sounds'
 import type { SlotSymbol, SlotTheme } from '../game/types'
 import { SymbolGlyph } from './SymbolGlyph'
@@ -7,11 +8,8 @@ import { SymbolGlyph } from './SymbolGlyph'
 type ReelColumnProps = {
   theme: SlotTheme
   symbols: SlotSymbol[]
-  /** Stato isSpinning individuale del rullo */
   spinning: boolean
-  /** Usato solo se autoStop=true (timer interno) */
   stopDelayMs?: number
-  /** Se false, lo stop è guidato dal parent (spinning → false) */
   autoStop?: boolean
   highlightCells: number[]
   pulseWin?: boolean
@@ -19,12 +17,11 @@ type ReelColumnProps = {
   expanding: boolean
   reelIndex: number
   soundEnabled?: boolean
-  /** Suono stop dedicato (Howler); se assente usa fallback Web Audio */
   onReelStopSound?: (reelIndex: number) => void
   onStopped: (reelIndex: number) => void
 }
 
-export function ReelColumn({
+function ReelColumnInner({
   theme,
   symbols,
   spinning,
@@ -41,17 +38,24 @@ export function ReelColumn({
 }: ReelColumnProps) {
   const [phase, setPhase] = useState<'idle' | 'spin' | 'land'>('idle')
   const wasSpinningRef = useRef(false)
-  const blurStrip = useMemo(() => {
-    const mobile =
-      typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches
-    return buildStrip(theme, mobile ? 10 : 24)
+  const onStoppedRef = useRef(onStopped)
+  const onReelStopSoundRef = useRef(onReelStopSound)
+  onStoppedRef.current = onStopped
+  onReelStopSoundRef.current = onReelStopSound
+
+  const spinStrip = useMemo(() => {
+    const lite = isMobileSlotViewport() || isLowSlotPerf()
+    const len = lite ? 8 : 24
+    const strip = buildStrip(theme, len)
+    // Mobile: una sola passata (meno DOM); desktop: doppia per loop CSS
+    return lite ? strip : [...strip, ...strip]
   }, [theme, spinning])
 
   const landReel = () => {
     setPhase('land')
-    if (onReelStopSound) onReelStopSound(reelIndex)
+    if (onReelStopSoundRef.current) onReelStopSoundRef.current(reelIndex)
     else playReelStop(soundEnabled, reelIndex)
-    onStopped(reelIndex)
+    onStoppedRef.current(reelIndex)
   }
 
   useEffect(() => {
@@ -77,9 +81,10 @@ export function ReelColumn({
 
     setPhase('idle')
     return undefined
-    // landReel closes over latest sound/onStopped; deps cover those
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [spinning, stopDelayMs, autoStop, onStopped, reelIndex, soundEnabled])
+  }, [spinning, stopDelayMs, autoStop, reelIndex, soundEnabled])
+
+  const liteSpin = phase === 'spin' && (isMobileSlotViewport() || isLowSlotPerf())
 
   return (
     <div
@@ -89,8 +94,11 @@ export function ReelColumn({
       <div className="reel-window">
         {phase === 'spin' ? (
           <div className="reel-strip is-spinning" aria-hidden="true">
-            {[...blurStrip, ...blurStrip].map((symbol, index) => (
-              <div key={`spin-${index}`} className={`reel-cell ${symbol.kind} is-blur-spin`}>
+            {spinStrip.map((symbol, index) => (
+              <div
+                key={`spin-${index}`}
+                className={`reel-cell ${symbol.kind}${liteSpin ? ' is-spin-lite' : ' is-blur-spin'}`}
+              >
                 <SymbolGlyph symbol={symbol} themeId={theme.id} compact />
               </div>
             ))}
@@ -115,11 +123,17 @@ export function ReelColumn({
             ))}
           </div>
         )}
-        <div className="reel-shine" aria-hidden="true" />
-        <div className="reel-motion-blur" aria-hidden="true" />
-        <div className="reel-line reel-line-a" aria-hidden="true" />
-        <div className="reel-line reel-line-b" aria-hidden="true" />
+        {!liteSpin ? (
+          <>
+            <div className="reel-shine" aria-hidden="true" />
+            <div className="reel-motion-blur" aria-hidden="true" />
+            <div className="reel-line reel-line-a" aria-hidden="true" />
+            <div className="reel-line reel-line-b" aria-hidden="true" />
+          </>
+        ) : null}
       </div>
     </div>
   )
 }
+
+export const ReelColumn = memo(ReelColumnInner)

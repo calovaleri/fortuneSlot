@@ -1,0 +1,170 @@
+/* Slot rendering performance — mobile + low-perf only (no win logic) */
+
+/* Spin: niente blur/filter; solo transform + overlay leggero */
+@media (max-width: 1023px) {
+  .reel-strip.is-spinning,
+  .reel-cell.is-blur-spin,
+  .toro-premium .reel-strip.is-spinning,
+  .toro-premium .reel-cell.is-blur-spin,
+  .slot-premium .reel-strip.is-spinning,
+  .slot-premium .reel-cell.is-blur-spin,
+  .smeraldo-premium .reel-strip.is-spinning,
+  .smeraldo-premium .reel-cell.is-blur-spin {
+    filter: none !important;
+  }
+
+  .reel-strip.is-spinning {
+    will-change: transform;
+    animation-duration: 0.16s !important;
+    transform-style: flat !important;
+  }
+
+  .reel-strip.is-landing {
+    animation: slot-land-lite 0.32s ease-out both !important;
+    filter: none !important;
+  }
+
+  .reel-column.is-whirling .reel-window {
+    box-shadow: none !important;
+  }
+
+  .reel-column.is-whirling .reel-motion-blur,
+  .reel-shine,
+  .reel-line,
+  .slot-fx-burst,
+  .slot-fx-ring,
+  .ws-hero-ring,
+  .ws-hero-ring.delayed {
+    display: none !important;
+  }
+
+  /* Overlay scuro al posto del blur */
+  .reel-column.is-whirling .reel-window::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: rgba(0, 0, 0, 0.18);
+    z-index: 2;
+  }
+
+  .reel-column.is-expanding,
+  .reel-column.is-expanded {
+    filter: none !important;
+    transform: none !important;
+  }
+
+  .glyph-art,
+  .glyph-art.glyph-premium {
+    box-shadow: none !important;
+  }
+
+  .glyph-art img,
+  .glyph-art.motion-toro img,
+  .glyph-art.motion-wild img,
+  .glyph-art.motion-warrior img,
+  .glyph-art.motion-zeus img,
+  .glyph-art.motion-captain img,
+  .glyph-art.motion-queen img,
+  .glyph-art.motion-book img,
+  .reel-cell.is-book-pulse .glyph-art,
+  .reel-cell.is-win .glyph-art img {
+    animation: none !important;
+  }
+
+  .reel-cell.is-win {
+    box-shadow: inset 0 0 8px var(--slot-glow) !important;
+    animation: none !important;
+  }
+
+  .toro-premium.is-spinning .temple-frame,
+  .slot-premium.is-spinning .temple-frame,
+  .smeraldo-premium.is-spinning .temple-frame,
+  .toro-premium:not(.is-spinning) .temple-frame,
+  .slot-premium:not(.is-spinning) .temple-frame,
+  .smeraldo-premium:not(.is-spinning) .temple-frame {
+    animation: none !important;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.45) !important;
+  }
+
+  .toro-win-overlay-veil,
+  .toro-win-overlay {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(0, 0, 0, 0.55) !important;
+  }
+
+  .toro-win-confetti canvas {
+    opacity: 0.7;
+  }
+
+  .win-spectacle .ws-bit:nth-child(n + 8) {
+    display: none !important;
+  }
+
+  .toro-payline-glow-stroke {
+    filter: none !important;
+  }
+}
+
+@keyframes slot-land-lite {
+  from {
+    transform: translate3d(0, -16px, 0);
+    opacity: 0.75;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+/* Low performance mode (html[data-slot-perf="low"]) */
+html[data-slot-perf='low'] .reel-strip.is-spinning,
+html[data-slot-perf='low'] .reel-cell.is-blur-spin {
+  filter: none !important;
+  animation-duration: 0.2s !important;
+}
+
+html[data-slot-perf='low'] .reel-strip.is-landing {
+  animation: slot-land-lite 0.28s ease-out both !important;
+}
+
+html[data-slot-perf='low'] .reel-motion-blur,
+html[data-slot-perf='low'] .reel-shine,
+html[data-slot-perf='low'] .reel-line,
+html[data-slot-perf='low'] .slot-fx-burst,
+html[data-slot-perf='low'] .slot-fx-ring,
+html[data-slot-perf='low'] .ws-stage,
+html[data-slot-perf='low'] .toro-win-confetti,
+html[data-slot-perf='low'] .toro-win-flash,
+html[data-slot-perf='low'] .win-spectacle .ws-bit {
+  display: none !important;
+}
+
+html[data-slot-perf='low'] .glyph-art img {
+  animation: none !important;
+}
+
+html[data-slot-perf='low'] .reel-cell.is-win {
+  animation: none !important;
+  box-shadow: inset 0 0 6px var(--slot-glow) !important;
+}
+
+html[data-slot-perf='low'] .toro-win-overlay,
+html[data-slot-perf='low'] .toro-win-overlay-veil {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-slot-perf='low'] .spin-book {
+  transition: none !important;
+}
+
+/* will-change solo mentre gira */
+.reel-column.is-whirling .reel-strip {
+  will-change: transform;
+}
+
+.reel-column:not(.is-whirling) .reel-strip {
+  will-change: auto;
+}

@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Confetti from 'react-confetti'
 import { formatEuro } from '../../game/money'
+import { isLowSlotPerf, isMobileSlotViewport } from '../../game/slotPerf'
 import { playBigWinFanfare, playFanfare } from '../../game/sounds'
 
 export type ProgressiveWinTier = 'normal' | 'big' | 'mega'
@@ -67,6 +68,8 @@ export function WinOverlay({
   )
   const [size, setSize] = useState({ w: 360, h: 420 })
   const [visible, setVisible] = useState(false)
+  const endTimerRef = useRef(0)
+  const lite = isMobileSlotViewport() || isLowSlotPerf()
 
   useEffect(() => {
     if (!active || !tier) {
@@ -74,7 +77,7 @@ export function WinOverlay({
       return
     }
 
-    const duration = winFxDurationMs(tier)
+    const duration = lite ? Math.min(winFxDurationMs(tier), 2200) : winFxDurationMs(tier)
 
     if (tier === 'normal') {
       const t = window.setTimeout(() => onComplete?.(), duration)
@@ -85,14 +88,18 @@ export function WinOverlay({
     if (tier === 'big') playBigWinFanfare(soundEnabled)
     if (tier === 'mega') playFanfare(soundEnabled)
 
+    window.clearTimeout(endTimerRef.current)
     const t = window.setTimeout(() => {
       setVisible(false)
-      window.setTimeout(() => onComplete?.(), 320)
+      endTimerRef.current = window.setTimeout(() => onComplete?.(), lite ? 180 : 320)
     }, duration)
 
-    return () => window.clearTimeout(t)
+    return () => {
+      window.clearTimeout(t)
+      window.clearTimeout(endTimerRef.current)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one run per celebration
-  }, [active, tier, winAmount, betAmount, soundEnabled])
+  }, [active, tier, winAmount, betAmount, soundEnabled, lite])
 
   useEffect(() => {
     const measure = () => setSize({ w: window.innerWidth, h: window.innerHeight })
@@ -105,6 +112,8 @@ export function WinOverlay({
 
   const isMega = tier === 'mega'
   const multiplier = getWinMultiplier(winAmount, betAmount)
+  const skipConfetti = isLowSlotPerf()
+  const confettiCount = lite ? (isMega ? 30 : 18) : isMega ? 180 : 100
 
   return (
     <AnimatePresence>
@@ -115,10 +124,10 @@ export function WinOverlay({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.3, ease: 'easeOut' }}
+          transition={{ duration: lite ? 0.18 : 0.3, ease: 'easeOut' }}
         >
           <div className="toro-win-overlay-veil" aria-hidden="true" />
-          {isMega ? (
+          {isMega && !lite ? (
             <motion.div
               className="toro-win-flash"
               aria-hidden="true"
@@ -127,32 +136,27 @@ export function WinOverlay({
               transition={{ duration: 0.55, ease: 'easeOut' }}
             />
           ) : null}
-          <div className="toro-win-confetti" aria-hidden="true">
-            <Confetti
-              width={size.w}
-              height={size.h}
-              numberOfPieces={(() => {
-                const mobile =
-                  typeof window !== 'undefined' &&
-                  (window.matchMedia('(max-width: 1023px)').matches ||
-                    window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-                if (mobile) return isMega ? 70 : 40
-                return isMega ? 280 : 150
-              })()}
-              recycle={false}
-              gravity={isMega ? 0.26 : 0.34}
-              tweenDuration={isMega ? 5000 : 3000}
-              colors={
-                confettiColors ??
-                ['#e2a43a', '#f6df9a', '#ffe29a', '#fff4d0', '#c9892d', '#ffffff']
-              }
-            />
-          </div>
+          {!skipConfetti ? (
+            <div className="toro-win-confetti" aria-hidden="true">
+              <Confetti
+                width={size.w}
+                height={size.h}
+                numberOfPieces={confettiCount}
+                recycle={false}
+                gravity={isMega ? 0.28 : 0.36}
+                tweenDuration={lite ? 1800 : isMega ? 4000 : 2800}
+                colors={
+                  confettiColors ??
+                  ['#e2a43a', '#f6df9a', '#ffe29a', '#fff4d0', '#c9892d', '#ffffff']
+                }
+              />
+            </div>
+          ) : null}
           <motion.div
             className="toro-win-title-wrap"
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: [0, 1.2, 1], opacity: 1 }}
-            transition={{ duration: 0.7, ease: 'easeOut', times: [0, 0.65, 1] }}
+            initial={{ opacity: 0, scale: lite ? 0.92 : 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: lite ? 0.22 : 0.45, ease: 'easeOut' }}
           >
             <p className="toro-win-kicker">{isMega ? 'ECCEZIONALE' : 'GRANDE VINCITA'}</p>
             <h3 className={`toro-win-title${isMega ? ' is-mega' : ''}`}>
