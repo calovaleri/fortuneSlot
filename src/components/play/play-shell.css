@@ -235,11 +235,16 @@
   background: linear-gradient(180deg, #13261c, #08140f);
   padding: 0.85rem;
   overflow: auto;
+  -webkit-overflow-scrolling: touch;
   color: var(--cream);
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .play-info-drawer.is-open {
   transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .play-info-drawer h3 {

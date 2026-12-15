@@ -31,7 +31,13 @@ export function SymbolGlyph({ symbol, themeId, compact = false }: SymbolGlyphPro
         className={`glyph-art glyph-premium ${symbol.kind} ${compact ? 'is-compact' : ''} motion-${symbol.id}`}
         aria-hidden="true"
       >
-        <img src={src} alt="" draggable={false} />
+        <img
+          src={src}
+          alt=""
+          draggable={false}
+          decoding="async"
+          loading={compact ? 'eager' : 'lazy'}
+        />
       </span>
     )
   }

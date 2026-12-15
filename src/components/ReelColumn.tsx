@@ -41,7 +41,11 @@ export function ReelColumn({
 }: ReelColumnProps) {
   const [phase, setPhase] = useState<'idle' | 'spin' | 'land'>('idle')
   const wasSpinningRef = useRef(false)
-  const blurStrip = useMemo(() => buildStrip(theme, 24), [theme, spinning])
+  const blurStrip = useMemo(() => {
+    const mobile =
+      typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+    return buildStrip(theme, mobile ? 10 : 24)
+  }, [theme, spinning])
 
   const landReel = () => {
     setPhase('land')

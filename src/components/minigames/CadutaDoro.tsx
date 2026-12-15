@@ -240,8 +240,10 @@ export function CadutaDoro() {
           ...h,
         ].slice(0, 10),
       )
-      for (let i = 0; i < 14; i += 1) {
-        const a = (Math.PI * 2 * i) / 14
+      const burst =
+        typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? 7 : 14
+      for (let i = 0; i < burst; i += 1) {
+        const a = (Math.PI * 2 * i) / burst
         particlesRef.current.push({
           x: ball.x,
           y: ball.y,

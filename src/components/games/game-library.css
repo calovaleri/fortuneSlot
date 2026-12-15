@@ -216,16 +216,21 @@
   border: 1px solid rgba(226, 184, 74, 0.28);
   padding: 0.85rem 1rem 1.15rem;
   overflow: auto;
+  -webkit-overflow-scrolling: touch;
   transform: translateY(110%);
   transition: transform 0.3s ease;
   left: 0;
   right: 0;
   bottom: 0;
   max-height: min(78vh, 34rem);
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .game-filter-drawer.is-open {
   transform: translateY(0);
+  visibility: visible;
+  pointer-events: auto;
 }
 
 @media (min-width: 768px) {

@@ -21,8 +21,13 @@ html, body, #root { min-height: 100%; }
 
 html.play-immersive,
 html.play-immersive body {
-  overflow-x: hidden;
-  overscroll-behavior: none;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+html.scroll-lock,
+html.scroll-lock body {
+  overflow: hidden;
 }
 
 :focus-visible {
@@ -37,7 +42,7 @@ body {
   background:
     radial-gradient(ellipse 90% 60% at 50% -10%, rgba(226, 184, 74, 0.16), transparent 55%),
     linear-gradient(160deg, #04100b 0%, #0a1f16 45%, #120a0c 100%);
-  background-attachment: fixed;
+  background-attachment: scroll;
 }
 
 a { color: inherit; text-decoration: none; }

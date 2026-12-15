@@ -68,14 +68,13 @@ export function SiteShell({ children, contentClassName = '', hideFooter = false 
 
   useEffect(() => {
     if (!mobileOpen) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    document.documentElement.classList.add('scroll-lock')
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setMobileOpen(false)
     }
     document.addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = prev
+      document.documentElement.classList.remove('scroll-lock')
       document.removeEventListener('keydown', onKey)
     }
   }, [mobileOpen])

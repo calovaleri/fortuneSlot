@@ -15,13 +15,19 @@ type WinSpectacleProps = {
   onDone?: () => void
 }
 
+function isMobilePerf(): boolean {
+  if (typeof window === 'undefined') return false
+  return (
+    window.matchMedia('(max-width: 767px)').matches ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    window.matchMedia('(update: slow)').matches
+  )
+}
+
 function particlesForTier(tier: WinTier): number {
-  if (tier >= 200) return 28
-  if (tier >= 100) return 22
-  if (tier >= 50) return 16
-  if (tier >= 20) return 12
-  if (tier >= 10) return 9
-  return 6
+  const base =
+    tier >= 200 ? 28 : tier >= 100 ? 22 : tier >= 50 ? 16 : tier >= 20 ? 12 : tier >= 10 ? 9 : 6
+  return isMobilePerf() ? Math.max(3, Math.floor(base / 2)) : base
 }
 
 export function WinSpectacle({ themeId, amount, tier, salt }: WinSpectacleProps) {

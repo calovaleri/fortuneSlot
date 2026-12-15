@@ -49,6 +49,26 @@ function delay(ms: number) {
   })
 }
 
+function useSpinTimers() {
+  const timersRef = useRef<number[]>([])
+  const schedule = useCallback((fn: () => void, ms: number) => {
+    const id = window.setTimeout(() => {
+      timersRef.current = timersRef.current.filter((t) => t !== id)
+      fn()
+    }, ms)
+    timersRef.current.push(id)
+    return id
+  }, [])
+  useEffect(
+    () => () => {
+      for (const id of timersRef.current) window.clearTimeout(id)
+      timersRef.current = []
+    },
+    [],
+  )
+  return schedule
+}
+
 function allReels(spinning: boolean) {
   return Array.from({ length: REEL_COUNT }, () => spinning)
 }
@@ -70,6 +90,7 @@ const LINE_NUMBERS_LEFT = [1, 2, 3, 4, 5]
 const LINE_NUMBERS_RIGHT = [6, 7, 8, 9, 10]
 
 export function SlotMachine({ theme }: SlotMachineProps) {
+  const schedule = useSpinTimers()
   const live = useCredits()
   const demo = useDemo()
   const { isDemo, demoCredits, setDemoCredits } = demo
@@ -118,6 +139,13 @@ export function SlotMachine({ theme }: SlotMachineProps) {
   const [reelSpinning, setReelSpinning] = useState<boolean[]>(() => allReels(false))
   const [stoppedReels, setStoppedReels] = useState<number[]>([])
   const stopSeqRef = useRef(0)
+
+  useEffect(
+    () => () => {
+      stopSeqRef.current += 1
+    },
+    [],
+  )
   const [message, setMessage] = useState('Saldo in euro · non prelevabile')
   const [lastWin, setLastWin] = useState(0)
   const [highlight, setHighlight] = useState<Array<{ reel: number; row: number }>>([])
@@ -247,9 +275,9 @@ export function SlotMachine({ theme }: SlotMachineProps) {
 
   const clearFxSoon = useCallback(
     (ms = 1800) => {
-      window.setTimeout(() => setFx('none'), turboActive ? Math.max(400, ms * 0.45) : ms)
+      schedule(() => setFx('none'), turboActive ? Math.max(400, ms * 0.45) : ms)
     },
-    [turboActive],
+    [turboActive, schedule],
   )
 
   const showEventFx = useCallback(
@@ -335,7 +363,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
             setToroCountMs(countMs)
             setWinFxLock(true)
             setToroWinFx({ winAmount: win, betAmount: bet })
-            window.setTimeout(() => setToroPulse(false), 1500)
+            schedule(() => setToroPulse(false), 1500)
             // FX premium (pulse / WinOverlay) — evita il popup SlotFX sopra la puntata
             setFx('none')
             setFxAmount(win)
@@ -364,7 +392,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
             if (tier) {
               setSpectacle({ tier, amount: win, salt: Math.random() })
               clearFxSoon(tier >= 100 ? 3200 : tier >= 50 ? 2600 : 2000)
-              window.setTimeout(() => setSpectacle(null), tier >= 100 ? 3000 : 2200)
+              schedule(() => setSpectacle(null), tier >= 100 ? 3000 : 2200)
             } else {
               setSpectacle(null)
               clearFxSoon(big ? 2400 : 1600)
@@ -388,7 +416,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           setMessage('Free spins attivati!')
         } else if (sideEvent?.id === 'respins') {
           setMessage('Respin! Un nuovo giro gratis...')
-          window.setTimeout(() => {
+          schedule(() => {
             setAutoSpinLeft((n) => n + 1)
           }, turboActive ? 400 : 900)
         } else {
@@ -417,7 +445,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
           setFreeSpins((n) => n + outcome.freeSpinsTriggered)
           setFx('freespins')
           clearFxSoon(2200)
-          window.setTimeout(() => {
+          schedule(() => {
             setFx('expand')
             clearFxSoon(2000)
           }, turboActive ? 350 : 900)
@@ -431,7 +459,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
         setExpandingAnim(true)
         setFx('expand')
         clearFxSoon(1400)
-        window.setTimeout(() => {
+        schedule(() => {
           setExpandingAnim(false)
           applyResult()
         }, expandWait)
@@ -442,6 +470,7 @@ export function SlotMachine({ theme }: SlotMachineProps) {
     [
       bet,
       clearFxSoon,
+      schedule,
       setCredits,
       theme,
       turboActive,

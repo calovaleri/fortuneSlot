@@ -131,7 +131,14 @@ export function WinOverlay({
             <Confetti
               width={size.w}
               height={size.h}
-              numberOfPieces={isMega ? 280 : 150}
+              numberOfPieces={(() => {
+                const mobile =
+                  typeof window !== 'undefined' &&
+                  (window.matchMedia('(max-width: 767px)').matches ||
+                    window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+                if (mobile) return isMega ? 70 : 40
+                return isMega ? 280 : 150
+              })()}
               recycle={false}
               gravity={isMega ? 0.26 : 0.34}
               tweenDuration={isMega ? 5000 : 3000}

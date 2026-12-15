@@ -1,0 +1,215 @@
+/* Mobile scroll + performance — Slot / Mini-Giochi listing & play */
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  overflow-x: clip;
+}
+
+body {
+  overscroll-behavior-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 1023px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  .site-shell,
+  .site-shell-main,
+  .site-shell-content,
+  .lobby-select,
+  .page-shell,
+  .page-main,
+  .game-library {
+    overflow-x: clip;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Closed overlays must never steal touches */
+  .game-filter-drawer:not(.is-open),
+  .play-info-drawer:not(.is-open),
+  .mobile-drawer:not(.is-open) {
+    visibility: hidden;
+    pointer-events: none !important;
+  }
+
+  .game-filter-drawer.is-open,
+  .play-info-drawer.is-open,
+  .mobile-drawer.is-open {
+    visibility: visible;
+    pointer-events: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Soften chrome cost */
+  .fortune-nav,
+  .quick-sidebar,
+  .play-shell-bar,
+  .play-shell .mg-play-side {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .game-cover-card:hover,
+  .game-cover-card:focus-visible {
+    box-shadow: none;
+  }
+
+  .game-cover-card:hover .game-cover-media img,
+  .game-cover-card.is-pressed .game-cover-media img {
+    transform: none;
+  }
+}
+
+/* Slot play performance on phones */
+@media (max-width: 767px) {
+  .play-shell {
+    overflow-x: clip;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior-y: contain;
+    animation: none;
+  }
+
+  .play-shell.is-exiting {
+    animation: none;
+    opacity: 0.92;
+  }
+
+  .play-shell-stage,
+  .mg-play-wrap,
+  .mg-play,
+  .mg-play-main,
+  .caduta-stage,
+  .caduta-canvas,
+  .cristallo-board,
+  .ali-stage,
+  .gallo-stage {
+    touch-action: pan-y;
+  }
+
+  .play-shell .mg-play-side,
+  .play-shell .cr-panel,
+  .play-shell .action-row {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none;
+  }
+
+  .reel-strip.is-spinning {
+    filter: none !important;
+    transform-style: flat !important;
+    will-change: transform;
+    animation-duration: 0.18s !important;
+  }
+
+  .reel-strip.is-landing {
+    animation: reel-land-lite 0.35s ease-out both !important;
+  }
+
+  .reel-column.is-whirling .reel-window {
+    box-shadow: none !important;
+  }
+
+  .reel-column.is-whirling .reel-motion-blur,
+  .reel-shine,
+  .reel-line {
+    display: none !important;
+  }
+
+  .reel-column.is-expanding,
+  .reel-column.is-expanded {
+    filter: none !important;
+    transform: none !important;
+  }
+
+  .glyph-art,
+  .glyph-art.glyph-premium {
+    box-shadow: none !important;
+  }
+
+  .glyph-art img,
+  .glyph-art.motion-toro img,
+  .glyph-art.motion-wild img,
+  .glyph-art.motion-warrior img,
+  .glyph-art.motion-zeus img,
+  .glyph-art.motion-captain img,
+  .glyph-art.motion-queen img,
+  .glyph-art.motion-book img,
+  .reel-cell.is-book-pulse .glyph-art,
+  .reel-cell.is-win .glyph-art img {
+    animation: none !important;
+  }
+
+  .reel-cell.is-win {
+    box-shadow: inset 0 0 10px var(--slot-glow);
+    animation: none !important;
+  }
+
+  .slot-fx-burst,
+  .slot-fx-ring,
+  .ws-hero-ring,
+  .ws-hero-ring.delayed {
+    display: none !important;
+  }
+
+  .win-spectacle .ws-bit:nth-child(n + 8) {
+    display: none !important;
+  }
+
+  .toro-win-overlay,
+  .toro-slot,
+  .premium-slot,
+  .smeraldo-slot {
+    filter: none !important;
+  }
+
+  .toro-win-confetti canvas {
+    opacity: 0.85;
+  }
+
+  .cristallo-cell {
+    backdrop-filter: none !important;
+  }
+
+  .cristallo-cell.pulse {
+    animation: none !important;
+  }
+}
+
+@keyframes reel-land-lite {
+  from {
+    transform: translate3d(0, -18px, 0);
+    opacity: 0.7;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+/* Prefer reduced motion / low power */
+@media (prefers-reduced-motion: reduce), (update: slow) {
+  .reel-strip.is-spinning,
+  .reel-strip.is-landing,
+  .slot-fx,
+  .win-spectacle,
+  .toro-win-overlay,
+  .play-shell {
+    animation: none !important;
+  }
+
+  .win-spectacle .ws-bit,
+  .toro-win-confetti {
+    display: none !important;
+  }
+}

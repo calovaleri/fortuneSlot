@@ -1,5 +1,5 @@
 import { ArrowLeft, Info, X } from 'lucide-react'
-import { useEffect, useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 import { formatEuro } from '../../game/money'
@@ -88,10 +88,24 @@ export function PlayShell({
     return () => document.removeEventListener('keydown', onKey)
   }, [infoOpen])
 
+  useEffect(() => {
+    if (!infoOpen) return
+    document.documentElement.classList.add('scroll-lock')
+    return () => document.documentElement.classList.remove('scroll-lock')
+  }, [infoOpen])
+
+  const leaveTimerRef = useRef(0)
+  useEffect(
+    () => () => {
+      window.clearTimeout(leaveTimerRef.current)
+    },
+    [],
+  )
+
   const leave = (to = exitTo) => {
     if (exiting) return
     setExiting(true)
-    window.setTimeout(() => navigate(to), 200)
+    leaveTimerRef.current = window.setTimeout(() => navigate(to), 200)
   }
 
   return (

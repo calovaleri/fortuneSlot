@@ -47,14 +47,13 @@ export function GameLibrary({ defaultKind = 'all', title }: GameLibraryProps) {
   useEffect(() => {
     if (!panelOpen) return
     setDraft(applied)
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    document.documentElement.classList.add('scroll-lock')
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setPanelOpen(false)
     }
     document.addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = prev
+      document.documentElement.classList.remove('scroll-lock')
       document.removeEventListener('keydown', onKey)
     }
   }, [panelOpen, applied])
