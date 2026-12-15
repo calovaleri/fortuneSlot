@@ -92,11 +92,21 @@
   text-transform: uppercase;
 }
 
+.quick-sidebar-toggle span {
+  display: none;
+}
+
 .quick-sidebar:not(.is-collapsed) .quick-sidebar-toggle,
 .quick-sidebar.is-collapsed:hover .quick-sidebar-toggle,
 .quick-sidebar.is-collapsed:focus-within .quick-sidebar-toggle {
   justify-content: flex-start;
   padding-inline: 0.65rem;
+}
+
+.quick-sidebar:not(.is-collapsed) .quick-sidebar-toggle span,
+.quick-sidebar.is-collapsed:hover .quick-sidebar-toggle span,
+.quick-sidebar.is-collapsed:focus-within .quick-sidebar-toggle span {
+  display: inline;
 }
 
 .quick-sidebar-nav {

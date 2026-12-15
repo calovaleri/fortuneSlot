@@ -38,7 +38,7 @@ export function QuickSidebar({ collapsed, onToggle, slotActive }: QuickSidebarPr
         aria-label={collapsed ? 'Espandi sidebar' : 'Comprimi sidebar'}
       >
         {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-        {!collapsed ? <span>Menu</span> : null}
+        <span>Menu</span>
       </button>
 
       <nav className="quick-sidebar-nav">
@@ -53,7 +53,7 @@ export function QuickSidebar({ collapsed, onToggle, slotActive }: QuickSidebarPr
                 title={item.label}
               >
                 <Icon size={18} aria-hidden />
-                {!collapsed ? <span>{item.label}</span> : null}
+                <span>{item.label}</span>
               </a>
             )
           }
@@ -65,7 +65,7 @@ export function QuickSidebar({ collapsed, onToggle, slotActive }: QuickSidebarPr
               title={item.label}
             >
               <Icon size={18} aria-hidden />
-              {!collapsed ? <span>{item.label}</span> : null}
+              <span>{item.label}</span>
             </NavLink>
           )
         })}
