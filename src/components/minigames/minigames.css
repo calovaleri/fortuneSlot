@@ -390,11 +390,16 @@
 }
 
 .mg-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
   border-radius: 0.5rem;
   border: 1px solid rgba(212, 175, 55, 0.4);
   background: rgba(212, 175, 55, 0.08);
   color: var(--mg-gold-soft);
-  padding: 0.55rem 0.55rem;
+  padding: 0.45rem 0.65rem;
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -1669,8 +1674,14 @@
   display: inline-flex;
   gap: 0.4rem;
   align-items: center;
+  min-height: 44px;
   font-size: 0.82rem;
   color: var(--muted);
+}
+
+.mg-check input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
 }
 
 .ali-auto input[type='number'] {
