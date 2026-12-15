@@ -43,7 +43,7 @@ export function ReelColumn({
   const wasSpinningRef = useRef(false)
   const blurStrip = useMemo(() => {
     const mobile =
-      typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+      typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches
     return buildStrip(theme, mobile ? 10 : 24)
   }, [theme, spinning])
 

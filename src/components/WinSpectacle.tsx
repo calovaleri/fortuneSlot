@@ -18,7 +18,7 @@ type WinSpectacleProps = {
 function isMobilePerf(): boolean {
   if (typeof window === 'undefined') return false
   return (
-    window.matchMedia('(max-width: 767px)').matches ||
+    window.matchMedia('(max-width: 1023px)').matches ||
     window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
     window.matchMedia('(update: slow)').matches
   )

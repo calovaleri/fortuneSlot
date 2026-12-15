@@ -4,13 +4,15 @@
   --play-bar-h: 3.35rem;
   min-height: 100svh;
   min-height: 100dvh;
+  height: auto;
   display: flex;
   flex-direction: column;
   background: #050a08;
   color: var(--cream);
-  overflow-x: hidden;
-  touch-action: manipulation;
-  overscroll-behavior: none;
+  overflow-x: clip;
+  overflow-y: visible;
+  touch-action: pan-y;
+  overscroll-behavior-y: auto;
   animation: play-shell-enter 0.38s ease-out both;
 }
 

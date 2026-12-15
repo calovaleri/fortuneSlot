@@ -241,7 +241,7 @@ export function CadutaDoro() {
         ].slice(0, 10),
       )
       const burst =
-        typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? 7 : 14
+        typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches ? 7 : 14
       for (let i = 0; i < burst; i += 1) {
         const a = (Math.PI * 2 * i) / burst
         particlesRef.current.push({

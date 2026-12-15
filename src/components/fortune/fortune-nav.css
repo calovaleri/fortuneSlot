@@ -36,11 +36,13 @@
 
 .fortune-nav-burger {
   display: none;
-  width: 2.35rem;
-  height: 2.35rem;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   border: 1px solid rgba(226, 184, 74, 0.35);
   background: transparent;
-  padding: 0.5rem;
+  padding: 0.55rem;
   flex-direction: column;
   justify-content: space-between;
   flex-shrink: 0;

@@ -69,14 +69,15 @@ body {
   }
 }
 
-/* Slot play performance on phones */
-@media (max-width: 767px) {
+/* Slot / play performance on phone + tablet */
+@media (max-width: 1023px) {
   .play-shell {
     overflow-x: clip;
-    overflow-y: auto;
+    overflow-y: visible;
+    height: auto;
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
-    overscroll-behavior-y: contain;
+    overscroll-behavior-y: auto;
     animation: none;
   }
 
@@ -105,9 +106,23 @@ body {
     box-shadow: none;
   }
 
-  .reel-strip.is-spinning {
+  .reel-strip.is-spinning,
+  .reel-column.is-whirling .reel-cell,
+  .reel-cell.is-blur-spin,
+  .toro-premium .reel-strip.is-spinning,
+  .toro-premium .reel-column.is-whirling .reel-cell,
+  .toro-premium .reel-cell.is-blur-spin,
+  .slot-premium .reel-strip.is-spinning,
+  .slot-premium .reel-column.is-whirling .reel-cell,
+  .slot-premium .reel-cell.is-blur-spin,
+  .smeraldo-premium .reel-strip.is-spinning,
+  .smeraldo-premium .reel-column.is-whirling .reel-cell,
+  .smeraldo-premium .reel-cell.is-blur-spin {
     filter: none !important;
     transform-style: flat !important;
+  }
+
+  .reel-strip.is-spinning {
     will-change: transform;
     animation-duration: 0.18s !important;
   }
