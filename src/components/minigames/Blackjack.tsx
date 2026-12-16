@@ -7,7 +7,10 @@ import { useMiniGameBalance } from '../../hooks/useMiniGameBalance'
 import { CountUp } from './CountUp'
 import { haptic, miniClick, miniLose, miniWin, playOutcome } from './miniSounds'
 import {
+  BJ_CONFIG,
+  canDoubleDown,
   canSplit,
+  canSplitMore,
   createShoe,
   dealerShouldHit,
   draw,
@@ -98,7 +101,7 @@ export function Blackjack() {
   const [animations, setAnimations] = useState(true)
 
   const [phase, setPhase] = useState<Phase>('idle')
-  const [shoe, setShoe] = useState<BjCard[]>(() => createShoe(6))
+  const [shoe, setShoe] = useState<BjCard[]>(() => createShoe(BJ_CONFIG.decks))
   const [dealer, setDealer] = useState<BjCard[]>([])
   const [holeHidden, setHoleHidden] = useState(true)
   const [hands, setHands] = useState<PlayerHand[]>([])
@@ -108,6 +111,7 @@ export function Blackjack() {
   const [dealTick, setDealTick] = useState(0)
   const [insuranceOffered, setInsuranceOffered] = useState(false)
   const settlingRef = useRef(false)
+  const handsSinceShuffleRef = useRef(0)
 
   const busy = phase === 'dealing' || phase === 'dealer' || phase === 'settle'
   const roundLive = phase !== 'idle' && phase !== 'done'
@@ -124,9 +128,12 @@ export function Blackjack() {
   }, [dealer, holeHidden])
 
   const takeFromShoe = useCallback((s: BjCard[]) => {
-    let shoeNow = needsShuffle(s) ? createShoe(6) : s
-    const drawn = draw(shoeNow)
-    return drawn
+    let shoeNow = s
+    if (needsShuffle(s, handsSinceShuffleRef.current)) {
+      shoeNow = createShoe(BJ_CONFIG.decks)
+      handsSinceShuffleRef.current = 0
+    }
+    return draw(shoeNow)
   }, [])
 
   async function deal() {
@@ -166,6 +173,7 @@ export function Blackjack() {
     setHoleHidden(true)
     setInsuranceOffered(false)
     setDealTick((t) => t + 1)
+    handsSinceShuffleRef.current += 1
 
     let s = shoe
     const cards: BjCard[] = []
@@ -330,7 +338,7 @@ export function Blackjack() {
 
   async function doubleDown() {
     if (phase !== 'player' || !current || current.status !== 'open') return
-    if (current.cards.length !== 2) return
+    if (!canDoubleDown(current.cards, { fromSplit: current.fromSplit })) return
     if (!takeBet(current.bet)) {
       setMessage('Saldo insufficiente per Raddoppia')
       setMsgKind('lose')
@@ -361,7 +369,7 @@ export function Blackjack() {
 
   async function split() {
     if (phase !== 'player' || !current || current.status !== 'open') return
-    if (!canSplit(current.cards) || hands.length > 1) return
+    if (!canSplit(current.cards) || !canSplitMore(hands.length)) return
     if (!takeBet(current.bet)) {
       setMessage('Saldo insufficiente per Dividi')
       setMsgKind('lose')
@@ -499,9 +507,18 @@ export function Blackjack() {
 
   const canHit = phase === 'player' && current?.status === 'open'
   const canStand = canHit
-  const canDouble = Boolean(canHit && current && current.cards.length === 2 && balance >= current.bet)
+  const canDouble = Boolean(
+    canHit &&
+      current &&
+      canDoubleDown(current.cards, { fromSplit: current.fromSplit }) &&
+      balance >= current.bet,
+  )
   const canSplitHand = Boolean(
-    canHit && current && hands.length === 1 && canSplit(current.cards) && balance >= current.bet,
+    canHit &&
+      current &&
+      canSplitMore(hands.length) &&
+      canSplit(current.cards) &&
+      balance >= current.bet,
   )
 
   const dealLabel = phase === 'idle' || phase === 'done' ? 'Distribuisci' : '…'
