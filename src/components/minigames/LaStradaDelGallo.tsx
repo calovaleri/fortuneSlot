@@ -180,6 +180,7 @@ export function LaStradaDelGallo() {
 
   function advance() {
     if (!active || bust || step >= lanes || passing || gameOver) return
+    stageRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
     const fromScroll = scrollForStep(step)
     const toScroll = scrollForStep(step + 1)
     const fromX = laneCenterX(step, fromScroll)
