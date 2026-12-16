@@ -23,9 +23,9 @@ function SoftCloud({ className, gid, body, lobes, highlight, shade, wisps }: Clo
     <svg className={className} viewBox="0 0 260 110" preserveAspectRatio="xMidYMid meet" aria-hidden>
       <defs>
         <linearGradient id={gid} x1="0.2" y1="0" x2="0.5" y2="1">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
-          <stop offset="40%" stopColor="#f8fafc" stopOpacity="0.78" />
-          <stop offset="100%" stopColor="#cbd5e1" stopOpacity="0.42" />
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.98" />
+          <stop offset="35%" stopColor="#ffffff" stopOpacity="0.88" />
+          <stop offset="100%" stopColor="#e2e8f0" stopOpacity="0.55" />
         </linearGradient>
         <linearGradient id={`${gid}Hi`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#ffffff" stopOpacity="0.75" />
@@ -43,7 +43,7 @@ function SoftCloud({ className, gid, body, lobes, highlight, shade, wisps }: Clo
       <path d={highlight} fill={`url(#${gid}Hi)`} />
       <path d={shade} fill={`url(#${gid}Sh)`} />
       {wisps.map((d, i) => (
-        <path key={`w${i}`} d={d} fill="none" stroke="#ffffff" strokeWidth="2.2" opacity="0.35" strokeLinecap="round" />
+        <path key={`w${i}`} d={d} fill="none" stroke="#ffffff" strokeWidth="1.2" opacity="0.18" strokeLinecap="round" />
       ))}
     </svg>
   )

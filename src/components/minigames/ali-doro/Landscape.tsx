@@ -64,10 +64,6 @@ export function LayeredMountains() {
           d="M0 420 L0 250 C60 215 110 165 185 180 C250 120 325 90 400 140 C470 80 545 70 620 130 C700 75 775 90 850 150 C930 100 1005 120 1080 170 C1140 140 1180 155 1200 180 L1200 420 Z"
           fill="url(#aliMtnFar)"
         />
-        {/* Neve sulle creste reali (~325/90, ~545/70, ~775/90) */}
-        <path d="M300 115 C325 88 355 88 380 120 L360 128 C345 108 325 108 310 122 Z" fill="#f8fafc" opacity="0.7" />
-        <path d="M510 95 C545 68 580 72 610 118 L585 125 C565 95 540 92 520 112 Z" fill="#ffffff" opacity="0.65" />
-        <path d="M740 115 C775 88 810 92 835 130 L815 135 C795 110 770 108 750 122 Z" fill="#e2e8f0" opacity="0.6" />
       </svg>
 
       {/* L2 — creste, ombre di faccia, hatch rocce */}
@@ -83,37 +79,50 @@ export function LayeredMountains() {
           d="M0 420 L0 280 C85 245 155 190 245 215 C330 150 420 125 510 180 C600 115 690 140 780 200 C880 135 980 160 1200 230 L1200 420 Z"
           fill="url(#aliMtnMid)"
         />
-        {/* Facce in ombra — curve, non wedge geometrici */}
+        {/* Neve sulle cime L2 (picchi del path: ~380/150, ~640/115, ~930/135) */}
         <path
-          d="M320 205 C350 160 380 155 405 210 C390 195 360 200 340 220 C330 215 325 210 320 205 Z"
-          fill="#0f172a"
-          opacity="0.4"
+          d="M350 155 L380 148 L410 168 L395 172 L380 158 L365 170 Z"
+          fill="#f8fafc"
+          opacity="0.85"
         />
         <path
-          d="M630 165 C670 110 720 115 755 195 C730 170 690 175 660 200 C645 185 635 175 630 165 Z"
-          fill="#0f172a"
-          opacity="0.42"
+          d="M600 130 L640 112 L680 145 L660 148 L640 125 L620 142 Z"
+          fill="#ffffff"
+          opacity="0.8"
         />
         <path
-          d="M900 200 C940 155 985 160 1015 230 C990 210 955 215 925 240 C910 225 905 210 900 200 Z"
+          d="M890 155 L930 138 L970 175 L950 178 L930 150 L910 170 Z"
+          fill="#e2e8f0"
+          opacity="0.75"
+        />
+        {/* Ombra di versante allineata alle creste */}
+        <path
+          d="M380 150 L410 170 L430 230 L400 245 L380 200 Z"
+          fill="#0f172a"
+          opacity="0.35"
+        />
+        <path
+          d="M640 115 L680 145 L710 220 L675 235 L640 180 Z"
           fill="#0f172a"
           opacity="0.38"
         />
-        {/* Hatch roccioso grande e visibile */}
-        <g stroke="#94a3b8" strokeWidth="1.6" fill="none" opacity="0.35" strokeLinecap="round">
+        <path
+          d="M930 140 L970 175 L995 235 L960 248 L930 195 Z"
+          fill="#0f172a"
+          opacity="0.32"
+        />
+        {/* Hatch roccioso sulle facce */}
+        <g stroke="#94a3b8" strokeWidth="1.7" fill="none" opacity="0.4" strokeLinecap="round">
           <path d="M200 270 C230 245 250 240 280 255" />
           <path d="M220 295 C255 265 280 260 310 275" />
-          <path d="M240 320 C280 290 310 285 345 300" />
+          <path d="M400 200 C420 185 445 190 465 210" />
           <path d="M480 250 C520 220 550 215 585 235" />
           <path d="M500 280 C545 245 580 240 620 260" />
-          <path d="M530 310 C575 275 615 270 655 290" />
+          <path d="M660 170 C690 150 720 155 745 180" />
           <path d="M780 245 C820 215 855 210 890 230" />
           <path d="M800 275 C845 240 885 235 925 255" />
-          <path d="M830 305 C880 270 920 265 960 285" />
+          <path d="M950 185 C975 165 1000 170 1020 195" />
         </g>
-        {/* Cresta chiara */}
-        <path d="M350 165 C380 135 415 140 440 180" fill="none" stroke="#cbd5e1" strokeWidth="2.2" opacity="0.4" />
-        <path d="M670 125 C710 90 755 100 785 165" fill="none" stroke="#e2e8f0" strokeWidth="2" opacity="0.35" />
       </svg>
 
       {/* L3 — vicino, pattern rocce + cliff + pini */}
