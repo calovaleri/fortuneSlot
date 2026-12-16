@@ -70,7 +70,7 @@ function SoftShadow({
         rx={rx}
         ry={ry}
         fill="#000"
-        opacity="0.48"
+        opacity="0.32"
         filter={`url(#vSh-${uid})`}
       />
     </>
@@ -237,7 +237,7 @@ function Car({ color }: { color: string }) {
   const uid = useId().replace(/:/g, '')
   return (
     <svg className="cr-vehicle-svg" viewBox="-4 -2 78 132" width="56" height="96" overflow="visible" aria-hidden>
-      <SoftShadow cx={35} cy={118} rx={28} ry={7} uid={uid} />
+      <SoftShadow cx={35} cy={62} rx={30} ry={48} uid={uid} />
       <BodyPaint uid={uid} color={color} x={12} y={12} w={46} h={90} rx={14} />
       {/* Roof inset */}
       <rect x={18} y={38} width={34} height={40} rx={7} fill={shade(color, -0.2)} stroke="#0f172a" strokeWidth="0.8" opacity="0.55" />
@@ -264,7 +264,7 @@ function Truck({ color }: { color: string }) {
   const uid = useId().replace(/:/g, '')
   return (
     <svg className="cr-vehicle-svg" viewBox="-4 -2 84 152" width="60" height="110" overflow="visible" aria-hidden>
-      <SoftShadow cx={38} cy={138} rx={32} ry={7} uid={uid} />
+      <SoftShadow cx={38} cy={72} rx={34} ry={58} uid={uid} />
       {/* Cargo bed */}
       <BodyPaint uid={`${uid}bed`} color={color} x={12} y={42} w={52} h={76} rx={5} />
       <path d="M16 52 H60 M16 68 H60 M16 84 H60 M16 100 H60" stroke="#0f172a" strokeWidth="0.9" opacity="0.28" />
@@ -289,7 +289,7 @@ function Van({ color }: { color: string }) {
   const uid = useId().replace(/:/g, '')
   return (
     <svg className="cr-vehicle-svg" viewBox="-4 -2 74 120" width="52" height="86" overflow="visible" aria-hidden>
-      <SoftShadow cx={33} cy={106} rx={26} ry={6.5} uid={uid} />
+      <SoftShadow cx={33} cy={56} rx={28} ry={46} uid={uid} />
       <BodyPaint uid={uid} color={color} x={10} y={10} w={46} h={84} rx={11} />
       <Windshield uid={uid} d="M14 14 L52 14 L48 34 L18 34 Z" glass="#bae6fd" />
       <path d="M20 16 L32 16 L30 28 L22 28 Z" fill="#fff" opacity="0.5" />
@@ -319,7 +319,7 @@ function Bike({ color }: { color: string }) {
   const uid = useId().replace(/:/g, '')
   return (
     <svg className="cr-vehicle-svg" viewBox="-4 -2 52 110" width="40" height="88" overflow="visible" aria-hidden>
-      <SoftShadow cx={22} cy={97} rx={18} ry={5} uid={uid} />
+      <SoftShadow cx={22} cy={52} rx={18} ry={40} uid={uid} />
       <BodyPaint uid={uid} color={color} x={15} y={20} w={14} h={56} rx={6} />
       {/* Helmet */}
       <defs>
