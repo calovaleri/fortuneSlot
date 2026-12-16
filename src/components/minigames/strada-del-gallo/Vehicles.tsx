@@ -1,4 +1,6 @@
-/** Veicoli top-down lucidi: auto, camion, furgone, moto — ombra + dettagli. */
+/** Veicoli top-down cartooneschi 3D: gradienti, riflessi, ombre soft. */
+
+import { useId } from 'react'
 
 export type VehicleKind = 0 | 1 | 2 | 3
 
@@ -14,57 +16,269 @@ export function Vehicle({ color, kind }: VehicleProps) {
   return <Car color={color} />
 }
 
-function Shadow({ cx, cy, rx, ry }: { cx: number; cy: number; rx: number; ry: number }) {
-  return <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="#000" opacity="0.32" />
+/** Lighten (amount>0) or darken (amount<0) a hex color. */
+function shade(hex: string, amount: number): string {
+  const raw = hex.replace('#', '')
+  const full =
+    raw.length === 3
+      ? raw
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : raw.padEnd(6, '0').slice(0, 6)
+  const num = Number.parseInt(full, 16)
+  if (Number.isNaN(num)) return hex
+  let r = (num >> 16) & 255
+  let g = (num >> 8) & 255
+  let b = num & 255
+  if (amount >= 0) {
+    r = Math.round(r + (255 - r) * amount)
+    g = Math.round(g + (255 - g) * amount)
+    b = Math.round(b + (255 - b) * amount)
+  } else {
+    const t = 1 + amount
+    r = Math.max(0, Math.round(r * t))
+    g = Math.max(0, Math.round(g * t))
+    b = Math.max(0, Math.round(b * t))
+  }
+  return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`
+}
+
+function SoftShadow({
+  cx,
+  cy,
+  rx,
+  ry,
+  uid,
+}: {
+  cx: number
+  cy: number
+  rx: number
+  ry: number
+  uid: string
+}) {
+  return (
+    <>
+      <defs>
+        <filter id={`vSh-${uid}`} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="2.8" />
+        </filter>
+      </defs>
+      <ellipse
+        cx={cx}
+        cy={cy}
+        rx={rx}
+        ry={ry}
+        fill="#000"
+        opacity="0.38"
+        filter={`url(#vSh-${uid})`}
+      />
+    </>
+  )
+}
+
+function BodyPaint({
+  uid,
+  color,
+  x,
+  y,
+  w,
+  h,
+  rx,
+}: {
+  uid: string
+  color: string
+  x: number
+  y: number
+  w: number
+  h: number
+  rx: number
+}) {
+  const light = shade(color, 0.42)
+  const mid = color
+  const dark = shade(color, -0.38)
+  const edge = shade(color, -0.55)
+  return (
+    <>
+      <defs>
+        <linearGradient id={`vBody-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={light} />
+          <stop offset="22%" stopColor={mid} />
+          <stop offset="72%" stopColor={dark} />
+          <stop offset="100%" stopColor={edge} />
+        </linearGradient>
+        <linearGradient id={`vSide-${uid}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#000" stopOpacity="0.28" />
+          <stop offset="18%" stopColor="#000" stopOpacity="0" />
+          <stop offset="82%" stopColor="#000" stopOpacity="0" />
+          <stop offset="100%" stopColor="#000" stopOpacity="0.28" />
+        </linearGradient>
+        <linearGradient id={`vShine-${uid}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#fff" stopOpacity="0" />
+          <stop offset="35%" stopColor="#fff" stopOpacity="0.38" />
+          <stop offset="55%" stopColor="#fff" stopOpacity="0.08" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect x={x} y={y} width={w} height={h} rx={rx} fill={`url(#vBody-${uid})`} stroke="#0f172a" strokeWidth="1.35" />
+      <rect x={x} y={y} width={w} height={h} rx={rx} fill={`url(#vSide-${uid})`} />
+      <rect
+        x={x + w * 0.12}
+        y={y + 2}
+        width={w * 0.22}
+        height={h - 4}
+        rx={Math.min(rx, 4)}
+        fill={`url(#vShine-${uid})`}
+      />
+    </>
+  )
+}
+
+function Windshield({
+  uid,
+  d,
+  glass = '#7dd3fc',
+}: {
+  uid: string
+  d: string
+  glass?: string
+}) {
+  return (
+    <>
+      <defs>
+        <linearGradient id={`vGlass-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#e0f2fe" />
+          <stop offset="35%" stopColor={glass} />
+          <stop offset="100%" stopColor="#0369a1" />
+        </linearGradient>
+        <linearGradient id={`vRefl-${uid}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#fff" stopOpacity="0.75" />
+          <stop offset="40%" stopColor="#fff" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={d} fill={`url(#vGlass-${uid})`} stroke="#0c4a6e" strokeWidth="0.7" />
+      <path d={d} fill={`url(#vRefl-${uid})`} />
+    </>
+  )
+}
+
+function Headlights({
+  uid,
+  x1,
+  x2,
+  y,
+  w = 12,
+  h = 7,
+}: {
+  uid: string
+  x1: number
+  x2: number
+  y: number
+  w?: number
+  h?: number
+}) {
+  const id = `vLamp-${uid}`
+  return (
+    <>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#fffbeb" />
+          <stop offset="45%" stopColor="#fde68a" />
+          <stop offset="100%" stopColor="#ca8a04" />
+        </linearGradient>
+      </defs>
+      <rect x={x1} y={y} width={w} height={h} rx={2.5} fill={`url(#${id})`} stroke="#a16207" strokeWidth="0.45" />
+      <rect x={x1 + 2} y={y + 1} width={w * 0.35} height={h * 0.35} rx={1} fill="#fff" opacity="0.7" />
+      <rect x={x2} y={y} width={w} height={h} rx={2.5} fill={`url(#${id})`} stroke="#a16207" strokeWidth="0.45" />
+      <rect x={x2 + 2} y={y + 1} width={w * 0.35} height={h * 0.35} rx={1} fill="#fff" opacity="0.7" />
+    </>
+  )
+}
+
+function Taillights({ x1, x2, y, w = 12, h = 6 }: { x1: number; x2: number; y: number; w?: number; h?: number }) {
+  return (
+    <>
+      <rect x={x1} y={y} width={w} height={h} rx={2} fill="#ef4444" />
+      <rect x={x1 + 1} y={y + 1} width={w * 0.4} height={2} rx={1} fill="#fecaca" opacity="0.7" />
+      <rect x={x2} y={y} width={w} height={h} rx={2} fill="#ef4444" />
+      <rect x={x2 + 1} y={y + 1} width={w * 0.4} height={2} rx={1} fill="#fecaca" opacity="0.7" />
+    </>
+  )
+}
+
+function Wheel({ x, y, w = 7, h = 16 }: { x: number; y: number; w?: number; h?: number }) {
+  return (
+    <>
+      <rect x={x} y={y} width={w} height={h} rx={2.5} fill="#0f172a" />
+      <rect x={x + 1.2} y={y + 2} width={w * 0.35} height={h - 4} rx={1} fill="#334155" />
+      <rect x={x + 1} y={y + h * 0.35} width={w - 2} height={2} rx={0.5} fill="#64748b" opacity="0.5" />
+    </>
+  )
+}
+
+function Plate({ x, y, w = 18, h = 6 }: { x: number; y: number; w?: number; h?: number }) {
+  return (
+    <>
+      <rect x={x} y={y} width={w} height={h} rx={1} fill="#f8fafc" stroke="#64748b" strokeWidth="0.5" />
+      <rect x={x + 1} y={y + 1} width={3} height={h - 2} rx={0.4} fill="#1d4ed8" opacity="0.85" />
+      <path
+        d={`M${x + 5} ${y + h / 2} H${x + w - 2}`}
+        stroke="#94a3b8"
+        strokeWidth="1.2"
+        strokeDasharray="2 1.5"
+        opacity="0.7"
+      />
+    </>
+  )
 }
 
 function Car({ color }: { color: string }) {
+  const uid = useId().replace(/:/g, '')
   return (
     <svg className="cr-vehicle-svg" viewBox="0 0 70 120" width="56" height="96" aria-hidden>
-      <Shadow cx={35} cy={114} rx={24} ry={5} />
-      <rect x="12" y="12" width="46" height="90" rx="14" fill={color} stroke="#0f172a" strokeWidth="1.3" />
-      <rect x="16" y="16" width="12" height="78" rx="5" fill="#fff" opacity="0.18" />
-      <rect x="18" y="38" width="34" height="40" rx="7" fill={color} stroke="#0f172a" strokeWidth="0.9" />
-      {/* Parabrezza + riflesso */}
-      <path d="M20 40 L50 40 L46 56 L24 56 Z" fill="#7dd3fc" stroke="#0369a1" strokeWidth="0.7" />
-      <path d="M24 42 L34 42 L32 52 L26 52 Z" fill="#fff" opacity="0.45" />
-      <path d="M24 62 L46 62 L50 76 L20 76 Z" fill="#38bdf8" opacity="0.8" />
-      {/* Fanali */}
-      <rect x="16" y="14" width="12" height="7" rx="2.5" fill="#fde68a" stroke="#ca8a04" strokeWidth="0.5" />
-      <rect x="42" y="14" width="12" height="7" rx="2.5" fill="#fde68a" stroke="#ca8a04" strokeWidth="0.5" />
-      <rect x="16" y="94" width="12" height="6" rx="2" fill="#ef4444" />
-      <rect x="42" y="94" width="12" height="6" rx="2" fill="#ef4444" />
-      {/* Ruote */}
-      <rect x="6" y="30" width="7" height="16" rx="2.5" fill="#0f172a" />
-      <rect x="57" y="30" width="7" height="16" rx="2.5" fill="#0f172a" />
-      <rect x="6" y="74" width="7" height="16" rx="2.5" fill="#0f172a" />
-      <rect x="57" y="74" width="7" height="16" rx="2.5" fill="#0f172a" />
-      {/* Targa */}
-      <rect x="26" y="86" width="18" height="6" rx="1" fill="#f8fafc" stroke="#64748b" strokeWidth="0.5" />
-      <path d="M22 28 H48" stroke="#0f172a" strokeWidth="0.8" opacity="0.3" />
+      <SoftShadow cx={35} cy={114} rx={26} ry={6} uid={uid} />
+      <BodyPaint uid={uid} color={color} x={12} y={12} w={46} h={90} rx={14} />
+      {/* Roof inset */}
+      <rect x={18} y={38} width={34} height={40} rx={7} fill={shade(color, -0.2)} stroke="#0f172a" strokeWidth="0.8" opacity="0.55" />
+      <Windshield uid={`${uid}f`} d="M20 40 L50 40 L46 56 L24 56 Z" />
+      <Windshield uid={`${uid}r`} d="M24 62 L46 62 L50 76 L20 76 Z" glass="#38bdf8" />
+      {/* Specular dash on windshield */}
+      <path d="M26 43 L36 43 L34 50 L28 50 Z" fill="#fff" opacity="0.55" />
+      <path d="M28 65 L38 65 L36 72 L30 72 Z" fill="#fff" opacity="0.35" />
+      <Headlights uid={uid} x1={16} x2={42} y={14} />
+      <Taillights x1={16} x2={42} y={94} />
+      <Wheel x={6} y={30} />
+      <Wheel x={57} y={30} />
+      <Wheel x={6} y={74} />
+      <Wheel x={57} y={74} />
+      <Plate x={26} y={86} />
+      {/* Bumper */}
+      <rect x={18} y={20} width={34} height={4} rx={1.5} fill={shade(color, -0.45)} opacity="0.7" />
+      <rect x={18} y={98} width={34} height={3.5} rx={1.5} fill={shade(color, -0.5)} opacity="0.75" />
     </svg>
   )
 }
 
 function Truck({ color }: { color: string }) {
+  const uid = useId().replace(/:/g, '')
   return (
     <svg className="cr-vehicle-svg" viewBox="0 0 76 140" width="60" height="110" aria-hidden>
-      <Shadow cx={38} cy={134} rx={28} ry={5} />
-      <rect x="12" y="42" width="52" height="76" rx="5" fill={color} stroke="#0f172a" strokeWidth="1.3" />
-      <path d="M16 52 H60 M16 68 H60 M16 84 H60 M16 100 H60" stroke="#0f172a" strokeWidth="0.8" opacity="0.22" />
-      <rect x="16" y="46" width="10" height="64" rx="3" fill="#fff" opacity="0.12" />
-      <rect x="16" y="8" width="44" height="36" rx="9" fill={color} stroke="#0f172a" strokeWidth="1.3" />
-      <path d="M20 12 L56 12 L52 30 L24 30 Z" fill="#7dd3fc" />
-      <path d="M24 14 L34 14 L32 26 L26 26 Z" fill="#fff" opacity="0.45" />
-      <rect x="18" y="10" width="11" height="6" rx="2" fill="#fde68a" />
-      <rect x="47" y="10" width="11" height="6" rx="2" fill="#fde68a" />
-      <rect x="18" y="108" width="14" height="6" rx="2" fill="#ef4444" />
-      <rect x="44" y="108" width="14" height="6" rx="2" fill="#ef4444" />
-      <rect x="28" y="100" width="20" height="6" rx="1" fill="#f8fafc" stroke="#64748b" strokeWidth="0.5" />
+      <SoftShadow cx={38} cy={134} rx={30} ry={6} uid={uid} />
+      {/* Cargo bed */}
+      <BodyPaint uid={`${uid}bed`} color={color} x={12} y={42} w={52} h={76} rx={5} />
+      <path d="M16 52 H60 M16 68 H60 M16 84 H60 M16 100 H60" stroke="#0f172a" strokeWidth="0.9" opacity="0.28" />
+      {/* Cab */}
+      <BodyPaint uid={`${uid}cab`} color={shade(color, 0.08)} x={16} y={8} w={44} h={36} rx={9} />
+      <Windshield uid={uid} d="M20 12 L56 12 L52 30 L24 30 Z" />
+      <path d="M26 14 L36 14 L34 24 L28 24 Z" fill="#fff" opacity="0.55" />
+      <Headlights uid={uid} x1={18} x2={47} y={10} w={11} h={6} />
+      <Taillights x1={18} x2={44} y={108} w={14} h={6} />
+      <Plate x={28} y={100} w={20} />
       {[22, 60, 96].map((y) => (
         <g key={y}>
-          <rect x="6" y={y} width="7" height="14" rx="2.5" fill="#0f172a" />
-          <rect x="63" y={y} width="7" height="14" rx="2.5" fill="#0f172a" />
+          <Wheel x={6} y={y} h={14} />
+          <Wheel x={63} y={y} h={14} />
         </g>
       ))}
     </svg>
@@ -72,42 +286,62 @@ function Truck({ color }: { color: string }) {
 }
 
 function Van({ color }: { color: string }) {
+  const uid = useId().replace(/:/g, '')
   return (
     <svg className="cr-vehicle-svg" viewBox="0 0 66 108" width="52" height="86" aria-hidden>
-      <Shadow cx={33} cy={102} rx={22} ry={4.5} />
-      <rect x="10" y="10" width="46" height="84" rx="11" fill={color} stroke="#0f172a" strokeWidth="1.3" />
-      <rect x="14" y="14" width="10" height="72" rx="4" fill="#fff" opacity="0.14" />
-      <path d="M14 14 L52 14 L48 34 L18 34 Z" fill="#bae6fd" />
-      <path d="M18 16 L30 16 L28 30 L20 30 Z" fill="#fff" opacity="0.4" />
-      <rect x="16" y="42" width="14" height="20" rx="2.5" fill="#38bdf8" opacity="0.6" />
-      <rect x="36" y="42" width="14" height="20" rx="2.5" fill="#38bdf8" opacity="0.6" />
-      <rect x="14" y="12" width="10" height="5" rx="1.5" fill="#fde68a" />
-      <rect x="42" y="12" width="10" height="5" rx="1.5" fill="#fde68a" />
-      <rect x="14" y="86" width="10" height="5" rx="1.5" fill="#ef4444" />
-      <rect x="42" y="86" width="10" height="5" rx="1.5" fill="#ef4444" />
-      <rect x="24" y="78" width="18" height="5" rx="1" fill="#f8fafc" stroke="#64748b" strokeWidth="0.5" />
-      <rect x="4" y="30" width="6" height="14" rx="2" fill="#0f172a" />
-      <rect x="56" y="30" width="6" height="14" rx="2" fill="#0f172a" />
-      <rect x="4" y="66" width="6" height="14" rx="2" fill="#0f172a" />
-      <rect x="56" y="66" width="6" height="14" rx="2" fill="#0f172a" />
+      <SoftShadow cx={33} cy={102} rx={24} ry={5.5} uid={uid} />
+      <BodyPaint uid={uid} color={color} x={10} y={10} w={46} h={84} rx={11} />
+      <Windshield uid={uid} d="M14 14 L52 14 L48 34 L18 34 Z" glass="#bae6fd" />
+      <path d="M20 16 L32 16 L30 28 L22 28 Z" fill="#fff" opacity="0.5" />
+      {/* Side windows with glass gradient */}
+      <defs>
+        <linearGradient id={`vWin-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#e0f2fe" />
+          <stop offset="100%" stopColor="#0284c7" />
+        </linearGradient>
+      </defs>
+      <rect x={16} y={42} width={14} height={20} rx={2.5} fill={`url(#vWin-${uid})`} stroke="#0c4a6e" strokeWidth="0.5" />
+      <rect x={36} y={42} width={14} height={20} rx={2.5} fill={`url(#vWin-${uid})`} stroke="#0c4a6e" strokeWidth="0.5" />
+      <path d="M18 44 H26" stroke="#fff" strokeWidth="1.5" opacity="0.45" />
+      <path d="M38 44 H46" stroke="#fff" strokeWidth="1.5" opacity="0.45" />
+      <Headlights uid={uid} x1={14} x2={42} y={12} w={10} h={5} />
+      <Taillights x1={14} x2={42} y={86} w={10} h={5} />
+      <Plate x={24} y={78} />
+      <Wheel x={4} y={30} w={6} h={14} />
+      <Wheel x={56} y={30} w={6} h={14} />
+      <Wheel x={4} y={66} w={6} h={14} />
+      <Wheel x={56} y={66} w={6} h={14} />
     </svg>
   )
 }
 
 function Bike({ color }: { color: string }) {
+  const uid = useId().replace(/:/g, '')
   return (
     <svg className="cr-vehicle-svg" viewBox="0 0 44 98" width="40" height="88" aria-hidden>
-      <Shadow cx={22} cy={93} rx={14} ry={3.5} />
-      <rect x="15" y="20" width="14" height="56" rx="6" fill={color} stroke="#0f172a" strokeWidth="1.1" />
-      <rect x="17" y="24" width="5" height="48" rx="2" fill="#fff" opacity="0.2" />
-      <circle cx="22" cy="14" r="9" fill="#1e293b" />
-      <circle cx="22" cy="14" r="4.5" fill="#94a3b8" />
-      <path d="M17 24 L27 24 L25 36 L19 36 Z" fill="#7dd3fc" />
-      <path d="M19 25 L23 25 L22 33 L20 33 Z" fill="#fff" opacity="0.4" />
-      <rect x="17" y="8" width="10" height="3.5" rx="1" fill="#fde68a" />
-      <rect x="17" y="72" width="10" height="3.5" rx="1" fill="#ef4444" />
-      <ellipse cx="12" cy="44" rx="5" ry="12" fill="#0f172a" />
-      <ellipse cx="32" cy="44" rx="5" ry="12" fill="#0f172a" />
+      <SoftShadow cx={22} cy={93} rx={16} ry={4} uid={uid} />
+      <BodyPaint uid={uid} color={color} x={15} y={20} w={14} h={56} rx={6} />
+      {/* Helmet */}
+      <defs>
+        <radialGradient id={`vHelm-${uid}`} cx="40%" cy="35%" r="65%">
+          <stop offset="0%" stopColor="#64748b" />
+          <stop offset="55%" stopColor="#1e293b" />
+          <stop offset="100%" stopColor="#020617" />
+        </radialGradient>
+      </defs>
+      <circle cx={22} cy={14} r={9} fill={`url(#vHelm-${uid})`} />
+      <circle cx={22} cy={14} r={4.5} fill="#94a3b8" />
+      <ellipse cx={20} cy={11} rx={3} ry={1.5} fill="#fff" opacity="0.35" />
+      <Windshield uid={uid} d="M17 24 L27 24 L25 36 L19 36 Z" />
+      <path d="M19 25 L23 25 L22 32 L20 32 Z" fill="#fff" opacity="0.5" />
+      <rect x={17} y={8} width={10} height={3.5} rx={1} fill="#fde68a" />
+      <rect x={18} y={8.4} width={3} height={1.2} rx={0.4} fill="#fff" opacity="0.65" />
+      <rect x={17} y={72} width={10} height={3.5} rx={1} fill="#ef4444" />
+      {/* Wheels with rim highlight */}
+      <ellipse cx={12} cy={44} rx={5} ry={12} fill="#0f172a" />
+      <ellipse cx={11} cy={44} rx={2} ry={8} fill="#334155" />
+      <ellipse cx={32} cy={44} rx={5} ry={12} fill="#0f172a" />
+      <ellipse cx={33} cy={44} rx={2} ry={8} fill="#334155" />
     </svg>
   )
 }

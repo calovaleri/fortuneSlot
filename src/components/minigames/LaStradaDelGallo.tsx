@@ -267,13 +267,45 @@ export function LaStradaDelGallo() {
             </button>
 
             <div className="cr-world" aria-label="Strada del Gallo">
-              {/* Aiuola */}
+              {/* Aiuola — erba con ciuffi SVG + cespugli volume */}
               <div className="cr-garden" aria-hidden>
-                {Array.from({ length: 16 }, (_, i) => (
-                  <span key={`g${i}`} className="cr-grass-tuft" style={{ top: `${4 + i * 6}%` }} />
+                <div className="cr-garden-light" />
+                {Array.from({ length: 18 }, (_, i) => (
+                  <span
+                    key={`g${i}`}
+                    className="cr-grass-tuft"
+                    style={{
+                      top: `${2 + i * 5.4}%`,
+                      left: `${8 + ((i * 17) % 55)}%`,
+                      transform: `scale(${0.85 + (i % 3) * 0.12})`,
+                    }}
+                  >
+                    <svg viewBox="0 0 40 28" width="100%" height="100%">
+                      <defs>
+                        <linearGradient id={`blade${i}`} x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#bbf7d0" />
+                          <stop offset="45%" stopColor="#4ade80" />
+                          <stop offset="100%" stopColor="#14532d" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M20 26 C18 14 12 4 8 2 C14 8 16 18 18 26 Z" fill={`url(#blade${i})`} />
+                      <path d="M20 26 C20 12 22 3 28 1 C24 8 22 16 21 26 Z" fill="#86efac" />
+                      <path d="M20 26 C22 16 28 6 34 3 C28 10 24 18 22 26 Z" fill={`url(#blade${i})`} />
+                      <path d="M20 26 C16 18 10 10 4 8 C10 12 14 20 17 26 Z" fill="#166534" opacity="0.85" />
+                      <path d="M20 26 C24 18 30 10 36 7 C30 12 26 20 23 26 Z" fill="#15803d" opacity="0.9" />
+                    </svg>
+                  </span>
                 ))}
                 {Array.from({ length: 10 }, (_, i) => (
-                  <span key={`b${i}`} className="cr-bush" style={{ top: `${8 + i * 9}%` }} />
+                  <span
+                    key={`b${i}`}
+                    className="cr-bush"
+                    style={{
+                      top: `${6 + i * 9}%`,
+                      left: `${4 + (i % 2) * 10}%`,
+                      width: `${70 + (i % 3) * 10}%`,
+                    }}
+                  />
                 ))}
               </div>
 
