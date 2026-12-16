@@ -145,14 +145,23 @@ export function LayeredMountains() {
         <path d="M580 285 C605 245 660 240 695 275 C700 305 665 330 620 332 C585 330 565 310 580 285 Z" fill="#1e293b" stroke="#64748b" strokeWidth="1.2" opacity="0.8" />
         <path d="M760 275 C800 220 880 215 920 270 C925 300 880 325 830 328 C780 330 745 305 760 275 Z" fill="#334155" stroke="#94a3b8" strokeWidth="1.5" opacity="0.85" />
         <path d="M940 300 C970 265 1020 260 1050 295 C1055 325 1015 350 970 348 C940 345 925 325 940 300 Z" fill="#1e293b" stroke="#64748b" strokeWidth="1.2" opacity="0.8" />
-        {/* Hatch sulle rocce */}
-        <g stroke="#cbd5e1" strokeWidth="1.8" fill="none" opacity="0.45" strokeLinecap="round">
-          <path d="M175 275 C205 250 230 248 255 265" />
-          <path d="M190 300 C225 275 255 272 285 290" />
-          <path d="M450 240 C495 210 545 208 580 240" />
-          <path d="M470 275 C520 245 565 242 605 270" />
-          <path d="M790 260 C835 230 885 228 920 255" />
-          <path d="M810 295 C860 265 910 262 955 290" />
+        {/* Hatch sulle rocce — tratti corti e densi */}
+        <g stroke="#e2e8f0" strokeWidth="2" fill="none" opacity="0.55" strokeLinecap="round">
+          <path d="M170 270 C190 255 210 252 230 262" />
+          <path d="M175 290 C198 272 220 270 245 285" />
+          <path d="M185 310 C210 292 235 290 260 305" />
+          <path d="M290 285 C315 268 340 266 360 282" />
+          <path d="M300 310 C328 290 355 288 380 305" />
+          <path d="M445 235 C480 212 520 210 555 235" />
+          <path d="M455 260 C495 235 535 232 575 258" />
+          <path d="M465 285 C510 258 550 255 590 280" />
+          <path d="M600 270 C630 250 660 248 685 268" />
+          <path d="M610 295 C645 272 675 270 700 292" />
+          <path d="M785 250 C825 225 870 222 910 248" />
+          <path d="M795 275 C840 248 885 245 925 272" />
+          <path d="M805 300 C850 272 895 270 940 298" />
+          <path d="M960 285 C990 268 1015 266 1040 285" />
+          <path d="M970 310 C1000 290 1025 288 1050 308" />
         </g>
         {/* Pini cresta */}
         <g fill="#14532d" opacity="0.75">

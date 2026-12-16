@@ -22,22 +22,22 @@ function SoftCloud({ className, gid, body, lobes, highlight, shade }: CloudSpec)
     <svg className={className} viewBox="0 0 260 110" preserveAspectRatio="xMidYMid meet" aria-hidden>
       <defs>
         <linearGradient id={gid} x1="0.2" y1="0" x2="0.5" y2="1">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.98" />
-          <stop offset="35%" stopColor="#ffffff" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="#e8eef5" stopOpacity="0.6" />
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="55%" stopColor="#f8fafc" />
+          <stop offset="100%" stopColor="#dbe4f0" />
         </linearGradient>
         <linearGradient id={`${gid}Hi`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.8" />
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </linearGradient>
         <linearGradient id={`${gid}Sh`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#94a3b8" stopOpacity="0" />
-          <stop offset="100%" stopColor="#64748b" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#64748b" stopOpacity="0.22" />
         </linearGradient>
       </defs>
-      <path d={body} fill={`url(#${gid})`} />
+      <path d={body} fill={`url(#${gid})`} opacity="0.92" />
       {lobes.map((d, i) => (
-        <path key={i} d={d} fill="#ffffff" opacity={0.72 - i * 0.1} />
+        <path key={i} d={d} fill="#ffffff" opacity={0.85 - i * 0.08} />
       ))}
       <path d={highlight} fill={`url(#${gid}Hi)`} />
       <path d={shade} fill={`url(#${gid}Sh)`} />
