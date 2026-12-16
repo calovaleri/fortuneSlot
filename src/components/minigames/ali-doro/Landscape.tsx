@@ -138,24 +138,21 @@ export function LayeredMountains() {
           d="M0 420 L0 300 C75 270 145 220 235 250 C320 195 410 175 500 230 C580 180 670 195 760 250 C850 205 940 230 1030 270 C1100 250 1155 260 1200 280 L1200 420 Z"
           fill="url(#aliMtnNear)"
         />
-        {/* Rocce grandi irregolari (non pattern a scaglie) */}
-        <path d="M160 290 C175 250 205 245 230 255 C245 270 240 295 220 310 C195 318 165 310 160 290 Z" fill="#1e293b" opacity="0.55" />
-        <path d="M250 305 C265 275 295 270 320 290 C330 310 315 330 290 335 C265 338 245 325 250 305 Z" fill="#0f172a" opacity="0.5" />
-        <path d="M430 265 C460 215 520 210 555 250 C560 275 535 295 500 300 C465 302 430 290 430 265 Z" fill="#1e293b" opacity="0.55" />
-        <path d="M560 290 C580 255 620 250 650 275 C655 300 630 320 595 322 C570 320 550 310 560 290 Z" fill="#0f172a" opacity="0.48" />
-        <path d="M770 285 C800 235 860 230 895 270 C900 295 870 315 835 318 C795 320 760 310 770 285 Z" fill="#1e293b" opacity="0.52" />
-        <path d="M920 305 C945 275 985 270 1010 295 C1015 320 985 340 950 338 C925 335 910 325 920 305 Z" fill="#0f172a" opacity="0.48" />
-        {/* Facce illuminate / ombra lungo le creste */}
-        <path d="M200 255 C230 220 280 225 310 265 L280 275 C250 245 220 248 200 255 Z" fill="#64748b" opacity="0.28" />
-        <path d="M480 210 C520 175 575 180 610 235 L575 245 C545 205 505 200 480 210 Z" fill="#64748b" opacity="0.25" />
-        <path d="M810 235 C850 200 905 205 940 260 L905 268 C875 230 835 225 810 235 Z" fill="#64748b" opacity="0.25" />
-        <g stroke="#94a3b8" strokeWidth="1.6" fill="none" opacity="0.38" strokeLinecap="round">
-          <path d="M175 285 C200 260 225 255 250 270" />
-          <path d="M195 310 C230 280 265 275 295 295" />
-          <path d="M455 255 C495 225 535 220 575 245" />
-          <path d="M485 290 C530 255 575 250 620 275" />
-          <path d="M795 275 C840 245 880 240 920 265" />
-          <path d="M825 310 C870 275 915 270 960 295" />
+        {/* Rocce grandi con bordo chiaro (leggibili a distanza) */}
+        <path d="M155 285 C175 240 220 235 255 260 C270 285 255 315 220 325 C180 330 150 310 155 285 Z" fill="#334155" stroke="#94a3b8" strokeWidth="1.4" opacity="0.85" />
+        <path d="M270 300 C290 265 335 260 365 290 C375 315 350 340 315 345 C280 348 260 325 270 300 Z" fill="#1e293b" stroke="#64748b" strokeWidth="1.2" opacity="0.8" />
+        <path d="M420 255 C460 200 540 195 585 250 C590 280 555 305 510 310 C455 312 415 285 420 255 Z" fill="#334155" stroke="#94a3b8" strokeWidth="1.5" opacity="0.85" />
+        <path d="M580 285 C605 245 660 240 695 275 C700 305 665 330 620 332 C585 330 565 310 580 285 Z" fill="#1e293b" stroke="#64748b" strokeWidth="1.2" opacity="0.8" />
+        <path d="M760 275 C800 220 880 215 920 270 C925 300 880 325 830 328 C780 330 745 305 760 275 Z" fill="#334155" stroke="#94a3b8" strokeWidth="1.5" opacity="0.85" />
+        <path d="M940 300 C970 265 1020 260 1050 295 C1055 325 1015 350 970 348 C940 345 925 325 940 300 Z" fill="#1e293b" stroke="#64748b" strokeWidth="1.2" opacity="0.8" />
+        {/* Hatch sulle rocce */}
+        <g stroke="#cbd5e1" strokeWidth="1.8" fill="none" opacity="0.45" strokeLinecap="round">
+          <path d="M175 275 C205 250 230 248 255 265" />
+          <path d="M190 300 C225 275 255 272 285 290" />
+          <path d="M450 240 C495 210 545 208 580 240" />
+          <path d="M470 275 C520 245 565 242 605 270" />
+          <path d="M790 260 C835 230 885 228 920 255" />
+          <path d="M810 295 C860 265 910 262 955 290" />
         </g>
         {/* Pini cresta */}
         <g fill="#14532d" opacity="0.75">

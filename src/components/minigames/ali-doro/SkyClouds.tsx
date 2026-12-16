@@ -1,4 +1,4 @@
-/** Cielo + nuvole multi-lobo Bezier con highlight/ombra (non ovali flat). */
+/** Cielo + nuvole multi-lobo Bezier (masse bianche, non swoosh). */
 
 export function SkyGradient() {
   return (
@@ -15,36 +15,32 @@ type CloudSpec = {
   lobes: string[]
   highlight: string
   shade: string
-  wisps: string[]
 }
 
-function SoftCloud({ className, gid, body, lobes, highlight, shade, wisps }: CloudSpec) {
+function SoftCloud({ className, gid, body, lobes, highlight, shade }: CloudSpec) {
   return (
     <svg className={className} viewBox="0 0 260 110" preserveAspectRatio="xMidYMid meet" aria-hidden>
       <defs>
         <linearGradient id={gid} x1="0.2" y1="0" x2="0.5" y2="1">
           <stop offset="0%" stopColor="#ffffff" stopOpacity="0.98" />
-          <stop offset="35%" stopColor="#ffffff" stopOpacity="0.88" />
-          <stop offset="100%" stopColor="#e2e8f0" stopOpacity="0.55" />
+          <stop offset="35%" stopColor="#ffffff" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#e8eef5" stopOpacity="0.6" />
         </linearGradient>
         <linearGradient id={`${gid}Hi`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.75" />
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.8" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </linearGradient>
         <linearGradient id={`${gid}Sh`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#64748b" stopOpacity="0" />
-          <stop offset="100%" stopColor="#334155" stopOpacity="0.38" />
+          <stop offset="0%" stopColor="#94a3b8" stopOpacity="0" />
+          <stop offset="100%" stopColor="#64748b" stopOpacity="0.28" />
         </linearGradient>
       </defs>
       <path d={body} fill={`url(#${gid})`} />
       {lobes.map((d, i) => (
-        <path key={i} d={d} fill="#ffffff" opacity={0.55 - i * 0.08} />
+        <path key={i} d={d} fill="#ffffff" opacity={0.72 - i * 0.1} />
       ))}
       <path d={highlight} fill={`url(#${gid}Hi)`} />
       <path d={shade} fill={`url(#${gid}Sh)`} />
-      {wisps.map((d, i) => (
-        <path key={`w${i}`} d={d} fill="none" stroke="#ffffff" strokeWidth="1.2" opacity="0.18" strokeLinecap="round" />
-      ))}
     </svg>
   )
 }
@@ -60,7 +56,6 @@ const CLOUDS: CloudSpec[] = [
     ],
     highlight: 'M48 38 C78 22 120 20 158 36 C120 26 82 28 48 38 Z',
     shade: 'M40 74 C80 88 130 90 180 76 C130 88 85 88 40 74 Z',
-    wisps: ['M55 48 C70 42 90 44 105 50', 'M125 46 C145 40 165 44 180 52'],
   },
   {
     className: 'ali-cloud c2',
@@ -69,7 +64,6 @@ const CLOUDS: CloudSpec[] = [
     lobes: ['M88 36 C100 22 124 22 136 38 C120 30 102 30 88 36 Z'],
     highlight: 'M55 36 C85 20 125 20 155 36 C120 26 85 28 55 36 Z',
     shade: 'M48 70 C90 82 140 82 185 70 C140 80 95 80 48 70 Z',
-    wisps: ['M60 46 C80 40 100 42 118 48'],
   },
   {
     className: 'ali-cloud c3',
@@ -81,7 +75,6 @@ const CLOUDS: CloudSpec[] = [
     ],
     highlight: 'M42 38 C72 22 112 20 148 36 C110 26 75 28 42 38 Z',
     shade: 'M34 72 C78 86 130 86 178 72 C130 84 82 84 34 72 Z',
-    wisps: ['M50 48 C70 42 95 44 115 52', 'M130 50 C150 44 170 48 185 56'],
   },
   {
     className: 'ali-cloud c4',
@@ -90,7 +83,6 @@ const CLOUDS: CloudSpec[] = [
     lobes: ['M95 32 C110 16 140 16 152 36 C135 26 112 26 95 32 Z'],
     highlight: 'M40 34 C80 16 130 14 170 34 C125 22 85 24 40 34 Z',
     shade: 'M30 68 C80 84 140 84 195 68 C140 80 85 80 30 68 Z',
-    wisps: ['M55 44 C85 36 115 38 140 48'],
   },
   {
     className: 'ali-cloud c5',
@@ -99,7 +91,6 @@ const CLOUDS: CloudSpec[] = [
     lobes: ['M85 34 C98 20 122 22 132 38 C116 30 98 30 85 34 Z'],
     highlight: 'M48 36 C78 22 115 22 145 36 C110 28 80 28 48 36 Z',
     shade: 'M38 70 C78 82 125 82 170 70 C125 80 82 80 38 70 Z',
-    wisps: ['M58 48 C78 42 100 44 118 52'],
   },
   {
     className: 'ali-cloud c6',
@@ -111,7 +102,6 @@ const CLOUDS: CloudSpec[] = [
     ],
     highlight: 'M44 34 C74 18 115 16 150 34 C112 24 78 26 44 34 Z',
     shade: 'M32 66 C74 80 125 80 172 66 C125 78 80 78 32 66 Z',
-    wisps: ['M52 46 C72 40 95 42 112 50', 'M125 48 C145 42 165 46 180 54'],
   },
 ]
 
