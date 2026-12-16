@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { getMiniGame, MINI_MAX_BET, MINI_MIN_BET } from '../../data/minigames'
 import { formatEuro } from '../../game/money'
@@ -107,6 +107,7 @@ export function Blackjack() {
   const [msgKind, setMsgKind] = useState<'neutral' | 'win' | 'lose'>('neutral')
   const [dealTick, setDealTick] = useState(0)
   const [insuranceOffered, setInsuranceOffered] = useState(false)
+  const settlingRef = useRef(false)
 
   const busy = phase === 'dealing' || phase === 'dealer' || phase === 'settle'
   const roundLive = phase !== 'idle' && phase !== 'done'
@@ -131,6 +132,7 @@ export function Blackjack() {
   async function deal() {
     if (phase !== 'idle' && phase !== 'done') return
     if (phase === 'done') {
+      settlingRef.current = false
       setDealer([])
       setHands([])
       setActiveHand(0)
@@ -285,10 +287,6 @@ export function Blackjack() {
     setMessage('Il tuo turno — Hit / Stand')
   }
 
-  function updateHand(index: number, patch: Partial<PlayerHand>) {
-    setHands((list) => list.map((h, i) => (i === index ? { ...h, ...patch } : h)))
-  }
-
   async function hit() {
     if (phase !== 'player' || !current || current.status !== 'open') return
     miniClick()
@@ -299,13 +297,16 @@ export function Blackjack() {
     const nextCards = [...current.cards, d.card]
     const total = handValue(nextCards).total
     if (total > 21) {
-      updateHand(activeHand, { cards: nextCards, status: 'bust' })
+      const nextHands = hands.map((h, i) =>
+        i === activeHand ? { ...h, cards: nextCards, status: 'bust' as const } : h,
+      )
+      setHands(nextHands)
       setMessage(`Bust · ${total}`)
       setMsgKind('lose')
-      await advanceAfterHand()
+      await advanceFromHands(nextHands, activeHand)
       return
     }
-    updateHand(activeHand, { cards: nextCards })
+    setHands((list) => list.map((h, i) => (i === activeHand ? { ...h, cards: nextCards } : h)))
     setMessage(`Totale ${total}`)
     setMsgKind('neutral')
   }
@@ -313,8 +314,9 @@ export function Blackjack() {
   async function stand() {
     if (phase !== 'player' || !current || current.status !== 'open') return
     miniClick()
-    updateHand(activeHand, { status: 'stood' })
-    await advanceAfterHand()
+    const nextHands = hands.map((h, i) => (i === activeHand ? { ...h, status: 'stood' as const } : h))
+    setHands(nextHands)
+    await advanceFromHands(nextHands, activeHand)
   }
 
   async function doubleDown() {
@@ -332,14 +334,20 @@ export function Blackjack() {
     setShoe(s)
     const nextCards = [...current.cards, d.card]
     const total = handValue(nextCards).total
-    updateHand(activeHand, {
-      cards: nextCards,
-      bet: current.bet * 2,
-      status: total > 21 ? 'bust' : 'doubled',
-    })
+    const nextHands = hands.map((h, i) =>
+      i === activeHand
+        ? {
+            ...h,
+            cards: nextCards,
+            bet: current.bet * 2,
+            status: (total > 21 ? 'bust' : 'doubled') as PlayerHand['status'],
+          }
+        : h,
+    )
+    setHands(nextHands)
     setMessage(total > 21 ? `Double bust · ${total}` : `Double · ${total}`)
     setMsgKind(total > 21 ? 'lose' : 'neutral')
-    await advanceAfterHand()
+    await advanceFromHands(nextHands, activeHand)
   }
 
   async function split() {
@@ -385,27 +393,21 @@ export function Blackjack() {
     setMessage('Split — gioca la prima mano')
   }
 
-  async function advanceAfterHand() {
+  async function advanceFromHands(list: PlayerHand[], fromIndex: number) {
     await wait(animations ? 280 : 40)
-    setHands((list) => {
-      const nextOpen = list.findIndex((h, i) => i > activeHand && h.status === 'open')
-      if (nextOpen >= 0) {
-        queueMicrotask(() => {
-          setActiveHand(nextOpen)
-          setPhase('player')
-          setMessage('Mano successiva')
-        })
-        return list
-      }
-      const snapshot = list.map((h) => ({ ...h, cards: h.cards.slice() }))
-      queueMicrotask(() => {
-        void playDealerAndSettle(snapshot)
-      })
-      return list
-    })
+    const nextOpen = list.findIndex((h, i) => i > fromIndex && h.status === 'open')
+    if (nextOpen >= 0) {
+      setActiveHand(nextOpen)
+      setPhase('player')
+      setMessage('Mano successiva')
+      return
+    }
+    await playDealerAndSettle(list.map((h) => ({ ...h, cards: h.cards.slice() })))
   }
 
   async function playDealerAndSettle(playerHands: PlayerHand[]) {
+    if (settlingRef.current) return
+    settlingRef.current = true
     setPhase('dealer')
     setHoleHidden(false)
     setMessage('Il banco gioca…')
@@ -432,7 +434,7 @@ export function Blackjack() {
     const labels: string[] = []
     for (const h of playerHands) {
       const { net, label } = settleMainHand(h.cards, dCards, h.bet, { fromSplit: h.fromSplit })
-      // settleMainHand returns net profit (not including stake). Wins credit stake+profit; push returns stake; loss keeps nothing.
+      // net = profit. Win: credit stake+profit. Push: return stake. Loss: nothing.
       if (net > 0) {
         creditWin(h.bet + net)
         netTotal += net
@@ -457,6 +459,7 @@ export function Blackjack() {
     }
     setMessage(labels.join(' · '))
     setPhase('done')
+    settlingRef.current = false
   }
 
   // Keyboard shortcuts

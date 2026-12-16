@@ -143,6 +143,7 @@
   border-radius: 0.65rem;
   padding: 0.15rem 0.55rem;
   min-height: 48px;
+  box-sizing: border-box;
 }
 
 .bj-euro {
@@ -447,14 +448,14 @@
 .bj-bets-strip {
   position: absolute;
   left: 50%;
-  top: 42%;
+  top: 48%;
   transform: translate(-50%, -50%);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.45rem 0.65rem;
   width: min(92%, 560px);
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
 }
 
@@ -707,9 +708,18 @@
     height: 70px;
   }
 
+  .bj-hand.dealer {
+    top: 4%;
+  }
+
+  .bj-hand.player {
+    bottom: 4%;
+  }
+
   .bj-bets-strip {
-    top: 40%;
+    top: 52%;
     gap: 0.3rem;
+    z-index: 2;
   }
 
   .bj-bet-chip {
