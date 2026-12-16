@@ -1447,6 +1447,11 @@
   min-height: 48px;
 }
 
+.ali-bet-row input,
+.ali-clear {
+  min-height: 44px;
+}
+
 .ali-euro {
   color: var(--ali-gold);
   font-weight: 700;

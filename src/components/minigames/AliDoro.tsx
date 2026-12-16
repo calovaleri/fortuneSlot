@@ -34,10 +34,11 @@ function chipClass(m: number) {
   return 'cold'
 }
 
-/** Curva chart: tempo → x%, log(mult) → y% (0 in basso). */
+/** Curva Aviator: x lineare nel tempo, y convessa sul moltiplicatore. */
 function chartPoint(tSec: number, mult: number): Pt {
-  const x = Math.min(94, 4 + tSec * 4.2)
-  const y = Math.max(6, 90 - Math.log10(Math.max(1, mult)) * 72)
+  const x = Math.min(94, 3 + tSec * 3.8)
+  const rise = Math.pow(Math.max(1, mult), 0.62) - 1
+  const y = Math.max(5, 91 - Math.min(84, rise * 26))
   return { x, y }
 }
 
