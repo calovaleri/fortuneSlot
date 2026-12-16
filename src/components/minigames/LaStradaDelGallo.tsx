@@ -55,11 +55,15 @@ function DustBurst({ style }: { style: CSSProperties }) {
   )
 }
 
-function FeatherBurst() {
+function FeatherBurst({ xPercent }: { xPercent: number }) {
   return (
     <div className="cr-feathers" aria-hidden>
       {Array.from({ length: 14 }, (_, i) => (
-        <span key={i} className="cr-feather" style={{ ['--i' as string]: i }} />
+        <span
+          key={i}
+          className="cr-feather"
+          style={{ left: `${xPercent}%`, ['--i' as string]: i }}
+        />
       ))}
     </div>
   )
@@ -475,7 +479,7 @@ export function LaStradaDelGallo() {
                   animate={{ top: '135%' }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 1.35, ease: 'linear' }}
-                  style={{ left: `${hitCar.x}%` }}
+                  style={{ left: `${hitCar.x}%`, x: '-50%', scale: 1.55 }}
                 >
                   <span className="cr-vehicle-trail" aria-hidden />
                   <Vehicle color={hitCar.color} kind={hitCar.kind} />
@@ -483,65 +487,70 @@ export function LaStradaDelGallo() {
               ) : null}
             </AnimatePresence>
 
-            {/* Gallina */}
+            {/* Gallina: outer = posizione centrata; inner = hop/squash */}
             <motion.div
               className={`cr-chicken ${bust ? 'hit' : ''} ${celebrate ? 'win' : ''} ${
                 passing && !bust ? 'is-jumping' : ''
               }`}
+              style={{
+                top: `${CHICKEN_Y}%`,
+                x: '-50%',
+                y: '-50%',
+                zIndex: hitCar && bust ? 4 : 5,
+              }}
               animate={
-                bust
-                  ? {
-                      left: `${chickenX}%`,
-                      top: `${CHICKEN_Y}%`,
-                      rotate: [0, -12, 18, 8],
-                      scaleY: [1, 0.35, 0.22],
-                      scaleX: [1, 1.45, 1.7],
-                      y: 12,
-                      opacity: 1,
-                    }
-                  : passing
-                    ? {
-                        left: [`${jumpFromX}%`, `${jumpToX}%`],
-                        top: `${CHICKEN_Y}%`,
-                        y: [0, -42, 0],
-                        scaleY: [1, 0.86, 1.14, 0.9, 1],
-                        scaleX: [1, 1.1, 0.88, 1.08, 1],
-                        rotate: 0,
-                        opacity: 1,
-                      }
-                    : {
-                        left: `${chickenX}%`,
-                        top: `${CHICKEN_Y}%`,
-                        y: 0,
-                        scaleY: 1,
-                        scaleX: 1,
-                        rotate: 0,
-                        opacity: 1,
-                      }
+                passing && !bust
+                  ? { left: [`${jumpFromX}%`, `${jumpToX}%`] }
+                  : { left: `${chickenX}%` }
               }
               transition={
-                bust
-                  ? { duration: 0.35, ease: 'easeOut' }
-                  : passing
-                    ? {
-                        left: { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
-                        y: { duration: 0.48, times: [0, 0.45, 1], ease: 'easeOut' },
-                        scaleY: { duration: 0.48, times: [0, 0.2, 0.45, 0.78, 1] },
-                        scaleX: { duration: 0.48, times: [0, 0.2, 0.45, 0.78, 1] },
-                      }
-                    : { type: 'spring', stiffness: 170, damping: 15 }
+                passing && !bust
+                  ? { left: { duration: 0.48, ease: [0.22, 1, 0.36, 1] } }
+                  : { type: 'spring', stiffness: 170, damping: 15 }
               }
-              style={{ zIndex: hitCar && bust ? 4 : 5 }}
             >
-              <div className={!passing && !bust ? 'cr-chicken-bob' : undefined}>
-                <Chicken hit={bust} win={celebrate} size={110} />
-              </div>
-              {dust && !bust ? (
-                <DustBurst style={{ left: '50%', bottom: '-6%', transform: 'translateX(-50%)' }} />
-              ) : null}
+              <motion.div
+                className="cr-chicken-motion"
+                animate={
+                  bust
+                    ? {
+                        rotate: [0, -12, 18, 8],
+                        scaleY: [1, 0.35, 0.22],
+                        scaleX: [1, 1.45, 1.7],
+                        y: 14,
+                      }
+                    : passing
+                      ? {
+                          y: [0, -42, 0],
+                          scaleY: [1, 0.86, 1.14, 0.9, 1],
+                          scaleX: [1, 1.1, 0.88, 1.08, 1],
+                          rotate: 0,
+                        }
+                      : { y: 0, scaleY: 1, scaleX: 1, rotate: 0 }
+                }
+                transition={
+                  bust
+                    ? { duration: 0.35, ease: 'easeOut' }
+                    : passing
+                      ? {
+                          y: { duration: 0.48, times: [0, 0.45, 1], ease: 'easeOut' },
+                          scaleY: { duration: 0.48, times: [0, 0.2, 0.45, 0.78, 1] },
+                          scaleX: { duration: 0.48, times: [0, 0.2, 0.45, 0.78, 1] },
+                        }
+                      : { type: 'spring', stiffness: 170, damping: 15 }
+                }
+              >
+                <div className={!passing && !bust ? 'cr-chicken-bob' : undefined}>
+                  <Chicken hit={bust} win={celebrate} size={110} />
+                </div>
+                {dust && !bust ? (
+                  <DustBurst style={{ left: '50%', bottom: '-6%', transform: 'translateX(-50%)' }} />
+                ) : null}
+              </motion.div>
             </motion.div>
 
-            {feathers ? <FeatherBurst /> : null}
+            {flash ? <div className="cr-flash-veil" aria-hidden /> : null}
+            {feathers ? <FeatherBurst xPercent={impactX ?? chickenX} /> : null}
 
             <div className="cr-mult-hud">
               <strong>×{(gameOver || bust ? hitMult : mult).toFixed(2)}</strong>

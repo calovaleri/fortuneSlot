@@ -75,6 +75,31 @@
   animation: cr-shake 0.5s ease;
 }
 
+.cr-play .cr-stage.is-flash.is-shake {
+  animation: cr-flash 0.45s ease, cr-shake 0.5s ease;
+}
+
+.cr-flash-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  background: rgba(239, 68, 68, 0.35);
+  animation: cr-veil 0.45s ease forwards;
+}
+
+@keyframes cr-veil {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 @keyframes cr-flash {
   0%,
   100% {
@@ -459,7 +484,6 @@
 .cr-hit-vehicle {
   position: absolute;
   z-index: 7;
-  transform: translateX(-50%) scale(1.55);
   transform-origin: center center;
   pointer-events: none;
   filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55));
@@ -496,14 +520,18 @@
   z-index: 1;
 }
 
-/* Gallina */
+/* Gallina — il centraggio (x/y -50%) è su Framer, non su CSS transform */
 .cr-play .cr-chicken {
   position: absolute;
   z-index: 5;
-  transform: translate(-50%, -50%);
   margin: 0;
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
   pointer-events: none;
+  will-change: transform, left;
+}
+
+.cr-chicken-motion {
+  display: block;
 }
 
 .cr-chicken-bob {
@@ -615,10 +643,9 @@
 
 .cr-feather {
   position: absolute;
-  left: 50%;
   top: 55%;
-  width: 10px;
-  height: 16px;
+  width: 12px;
+  height: 18px;
   border-radius: 50% 50% 40% 40%;
   background: linear-gradient(180deg, #fff, #e2e8f0 60%, #94a3b8);
   box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
@@ -652,11 +679,11 @@
 .cr-gameover {
   position: absolute;
   left: 50%;
-  top: 48%;
+  top: 42%;
   z-index: 9;
   transform: translate(-50%, -50%);
   text-align: center;
-  padding: 1rem 1.4rem;
+  padding: 0.85rem 1.1rem;
   border-radius: 1rem;
   border: 2px solid rgba(252, 165, 165, 0.65);
   background:
@@ -665,7 +692,9 @@
     0 0 0 1px rgba(255, 255, 255, 0.12) inset,
     0 12px 36px rgba(0, 0, 0, 0.55);
   pointer-events: none;
-  min-width: min(86%, 280px);
+  width: min(86%, 280px);
+  max-width: calc(100% - 1.25rem);
+  box-sizing: border-box;
 }
 
 .cr-gameover-title {
@@ -1004,10 +1033,6 @@
   .cr-play .cr-vehicle-svg {
     width: 52px !important;
     height: auto !important;
-  }
-
-  .cr-hit-vehicle {
-    transform: translateX(-50%) scale(1.7);
   }
 
   .cr-hit-vehicle .cr-vehicle-svg {
