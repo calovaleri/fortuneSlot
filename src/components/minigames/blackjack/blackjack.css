@@ -798,11 +798,14 @@
 .bj-back-word {
   position: relative;
   z-index: 1;
-  font-size: 0.42rem;
-  letter-spacing: 0.14em;
+  font-size: 0.38rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgba(253, 230, 138, 0.75);
   font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  max-width: 90%;
 }
 
 .bj-back-suits {
