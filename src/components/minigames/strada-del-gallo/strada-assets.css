@@ -407,8 +407,8 @@
 .cr-dust {
   position: absolute;
   z-index: 6;
-  width: 72px;
-  height: 36px;
+  width: 90px;
+  height: 40px;
   pointer-events: none;
 }
 
@@ -416,14 +416,14 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 10px;
-  height: 10px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: radial-gradient(circle, #f5f5f4, #a8a29e 70%);
+  background: radial-gradient(circle, #fafaf9, #d6d3d1 55%, #a8a29e);
   opacity: 0;
-  animation: cr-dust 0.55s ease-out forwards;
-  animation-delay: calc(var(--i) * 0.03s);
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
+  animation: cr-dust 0.6s ease-out forwards;
+  animation-delay: calc(var(--i) * 0.025s);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
 }
 
 @keyframes cr-dust {
@@ -772,7 +772,7 @@
   }
 
   .cr-play .cr-chicken-svg {
-    width: 92px !important;
+    width: 98px !important;
     max-width: none !important;
     height: auto !important;
   }

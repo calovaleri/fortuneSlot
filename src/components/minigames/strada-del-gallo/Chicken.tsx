@@ -8,14 +8,14 @@ type ChickenProps = {
   size?: number
 }
 
-export function Chicken({ hit, win, size = 102 }: ChickenProps) {
+export function Chicken({ hit, win, size = 110 }: ChickenProps) {
   const uid = useId().replace(/:/g, '')
   return (
     <svg
       className={`cr-chicken-svg ${hit ? 'is-hit' : ''} ${win ? 'is-win' : ''}`}
-      viewBox="0 0 120 132"
+      viewBox="8 4 104 124"
       width={size}
-      height={size * 1.1}
+      height={size * 1.12}
       aria-hidden
     >
       <defs>

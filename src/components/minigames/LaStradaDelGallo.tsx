@@ -389,19 +389,10 @@ export function LaStradaDelGallo() {
               }
             >
               <div className={!passing && !bust ? 'cr-chicken-bob' : undefined}>
-                <Chicken hit={bust} win={celebrate} size={104} />
+                <Chicken hit={bust} win={celebrate} size={110} />
               </div>
+              {dust ? <DustBurst style={{ left: '50%', bottom: '-6%', transform: 'translateX(-50%)' }} /> : null}
             </motion.div>
-
-            {dust ? (
-              <DustBurst
-                style={{
-                  left: `${nextChickenX}%`,
-                  top: '72%',
-                  transform: 'translateX(-50%)',
-                }}
-              />
-            ) : null}
 
             <div className="cr-mult-hud">
               <strong>×{mult.toFixed(2)}</strong>
