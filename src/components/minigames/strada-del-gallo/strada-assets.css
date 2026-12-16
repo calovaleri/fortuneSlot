@@ -1,0 +1,659 @@
+/* La Strada del Gallo — Chicken Road top-down UI
+   Override legacy .cr-* in minigames.css via .cr-play specificity */
+
+.cr-play {
+  max-width: min(1100px, 100%);
+  margin: 0 auto;
+  padding-bottom: 0.5rem;
+}
+
+.cr-play .cr-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.cr-top-balance {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.cr-top-balance span {
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted, #94a3b8);
+}
+
+.cr-top-balance strong {
+  font-family: var(--font-display, Georgia, serif);
+  color: #f6df9a;
+  font-size: 1.05rem;
+}
+
+/* Layout: stage sopra, pannello sotto (desktop + mobile) — batte legacy grid */
+.cr-play .cr-layout {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: none !important;
+  grid-template-areas: none !important;
+  gap: 0.75rem;
+}
+
+.cr-play .cr-stage-wrap {
+  width: 100%;
+  min-height: 45vh;
+}
+
+.cr-play .cr-stage {
+  position: relative;
+  width: 100%;
+  min-height: clamp(320px, 52vh, 560px);
+  height: clamp(320px, 52vh, 560px);
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  background: #0b1020;
+  touch-action: pan-y;
+}
+
+.cr-play .cr-stage.is-flash {
+  animation: cr-flash 0.45s ease;
+}
+
+.cr-play .cr-stage.is-shake {
+  animation: cr-shake 0.5s ease;
+}
+
+@keyframes cr-flash {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+  40% {
+    box-shadow: inset 0 0 0 4px rgba(239, 68, 68, 0.85);
+    background-color: #3b0a12;
+  }
+}
+
+@keyframes cr-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-6px, 2px);
+  }
+  40% {
+    transform: translate(7px, -3px);
+  }
+  60% {
+    transform: translate(-4px, 3px);
+  }
+  80% {
+    transform: translate(5px, -2px);
+  }
+}
+
+.cr-ui-chip {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 6;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 0.65rem;
+  background: linear-gradient(180deg, #7c3aed, #5b21b6);
+  color: #fff;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+/* Mondo: aiuola | marciapiede | strada */
+.cr-world {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 8% 10% 1fr;
+}
+
+.cr-garden {
+  position: relative;
+  background: linear-gradient(90deg, #14532d, #166534 60%, #15803d);
+  overflow: hidden;
+}
+
+.cr-bush {
+  position: absolute;
+  left: 15%;
+  width: 70%;
+  height: 5.5%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #4ade80, #166534 70%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+.cr-sidewalk {
+  display: grid;
+  grid-template-rows: repeat(12, 1fr);
+  gap: 2px;
+  padding: 2px;
+  background: #64748b;
+  border-right: 3px solid #94a3b8;
+}
+
+.cr-slab {
+  background: linear-gradient(145deg, #cbd5e1, #94a3b8 55%, #78716c);
+  border-radius: 2px;
+}
+
+.cr-road {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1e1b4b 0%, #312e81 35%, #1e293b 100%);
+}
+
+.cr-lanes-track {
+  display: flex;
+  height: 100%;
+  width: calc(100% * 10 / 6);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.cr-play .cr-lane {
+  position: relative;
+  height: 100%;
+  border-right: 2px dashed rgba(255, 255, 255, 0.35);
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 28px,
+      rgba(255, 255, 255, 0.04) 28px 30px
+    ),
+    linear-gradient(90deg, #1e293b, #0f172a 50%, #1e293b);
+}
+
+.cr-lane:last-child {
+  border-right: none;
+}
+
+.cr-lane.done {
+  filter: brightness(0.72);
+}
+
+.cr-lane-paint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 46%, rgba(255, 255, 255, 0.12) 50%, transparent 54%);
+  pointer-events: none;
+}
+
+/* Tombini */
+.cr-manhole {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: clamp(52px, 70%, 78px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+.cr-manhole.current {
+  animation: cr-manhole-pulse 1.4s ease-in-out infinite;
+  filter: drop-shadow(0 0 12px rgba(212, 175, 55, 0.75));
+}
+
+.cr-manhole.done {
+  opacity: 0.55;
+}
+
+@keyframes cr-manhole-pulse {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+.cr-manhole-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: clamp(0.7rem, 2.2vw, 0.95rem);
+  color: #f8fafc;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+
+.cr-manhole.current .cr-manhole-label {
+  color: #fde68a;
+}
+
+/* Veicoli top-down */
+.cr-play .cr-vehicle {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.cr-vehicle.is-threat {
+  z-index: 4;
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.55));
+}
+
+.cr-vehicle-svg {
+  display: block;
+}
+
+/* Gallina */
+.cr-play .cr-chicken {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+
+.cr-chicken-bob {
+  animation: cr-bob 2.2s ease-in-out infinite;
+}
+
+@keyframes cr-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.cr-chicken-svg.is-hit {
+  filter: saturate(0.4) brightness(0.7);
+}
+
+.cr-chicken-svg.is-win {
+  filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.9));
+}
+
+.cr-dust {
+  position: absolute;
+  z-index: 4;
+  width: 40px;
+  height: 20px;
+  pointer-events: none;
+}
+
+.cr-dust span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d6d3d1;
+  opacity: 0;
+  animation: cr-dust 0.5s ease-out forwards;
+  animation-delay: calc(var(--i) * 0.03s);
+}
+
+@keyframes cr-dust {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + (var(--i) - 3.5) * 10px), calc(-50% - 18px)) scale(1.2);
+  }
+}
+
+.cr-mult-hud {
+  position: absolute;
+  left: 50%;
+  top: 0.75rem;
+  transform: translateX(-50%);
+  z-index: 6;
+  text-align: center;
+  pointer-events: none;
+}
+
+.cr-mult-hud strong {
+  display: block;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  color: #fde68a;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+}
+
+.cr-mult-hud span {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(248, 250, 252, 0.75);
+}
+
+.cr-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.cr-sparks span {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fde68a;
+  animation: cr-spark 1.2s ease-out forwards;
+  animation-delay: calc(var(--i) * 0.04s);
+}
+
+@keyframes cr-spark {
+  to {
+    opacity: 0;
+    transform: translate(calc((var(--i) - 10) * 12px), calc(-30px - var(--i) * 4px));
+  }
+}
+
+/* Pannello controlli */
+.cr-play .cr-panel {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 0.9rem 1rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(124, 58, 237, 0.12), transparent 55%),
+    rgba(10, 12, 20, 0.96);
+}
+
+.cr-play .cr-stage-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.cr-tabs {
+  display: flex;
+  gap: 1.25rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cr-tabs button {
+  appearance: none;
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.55rem 0.15rem 0.65rem;
+  min-height: 44px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+
+.cr-tabs button.active {
+  color: #fde68a;
+  border-bottom-color: #d4af37;
+}
+
+.cr-demo-banner {
+  margin: 0 0 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.55rem;
+  font-size: 0.78rem;
+  color: #f5e6b8;
+  background: linear-gradient(90deg, rgba(124, 58, 237, 0.35), rgba(212, 175, 55, 0.25));
+  border: 1px solid rgba(212, 175, 55, 0.35);
+}
+
+.cr-controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+@media (min-width: 720px) {
+  .cr-controls {
+    grid-template-columns: 1.1fr 1.2fr auto;
+    align-items: end;
+  }
+}
+
+.cr-play .cr-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.cr-play .cr-bet-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.65rem;
+  padding: 0.15rem 0.55rem;
+  min-height: 48px;
+}
+
+.cr-euro {
+  color: #d4af37;
+  font-weight: 700;
+}
+
+.cr-play .cr-bet-row input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: #f8fafc;
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding: 0.55rem 0.25rem;
+  outline: none;
+}
+
+.cr-play .cr-quick {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+
+.cr-play .cr-quick button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.cr-play .cr-quick button:hover:not(:disabled) {
+  border-color: rgba(212, 175, 55, 0.55);
+  color: #fde68a;
+}
+
+.cr-play .cr-diff {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.35rem;
+}
+
+.cr-play .cr-diff button {
+  min-height: 44px;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.3);
+  color: #cbd5e1;
+  font-size: clamp(0.58rem, 1.5vw, 0.72rem);
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0.35rem 0.15rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cr-play .cr-diff button.active {
+  border-color: #d4af37;
+  background: linear-gradient(180deg, rgba(124, 58, 237, 0.55), rgba(88, 28, 135, 0.7));
+  color: #fde68a;
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.35);
+}
+
+.cr-play .cr-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: min(100%, 220px);
+}
+
+.cr-play .cr-btn {
+  min-height: 48px;
+  border: none;
+  border-radius: 0.75rem;
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  padding: 0.75rem 1rem;
+}
+
+.cr-play .cr-btn.primary {
+  background: linear-gradient(180deg, #f5d76e, #d4af37 55%, #b8860b) !important;
+  color: #1a1208 !important;
+  box-shadow: 0 6px 18px rgba(212, 175, 55, 0.35);
+}
+
+.cr-play .cr-btn.primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.cr-play .cr-btn.cashout {
+  background: linear-gradient(180deg, #4ade80, #16a34a) !important;
+  color: #052e16 !important;
+  animation: none !important;
+  transform: none !important;
+}
+
+.cr-play .cr-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cr-play .cr-side-tools {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.cr-play .cr-history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cr-play .cr-history .muted {
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.cr-play .cr-history .hist-win,
+.cr-play .cr-history .hist-lose {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.cr-play .cr-history .hist-win {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+}
+
+.cr-play .cr-history .hist-lose {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+
+/* Neutralizza layout legacy a due colonne */
+@media (min-width: 1024px) {
+  .cr-play .cr-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: none !important;
+    grid-template-areas: none !important;
+  }
+
+  .cr-play .cr-panel,
+  .cr-play .cr-stage-wrap {
+    grid-area: auto !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+}
+
+@media (max-width: 719px) {
+  .cr-play .cr-stage {
+    min-height: 45vh;
+    height: 45vh;
+  }
+
+  .cr-chicken-svg {
+    width: 58px !important;
+    height: auto !important;
+  }
+
+  .cr-vehicle-svg {
+    width: 38px !important;
+    height: auto !important;
+  }
+
+  .cr-play .cr-diff button {
+    font-size: 0.62rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-chicken-bob,
+  .cr-manhole.current,
+  .cr-lanes-track {
+    animation: none !important;
+    transition: none !important;
+  }
+}

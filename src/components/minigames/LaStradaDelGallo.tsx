@@ -1,6 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Minus, Plus } from 'lucide-react'
-import { useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import {
   GALLO_BY_DIFFICULTY,
@@ -15,9 +14,21 @@ import { formatEuro } from '../../game/money'
 import { useMiniGameBalance } from '../../hooks/useMiniGameBalance'
 import { CountUp } from './CountUp'
 import { screenShake } from './miniSounds'
+import { Chicken, Manhole, Vehicle, type VehicleKind } from './strada-del-gallo'
+import './strada-del-gallo/strada-assets.css'
 
-const VEHICLE_COLORS = ['#ef4444', '#3b82f6', '#eab308', '#a855f7', '#22c55e', '#f97316']
+const VEHICLE_COLORS = ['#ef4444', '#3b82f6', '#eab308', '#22c55e', '#f97316', '#ffffff', '#a855f7']
 const DIFFS = Object.keys(GALLO_BY_DIFFICULTY) as GalloDifficulty[]
+const DIFF_LABEL: Record<GalloDifficulty, string> = {
+  easy: 'Easy',
+  medium: 'Medium',
+  hard: 'Hard',
+  hardcore: 'Daredevil',
+}
+const VISIBLE_LANES = 6
+
+type ModeTab = 'manual' | 'auto'
+type Traffic = { lane: number; color: string; kind: VehicleKind; id: number }
 
 function histId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
@@ -28,77 +39,9 @@ function clampBet(n: number, balance: number) {
   return Math.min(MINI_MAX_BET, Math.max(MINI_MIN_BET, Math.min(balance, Number(n.toFixed(2)))))
 }
 
-function smartStep(value: number) {
-  if (value < 1) return 0.1
-  if (value <= 10) return 0.5
-  return 1
-}
-
-function ChickenSvg({ hit, win }: { hit?: boolean; win?: boolean }) {
+function DustBurst({ style }: { style: CSSProperties }) {
   return (
-    <svg
-      className={`cr-chicken-svg ${hit ? 'is-hit' : ''} ${win ? 'is-win' : ''}`}
-      viewBox="0 0 72 84"
-      width="56"
-      height="66"
-      aria-hidden
-    >
-      <ellipse cx="36" cy="78" rx="18" ry="5" fill="rgba(0,0,0,0.35)" />
-      <ellipse cx="36" cy="48" rx="22" ry="26" fill="#f8fafc" />
-      <ellipse cx="36" cy="50" rx="16" ry="18" fill="#fdba74" opacity="0.55" />
-      <path d="M22 28 Q36 8 50 28 Q42 22 36 24 Q30 22 22 28Z" fill="#dc2626" />
-      <circle cx="28" cy="40" r="5.5" fill="#fff" />
-      <circle cx="44" cy="40" r="5.5" fill="#fff" />
-      <circle cx="29.5" cy="40.5" r="2.4" fill="#111" />
-      <circle cx="45.5" cy="40.5" r="2.4" fill="#111" />
-      <path d="M33 48 L40 48 L36.5 56 Z" fill="#f59e0b" />
-      <path d="M24 66 Q30 74 36 68 Q42 74 48 66" fill="none" stroke="#ea580c" strokeWidth="3" />
-      <path d="M18 46 Q8 50 14 58" fill="#f8fafc" stroke="#fb923c" strokeWidth="1.5" />
-      <path d="M54 46 Q64 50 58 58" fill="#f8fafc" stroke="#fb923c" strokeWidth="1.5" />
-    </svg>
-  )
-}
-
-function VehicleSvg({ color, kind }: { color: string; kind: 0 | 1 | 2 }) {
-  if (kind === 1) {
-    return (
-      <svg viewBox="0 0 96 40" width="78" height="32" aria-hidden>
-        <ellipse cx="48" cy="36" rx="34" ry="4" fill="rgba(0,0,0,0.35)" />
-        <rect x="8" y="10" width="80" height="20" rx="4" fill={color} />
-        <rect x="18" y="4" width="36" height="12" rx="3" fill={color} />
-        <rect x="22" y="6" width="12" height="8" rx="1" fill="#93c5fd" opacity="0.85" />
-        <rect x="38" y="6" width="12" height="8" rx="1" fill="#93c5fd" opacity="0.85" />
-        <circle cx="24" cy="30" r="6" fill="#1f2937" />
-        <circle cx="72" cy="30" r="6" fill="#1f2937" />
-      </svg>
-    )
-  }
-  if (kind === 2) {
-    return (
-      <svg viewBox="0 0 70 36" width="58" height="30" aria-hidden>
-        <ellipse cx="34" cy="32" rx="22" ry="3.5" fill="rgba(0,0,0,0.35)" />
-        <path d="M12 22 L28 10 H48 L60 22 Z" fill={color} />
-        <circle cx="22" cy="26" r="5" fill="#1f2937" />
-        <circle cx="50" cy="26" r="5" fill="#1f2937" />
-        <rect x="34" y="12" width="10" height="8" rx="1" fill="#bae6fd" />
-      </svg>
-    )
-  }
-  return (
-    <svg viewBox="0 0 110 42" width="92" height="34" aria-hidden>
-      <ellipse cx="55" cy="38" rx="42" ry="4" fill="rgba(0,0,0,0.35)" />
-      <rect x="6" y="12" width="98" height="18" rx="3" fill={color} />
-      <rect x="10" y="6" width="28" height="12" rx="2" fill={color} />
-      <rect x="14" y="8" width="10" height="7" rx="1" fill="#bfdbfe" />
-      <circle cx="28" cy="32" r="6" fill="#1f2937" />
-      <circle cx="82" cy="32" r="6" fill="#1f2937" />
-    </svg>
-  )
-}
-
-function DustBurst({ x, y }: { x: string; y: string }) {
-  return (
-    <div className="cr-dust" style={{ left: x, bottom: y }} aria-hidden>
+    <div className="cr-dust" style={style} aria-hidden>
       {Array.from({ length: 8 }, (_, i) => (
         <span key={i} style={{ ['--i' as string]: i }} />
       ))}
@@ -111,10 +54,13 @@ export function LaStradaDelGallo() {
   const { balance, takeBet, creditWin, refill, demoMode, setDemoMode } = useMiniGameBalance()
   const [bet, setBet] = useState(1)
   const [difficulty, setDifficulty] = useState<GalloDifficulty>('medium')
+  const [tab, setTab] = useState<ModeTab>('manual')
+  const [autoTarget, setAutoTarget] = useState(3)
   const profile = useMemo(() => getGalloProfile(difficulty), [difficulty])
   const steps = profile.mults
   const hitChances = profile.hits
   const lanes = steps.length
+
   const [active, setActive] = useState(false)
   const [step, setStep] = useState(0)
   const [bust, setBust] = useState(false)
@@ -123,30 +69,33 @@ export function LaStradaDelGallo() {
   const [flash, setFlash] = useState(false)
   const [shake, setShake] = useState(false)
   const [dust, setDust] = useState(false)
-  const [traffic, setTraffic] = useState<{
-    lane: number
-    dir: 1 | -1
-    color: string
-    kind: 0 | 1 | 2
-  } | null>(null)
+  const [traffic, setTraffic] = useState<Traffic | null>(null)
+  const [ambient, setAmbient] = useState<Traffic[]>([])
   const [history, setHistory] = useState<MiniHistoryItem[]>([])
   const stageRef = useRef<HTMLDivElement>(null)
+  const trafficId = useRef(0)
 
-  const mult = step === 0 ? 1 : steps[step - 1]
+  const mult = step === 0 ? 1 : steps[step - 1]!
   const potential = useMemo(
     () => (active ? Number((bet * mult).toFixed(2)) : 0),
     [active, bet, mult],
   )
-  const nextRisk =
-    step >= lanes ? 0 : hitChances[Math.min(step, hitChances.length - 1)]
 
-  const chickenPos = useMemo(() => {
-    const t = step / lanes
-    return {
-      left: `${8 + t * 72}%`,
-      bottom: `${10 + t * 62}%`,
-    }
+  /** Scroll: tieni la corsia corrente circa al centro delle 6 visibili. */
+  const scrollIndex = useMemo(() => {
+    const focus = Math.min(step, lanes - 1)
+    return Math.max(0, Math.min(lanes - VISIBLE_LANES, focus - 1))
   }, [step, lanes])
+
+  /** Posizione gallina: marciapiede (step 0) poi centro corsia step. */
+  const chickenX = useMemo(() => {
+    if (step === 0) return 7.5
+    const laneInView = step - 1 - scrollIndex
+    const roadLeft = 18
+    const roadWidth = 78
+    const laneW = roadWidth / VISIBLE_LANES
+    return roadLeft + laneInView * laneW + laneW / 2
+  }, [step, scrollIndex])
 
   function bumpBet(next: number) {
     setBet(clampBet(next, Math.max(balance, bet)))
@@ -163,6 +112,24 @@ export function LaStradaDelGallo() {
     setTraffic(null)
   }
 
+  function finishHit() {
+    setBust(true)
+    setActive(false)
+    setFlash(true)
+    setShake(true)
+    screenShake(stageRef.current, 520)
+    setHistory((h) =>
+      [{ id: histId(), label: `CRASH −${formatEuro(bet)}`, kind: 'lose' as const }, ...h].slice(0, 8),
+    )
+    window.setTimeout(() => {
+      setFlash(false)
+      setShake(false)
+      setPassing(false)
+      setTraffic(null)
+      setStep(0)
+    }, 700)
+  }
+
   function advance() {
     if (!active || bust || step >= lanes || passing) return
     setPassing(true)
@@ -170,12 +137,12 @@ export function LaStradaDelGallo() {
     window.setTimeout(() => setDust(false), 520)
 
     const lane = step
-    const dir: 1 | -1 = lane % 2 === 0 ? 1 : -1
+    trafficId.current += 1
     setTraffic({
       lane,
-      dir,
-      color: VEHICLE_COLORS[lane % VEHICLE_COLORS.length],
-      kind: (lane % 3) as 0 | 1 | 2,
+      color: VEHICLE_COLORS[lane % VEHICLE_COLORS.length]!,
+      kind: (lane % 4) as VehicleKind,
+      id: trafficId.current,
     })
 
     const hitChance = hitChances[step] ?? 0.5
@@ -183,24 +150,7 @@ export function LaStradaDelGallo() {
 
     window.setTimeout(() => {
       if (hit) {
-        setBust(true)
-        setActive(false)
-        setFlash(true)
-        setShake(true)
-        screenShake(stageRef.current, 520)
-        setHistory((h) =>
-          [
-            { id: histId(), label: `CRASH −${formatEuro(bet)}`, kind: 'lose' as const },
-            ...h,
-          ].slice(0, 5),
-        )
-        window.setTimeout(() => {
-          setFlash(false)
-          setShake(false)
-          setPassing(false)
-          setTraffic(null)
-          setStep(0)
-        }, 700)
+        finishHit()
         return
       }
       setStep((s) => s + 1)
@@ -224,102 +174,198 @@ export function LaStradaDelGallo() {
           kind: 'win' as const,
         },
         ...h,
-      ].slice(0, 5),
+      ].slice(0, 8),
     )
     window.setTimeout(() => setCelebrate(false), 1600)
   }
 
-  const riskClass =
-    nextRisk >= 0.4 ? 'hot' : nextRisk >= 0.22 ? 'warm' : nextRisk > 0 ? 'cool' : 'done'
+  /** Auto: avanza fino al target o bust. */
+  useEffect(() => {
+    if (!active || tab !== 'auto' || passing || bust || step >= lanes) return
+    if (step > 0 && mult >= autoTarget) {
+      cashOut()
+      return
+    }
+    const t = window.setTimeout(() => advance(), 650)
+    return () => window.clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, tab, passing, bust, step, mult, autoTarget])
+
+  /** Traffico ambientale continuo sulle corsie visibili. */
+  useEffect(() => {
+    let alive = true
+    const spawn = () => {
+      if (!alive) return
+      trafficId.current += 1
+      const lane = scrollIndex + Math.floor(Math.random() * Math.min(VISIBLE_LANES, lanes))
+      const id = trafficId.current
+      setAmbient((list) =>
+        [
+          ...list.slice(-4),
+          {
+            lane,
+            color: VEHICLE_COLORS[Math.floor(Math.random() * VEHICLE_COLORS.length)]!,
+            kind: Math.floor(Math.random() * 4) as VehicleKind,
+            id,
+          },
+        ],
+      )
+      window.setTimeout(() => {
+        setAmbient((list) => list.filter((v) => v.id !== id))
+      }, 2200)
+    }
+    const id = window.setInterval(spawn, 900)
+    spawn()
+    return () => {
+      alive = false
+      window.clearInterval(id)
+    }
+  }, [scrollIndex, lanes])
+
+  const primaryLabel = !active
+    ? 'Start Game'
+    : step === 0
+      ? 'AVANZA'
+      : step >= lanes
+        ? 'FINE'
+        : passing
+          ? '…'
+          : 'AVANZA'
 
   return (
     <div
       className="mg-play cr-play"
-      style={
-        {
-          ['--mg-accent' as string]: meta.accent,
-          ['--mg-theme-bg' as string]: `url(${meta.themeBg})`,
-        } as CSSProperties
-      }
+      style={{ ['--mg-accent' as string]: meta.accent } as CSSProperties}
     >
       <header className="mg-play-top cr-top">
         <Link to="/mini-giochi" className="mg-back">
           ← Mini-Giochi
         </Link>
+        <div className="cr-top-balance">
+          <span>{demoMode ? 'Demo' : 'Saldo'}</span>
+          <strong>
+            <CountUp value={balance} />
+          </strong>
+        </div>
       </header>
 
       <div className="cr-layout">
+        {/* ── Stage top-down ── */}
         <section className="cr-stage-wrap">
           <div
             ref={stageRef}
             className={`cr-stage ${flash ? 'is-flash' : ''} ${shake ? 'is-shake' : ''}`}
           >
-            <div className="cr-sky" />
-            <div className="cr-grass cr-grass-left" />
-            <div className="cr-grass cr-grass-right" />
-            <div className="cr-finish">ARRIVO</div>
-            <div className="cr-start">PARTENZA</div>
+            <button type="button" className="cr-ui-chip" aria-label="Info">
+              ↗
+            </button>
 
-            <div className="cr-road-iso" aria-label="Strada a corsie">
-              {steps.map((m, i) => {
-                const current = step === i + 1
-                const next = step === i && active
-                const done = step > i
-                return (
-                  <div
-                    key={`${difficulty}-${m}-${i}`}
-                    className={`cr-lane ${done ? 'done' : ''} ${current ? 'current' : ''} ${
-                      next ? 'next' : ''
-                    }`}
-                    style={{ ['--lane' as string]: i }}
-                  >
-                    <div className="cr-lane-asphalt">
-                      <span className="cr-dash" />
-                    </div>
-                    <div className={`cr-sign ${current || next ? 'glow' : ''}`}>×{m}</div>
-                    <AnimatePresence>
-                      {traffic && traffic.lane === i ? (
-                        <motion.div
-                          className={`cr-vehicle dir-${traffic.dir > 0 ? 'ltr' : 'rtl'}`}
-                          initial={{
-                            left: traffic.dir > 0 ? '-28%' : '108%',
-                            opacity: 1,
-                          }}
-                          animate={{ left: traffic.dir > 0 ? '108%' : '-28%' }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.55, ease: 'linear' }}
-                        >
-                          <VehicleSvg color={traffic.color} kind={traffic.kind} />
-                        </motion.div>
-                      ) : null}
-                    </AnimatePresence>
-                  </div>
-                )
-              })}
+            <div className="cr-world" aria-label="Strada del Gallo">
+              {/* Aiuola */}
+              <div className="cr-garden" aria-hidden>
+                {Array.from({ length: 14 }, (_, i) => (
+                  <span key={i} className="cr-bush" style={{ top: `${6 + i * 7}%` }} />
+                ))}
+              </div>
+
+              {/* Marciapiede */}
+              <div className="cr-sidewalk" aria-hidden>
+                {Array.from({ length: 12 }, (_, i) => (
+                  <span key={i} className="cr-slab" />
+                ))}
+              </div>
+
+              {/* Strada */}
+              <div className="cr-road">
+                <div
+                  className="cr-lanes-track"
+                  style={{
+                    transform: `translateX(calc(${-scrollIndex} * (100% / ${VISIBLE_LANES})))`,
+                  }}
+                >
+                  {steps.map((m, i) => {
+                    const done = step > i
+                    const current = active && step === i
+                    const state = done ? 'done' : current ? 'current' : 'upcoming'
+                    return (
+                      <div
+                        key={`${difficulty}-${m}-${i}`}
+                        className={`cr-lane ${state}`}
+                        style={{ flex: `0 0 calc(100% / ${VISIBLE_LANES})` }}
+                      >
+                        <div className="cr-lane-paint" />
+                        <Manhole mult={m} state={state} />
+                        <AnimatePresence>
+                          {traffic && traffic.lane === i ? (
+                            <motion.div
+                              key={`hit-${traffic.id}`}
+                              className="cr-vehicle is-threat"
+                              initial={{ top: '-30%', opacity: 1 }}
+                              animate={{ top: '110%' }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration: 0.5, ease: 'linear' }}
+                            >
+                              <Vehicle color={traffic.color} kind={traffic.kind} />
+                            </motion.div>
+                          ) : null}
+                        </AnimatePresence>
+                        {ambient
+                          .filter((v) => v.lane === i && (!traffic || traffic.lane !== i))
+                          .map((v) => (
+                            <motion.div
+                              key={v.id}
+                              className="cr-vehicle is-ambient"
+                              initial={{ top: '-35%', opacity: 0.9 }}
+                              animate={{ top: '115%' }}
+                              transition={{
+                                duration: 1.6 + (v.kind % 3) * 0.35,
+                                ease: 'linear',
+                              }}
+                            >
+                              <Vehicle color={v.color} kind={v.kind} />
+                            </motion.div>
+                          ))}
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
             </div>
 
+            {/* Gallina */}
             <motion.div
               className={`cr-chicken ${bust ? 'hit' : ''} ${celebrate ? 'win' : ''}`}
               animate={{
-                left: chickenPos.left,
-                bottom: chickenPos.bottom,
-                y: passing && !bust ? [0, -28, 0] : 0,
-                rotate: bust ? 65 : 0,
-                scaleY: bust ? 0.35 : 1,
-                scaleX: bust ? 1.4 : 1,
+                left: `${chickenX}%`,
+                top: '58%',
+                y: passing && !bust ? [0, -22, 0] : 0,
+                rotate: bust ? 55 : 0,
+                scaleY: bust ? 0.32 : 1,
+                scaleX: bust ? 1.45 : 1,
               }}
-              transition={{ type: 'spring', stiffness: 160, damping: 16 }}
+              transition={{ type: 'spring', stiffness: 170, damping: 15 }}
             >
               <div className={!passing && !bust ? 'cr-chicken-bob' : undefined}>
-                <ChickenSvg hit={bust} win={celebrate} />
+                <Chicken hit={bust} win={celebrate} size={68} />
               </div>
             </motion.div>
 
-            {dust ? <DustBurst x={chickenPos.left} y={chickenPos.bottom} /> : null}
+            {dust ? (
+              <DustBurst
+                style={{ left: `${chickenX}%`, top: '68%', transform: 'translateX(-50%)' }}
+              />
+            ) : null}
+
+            <div className="cr-mult-hud">
+              <strong>×{mult.toFixed(2)}</strong>
+              <span>
+                {bust ? 'Schiacciata!' : celebrate ? 'Incassato!' : active ? `Passo ${step}/${lanes}` : 'Pronta'}
+              </span>
+            </div>
 
             {celebrate ? (
               <div className="cr-sparks" aria-hidden>
-                {Array.from({ length: 24 }, (_, i) => (
+                {Array.from({ length: 20 }, (_, i) => (
                   <span key={i} style={{ ['--i' as string]: i }} />
                 ))}
               </div>
@@ -327,119 +373,132 @@ export function LaStradaDelGallo() {
           </div>
         </section>
 
-        <aside className="cr-panel">
-          <p className="cr-eyebrow">Mini-gioco</p>
-          <h1>{meta.title}</h1>
-          <p className="mg-play-blurb">{meta.blurb}</p>
-
-          <div className="cr-balance">
-            <span>{demoMode ? 'Saldo demo' : 'Saldo'}</span>
-            <strong>
-              <CountUp value={balance} />
-            </strong>
+        {/* ── Pannello controlli in basso ── */}
+        <aside className="cr-panel" aria-label="Controlli">
+          <div className="cr-tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              className={tab === 'manual' ? 'active' : ''}
+              aria-selected={tab === 'manual'}
+              onClick={() => setTab('manual')}
+            >
+              Manual
+            </button>
+            <button
+              type="button"
+              role="tab"
+              className={tab === 'auto' ? 'active' : ''}
+              aria-selected={tab === 'auto'}
+              disabled={active}
+              onClick={() => setTab('auto')}
+            >
+              Auto
+            </button>
           </div>
 
-          <div className="cr-bet">
-            <span className="cr-label">Puntata</span>
-            <div className="cr-bet-row">
-              <button
-                type="button"
-                className="cr-bet-btn"
-                disabled={active || bet <= MINI_MIN_BET}
-                onClick={() => bumpBet(bet - smartStep(Math.max(MINI_MIN_BET, bet - 0.01)))}
-                aria-label="Diminuisci"
-              >
-                <Minus size={18} />
-              </button>
-              <input
-                type="number"
-                min={MINI_MIN_BET}
-                max={MINI_MAX_BET}
-                step={0.1}
-                disabled={active}
-                value={bet}
-                onChange={(e) => setBet(clampBet(Number(e.target.value), Math.max(balance, bet)))}
-              />
-              <button
-                type="button"
-                className="cr-bet-btn"
-                disabled={active || bet >= Math.min(MINI_MAX_BET, Math.max(balance, bet))}
-                onClick={() => bumpBet(bet + smartStep(bet))}
-                aria-label="Aumenta"
-              >
-                <Plus size={18} />
-              </button>
-            </div>
-          </div>
+          {demoMode ? (
+            <p className="cr-demo-banner">Betting less than €0.01 enters demo mode — saldo demo attivo</p>
+          ) : null}
 
-          <div className="cr-mult-card">
-            <span>Moltiplicatore</span>
-            <strong className={active ? 'is-live' : ''}>×{mult.toFixed(2)}</strong>
-          </div>
-
-          <div className={`cr-risk ${riskClass}`}>
-            <div className="cr-risk-head">
-              <span>Rischio prossimo passo</span>
-              <strong>{Math.round(nextRisk * 100)}%</strong>
-            </div>
-            <div className="cr-risk-bar">
-              <i style={{ width: `${Math.min(100, nextRisk * 100)}%` }} />
-            </div>
-          </div>
-
-          <div className="cr-diff" role="group" aria-label="Difficoltà">
-            {DIFFS.map((d) => (
-              <button
-                key={d}
-                type="button"
-                className={`mg-chip ${difficulty === d ? 'active' : ''}`}
-                disabled={active}
-                onClick={() => setDifficulty(d)}
-              >
-                {GALLO_BY_DIFFICULTY[d].label}
-              </button>
-            ))}
-          </div>
-
-          <div className="cr-progress">
-            <span>
-              Passo {step}/{lanes}
-            </span>
-            <div className="cr-progress-track" aria-hidden>
-              {steps.map((m, i) => (
-                <span
-                  key={`${m}-${i}`}
-                  className={`${i < step ? 'done' : ''} ${i === step - 1 ? 'current' : ''}`}
+          <div className="cr-controls">
+            <div className="cr-field">
+              <label className="cr-label" htmlFor="cr-bet">
+                Bet Amount
+              </label>
+              <div className="cr-bet-row">
+                <span className="cr-euro">€</span>
+                <input
+                  id="cr-bet"
+                  type="number"
+                  min={MINI_MIN_BET}
+                  max={MINI_MAX_BET}
+                  step={0.1}
+                  disabled={active}
+                  value={bet}
+                  onChange={(e) => setBet(clampBet(Number(e.target.value), Math.max(balance, bet)))}
                 />
-              ))}
+              </div>
+              <div className="cr-quick">
+                <button type="button" disabled={active} onClick={() => bumpBet(bet / 2)}>
+                  1/2
+                </button>
+                <button type="button" disabled={active} onClick={() => bumpBet(bet * 2)}>
+                  2X
+                </button>
+                <button
+                  type="button"
+                  disabled={active}
+                  onClick={() => bumpBet(Math.min(MINI_MAX_BET, balance))}
+                >
+                  Max
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div className="cr-actions">
-            {!active ? (
-              <button type="button" className="cr-btn primary" onClick={start}>
-                Parti
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  className="cr-btn primary"
-                  disabled={bust || step >= lanes || passing}
-                  onClick={advance}
-                >
-                  Avanza
+            <div className="cr-field">
+              <span className="cr-label">Difficulty</span>
+              <div className="cr-diff" role="group" aria-label="Difficulty">
+                {DIFFS.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    className={difficulty === d ? 'active' : ''}
+                    disabled={active}
+                    onClick={() => setDifficulty(d)}
+                  >
+                    {DIFF_LABEL[d]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {tab === 'auto' ? (
+              <div className="cr-field">
+                <label className="cr-label" htmlFor="cr-auto">
+                  Auto cashout
+                </label>
+                <div className="cr-bet-row">
+                  <input
+                    id="cr-auto"
+                    type="number"
+                    min={1.01}
+                    step={0.1}
+                    disabled={active}
+                    value={autoTarget}
+                    onChange={(e) => setAutoTarget(Math.max(1.01, Number(e.target.value) || 1.01))}
+                  />
+                  <span className="cr-euro">x</span>
+                </div>
+              </div>
+            ) : null}
+
+            <div className="cr-actions">
+              {!active ? (
+                <button type="button" className="cr-btn primary" onClick={start}>
+                  {primaryLabel}
                 </button>
-                <button
-                  type="button"
-                  className="cr-btn cashout"
-                  disabled={step === 0 || passing}
-                  onClick={cashOut}
-                >
-                  Incassa {formatEuro(potential)}
-                </button>
-              </>
-            )}
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="cr-btn primary"
+                    disabled={bust || step >= lanes || passing || tab === 'auto'}
+                    onClick={advance}
+                  >
+                    {primaryLabel}
+                  </button>
+                  <button
+                    type="button"
+                    className="cr-btn cashout"
+                    disabled={step === 0 || passing}
+                    onClick={cashOut}
+                  >
+                    INCASSA {formatEuro(potential)}
+                  </button>
+                </>
+              )}
+            </div>
           </div>
 
           <div className="cr-side-tools">
@@ -451,16 +510,16 @@ export function LaStradaDelGallo() {
             </button>
           </div>
 
-          <div className="cr-history">
-            <h3>Storico</h3>
-            <ul>
-              {history.length === 0 ? <li className="muted">Nessun risultato ancora</li> : null}
-              {history.map((h) => (
-                <li key={h.id} className={`hist-${h.kind}`}>
+          <div className="cr-history" aria-label="Storico">
+            {history.length === 0 ? (
+              <span className="muted">Nessun risultato</span>
+            ) : (
+              history.map((h) => (
+                <span key={h.id} className={`hist-${h.kind}`}>
                   {h.label}
-                </li>
-              ))}
-            </ul>
+                </span>
+              ))
+            )}
           </div>
         </aside>
       </div>
