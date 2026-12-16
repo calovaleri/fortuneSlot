@@ -67,6 +67,15 @@ body {
   .game-cover-card.is-pressed .game-cover-media img {
     transform: none;
   }
+
+  .game-cover-fav {
+    width: 48px !important;
+    height: 48px !important;
+  }
+
+  .game-cover-play {
+    display: none !important;
+  }
 }
 
 /* Slot / play performance on phone + tablet */

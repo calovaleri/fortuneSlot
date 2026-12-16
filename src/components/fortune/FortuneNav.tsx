@@ -2,6 +2,7 @@ import {
   Bell,
   CreditCard,
   FlaskConical,
+  Gamepad2,
   LifeBuoy,
   Settings,
   ShieldCheck,
@@ -84,21 +85,11 @@ export function FortuneNav({ onOpenMobile }: FortuneNavProps) {
   }, [accountOpen])
 
   const slotActive = location.pathname === '/' && location.hash === '#slot-grid'
+  const miniActive = location.pathname.startsWith('/mini-giochi')
 
   return (
     <header className="fortune-nav">
       <div className="fortune-nav-inner">
-        <button
-          type="button"
-          className="fortune-nav-burger"
-          aria-label="Apri menu"
-          onClick={onOpenMobile}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
-
         <Link to="/" className="fortune-nav-logo">
           FORTUNE HALL
         </Link>
@@ -162,6 +153,15 @@ export function FortuneNav({ onOpenMobile }: FortuneNavProps) {
         </nav>
 
         <div className="fortune-nav-tools">
+          <Link
+            to="/mini-giochi"
+            className={`fortune-nav-mini${miniActive ? ' is-active' : ''}`}
+            aria-label="Mini-Giochi"
+            title="Mini-Giochi"
+          >
+            <Gamepad2 size={20} aria-hidden />
+            <span>Mini</span>
+          </Link>
           <GlobalSearch />
           <div className="fortune-nav-wallet">
             <div className="fortune-nav-balance">
@@ -170,9 +170,19 @@ export function FortuneNav({ onOpenMobile }: FortuneNavProps) {
             </div>
             <Link to="/versamenti" className="fortune-nav-deposit">
               <CreditCard size={15} aria-hidden />
-              Deposita
+              <span className="fortune-nav-deposit-label">Deposita</span>
             </Link>
           </div>
+          <button
+            type="button"
+            className="fortune-nav-burger"
+            aria-label="Apri menu"
+            onClick={onOpenMobile}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
         </div>
       </div>
     </header>

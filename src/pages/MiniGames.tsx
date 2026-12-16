@@ -9,19 +9,21 @@ export function MiniGames() {
 
   return (
     <SiteShell>
-      <div className="lobby-select">
-        <header className="lobby-lab-slim" style={{ borderTop: 0 }}>
-          <div>
-            <p>Mini-Giochi</p>
-            <span>
-              {demoMode ? 'Saldo demo' : 'Saldo'}: <strong><CountUp value={balance} /></strong>
+      <div className="lobby-select lobby-select--mini">
+        <header className="lobby-mini-bar">
+          <h1>Mini-Giochi</h1>
+          <div className="lobby-mini-bar-meta">
+            <span className="lobby-mini-balance">
+              {demoMode ? 'Demo' : 'Saldo'} <strong><CountUp value={balance} /></strong>
             </span>
-          </div>
-          <div style={{ display: 'flex', gap: '0.45rem' }}>
-            <button type="button" className="lobby-gate-cta" style={{ background: 'transparent', color: 'var(--gold-soft)' }} onClick={() => setDemoMode((v) => !v)}>
+            <button
+              type="button"
+              className="lobby-mini-btn"
+              onClick={() => setDemoMode((v) => !v)}
+            >
               {demoMode ? 'Demo ON' : 'Demo OFF'}
             </button>
-            <button type="button" className="lobby-gate-cta" style={{ background: 'transparent', color: 'var(--gold-soft)' }} onClick={refill}>
+            <button type="button" className="lobby-mini-btn" onClick={refill}>
               Ricarica
             </button>
           </div>

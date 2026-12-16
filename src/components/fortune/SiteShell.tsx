@@ -1,11 +1,18 @@
-import { CreditCard, X } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import {
+  CreditCard,
+  Gamepad2,
+  Gift,
+  History,
+  LayoutGrid,
+  LifeBuoy,
+  UserCircle,
+  X,
+} from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useCredits } from '../../context/CreditsContext'
-import { useHub } from '../../context/HubContext'
 import { formatEuro } from '../../game/money'
-import { ACCOUNT_SECTIONS, FortuneNav } from './FortuneNav'
-import { GlobalSearch } from './GlobalSearch'
+import { FortuneNav } from './FortuneNav'
 import { QuickSidebar } from './QuickSidebar'
 import { SiteFooter } from './SiteFooter'
 import './site-chrome.css'
@@ -13,19 +20,18 @@ import './fortune-nav.css'
 
 const SIDEBAR_KEY = 'fortune-quick-sidebar-collapsed-v1'
 
-const MOBILE_PLAY = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/#slot-grid', label: 'Slot', hash: true },
-  { to: '/mini-giochi', label: 'Mini-Giochi' },
-  { to: '/promozioni', label: 'Promo' },
-  { to: '/demo', label: 'Demo' },
+const MOBILE_PRIMARY = [
+  { to: '/#slot-grid', label: 'Slot', icon: LayoutGrid, hash: true },
+  { to: '/mini-giochi', label: 'Mini-Giochi', icon: Gamepad2 },
+  { to: '/promozioni', label: 'Promo', icon: Gift },
+  { to: '/storico', label: 'Storico', icon: History },
+  { to: '/supporto', label: 'Supporto', icon: LifeBuoy },
+  { to: '/profilo', label: 'Account', icon: UserCircle },
 ] as const
 
 type SiteShellProps = {
   children: ReactNode
-  /** Extra class on the content column */
   contentClassName?: string
-  /** Hide footer (rare) */
   hideFooter?: boolean
 }
 
@@ -41,10 +47,10 @@ function readCollapsed(): boolean {
 
 export function SiteShell({ children, contentClassName = '', hideFooter = false }: SiteShellProps) {
   const { credits } = useCredits()
-  const { unreadCount } = useHub()
   const location = useLocation()
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const touchStartX = useRef<number | null>(null)
   const playSurface =
     location.pathname.startsWith('/slot/') ||
     (location.pathname.startsWith('/mini-giochi/') && location.pathname !== '/mini-giochi')
@@ -54,7 +60,6 @@ export function SiteShell({ children, contentClassName = '', hideFooter = false 
   }, [location.pathname, location.hash])
 
   useEffect(() => {
-    // Massimizza spazio gioco: collassa la sidebar sulle pagine di play.
     if (playSurface) setCollapsed(true)
   }, [playSurface])
 
@@ -80,6 +85,18 @@ export function SiteShell({ children, contentClassName = '', hideFooter = false 
   }, [mobileOpen])
 
   const slotActive = location.pathname === '/' && location.hash === '#slot-grid'
+
+  const onDrawerTouchStart = (event: TouchEvent) => {
+    touchStartX.current = event.touches[0]?.clientX ?? null
+  }
+
+  const onDrawerTouchEnd = (event: TouchEvent) => {
+    const start = touchStartX.current
+    touchStartX.current = null
+    if (start == null) return
+    const end = event.changedTouches[0]?.clientX ?? start
+    if (start - end > 56) setMobileOpen(false)
+  }
 
   return (
     <div className={`site-shell${collapsed ? ' is-sidebar-collapsed' : ''}`}>
@@ -108,6 +125,8 @@ export function SiteShell({ children, contentClassName = '', hideFooter = false 
         className={`mobile-drawer${mobileOpen ? ' is-open' : ''}`}
         aria-hidden={!mobileOpen}
         aria-label="Menu mobile"
+        onTouchStart={onDrawerTouchStart}
+        onTouchEnd={onDrawerTouchEnd}
       >
         <div className="mobile-drawer-top">
           <div className="mobile-drawer-wallet">
@@ -130,54 +149,35 @@ export function SiteShell({ children, contentClassName = '', hideFooter = false 
           </button>
         </div>
 
-        <div className="mobile-drawer-search">
-          <GlobalSearch compact />
-        </div>
-
-        <div className="mobile-drawer-section">
-          <p>Gioca</p>
-          {MOBILE_PLAY.map((link) =>
-            'hash' in link && link.hash ? (
-              <a
-                key={link.label}
-                href={link.to}
-                className={slotActive ? 'is-active' : undefined}
-                onClick={() => setMobileOpen(false)}
-              >
-                {link.label}
-              </a>
-            ) : (
+        <nav className="mobile-drawer-nav" aria-label="Menu principale">
+          {MOBILE_PRIMARY.map((item) => {
+            const Icon = item.icon
+            if ('hash' in item && item.hash) {
+              return (
+                <a
+                  key={item.label}
+                  href={item.to}
+                  className={`mobile-drawer-link${slotActive ? ' is-active' : ''}`}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <Icon size={20} aria-hidden />
+                  <span>{item.label}</span>
+                </a>
+              )
+            }
+            return (
               <NavLink
-                key={link.label}
-                to={link.to}
-                end={'end' in link ? Boolean(link.end) : false}
-                className={({ isActive }) => (isActive ? 'is-active' : undefined)}
-                onClick={() => setMobileOpen(false)}
-              >
-                {link.label}
-              </NavLink>
-            ),
-          )}
-        </div>
-
-        {ACCOUNT_SECTIONS.filter((s) => s.title !== 'Gioca').map((section) => (
-          <div key={section.title} className="mobile-drawer-section">
-            <p>{section.title}</p>
-            {section.items.map((item) => (
-              <NavLink
-                key={item.to}
+                key={item.label}
                 to={item.to}
-                className={({ isActive }) => (isActive ? 'is-active' : undefined)}
+                className={({ isActive }) => `mobile-drawer-link${isActive ? ' is-active' : ''}`}
                 onClick={() => setMobileOpen(false)}
               >
-                {item.label}
-                {item.to === '/notifiche' && unreadCount > 0 ? (
-                  <span className="fortune-nav-badge inline">{unreadCount}</span>
-                ) : null}
+                <Icon size={20} aria-hidden />
+                <span>{item.label}</span>
               </NavLink>
-            ))}
-          </div>
-        ))}
+            )
+          })}
+        </nav>
       </aside>
     </div>
   )

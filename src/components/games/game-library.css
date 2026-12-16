@@ -6,6 +6,84 @@
   width: 100%;
 }
 
+@media (max-width: 1023px) {
+  .game-library {
+    gap: 1rem;
+  }
+
+  .game-library-title {
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+  }
+
+  .game-toolbar {
+    max-width: none;
+    flex-direction: row;
+    gap: 0.55rem;
+  }
+
+  .game-library-search {
+    min-height: 52px;
+    padding: 0.75rem 0.9rem;
+  }
+
+  .game-filters-open {
+    min-width: 48px;
+    min-height: 52px;
+    padding: 0 0.85rem;
+  }
+
+  .game-tabs {
+    justify-content: flex-start;
+    gap: 0.15rem;
+  }
+
+  .game-tabs button {
+    min-height: 48px;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.68rem;
+  }
+
+  .game-rail-head h3 {
+    font-size: 0.72rem;
+  }
+
+  .game-rail-track {
+    gap: 0.85rem;
+  }
+
+  .game-rail-track .game-cover-card {
+    flex: 0 0 min(9.5rem, 42vw);
+  }
+
+  .game-grid {
+    gap: 1rem;
+  }
+
+  .game-cover-fav {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  .game-cover-play,
+  .game-cover-card:hover .game-cover-play,
+  .game-cover-card:focus-within .game-cover-play {
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .game-cover-body {
+    padding: 0.65rem 0.65rem 0.75rem;
+  }
+
+  .game-cover-body h2 {
+    font-size: 0.72rem;
+  }
+}
+
 .game-library-title {
   margin: 0;
   font-family: var(--font-display);

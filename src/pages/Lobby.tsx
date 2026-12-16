@@ -43,6 +43,9 @@ export function Lobby() {
               <span className="fortune-hero-balance">
                 Saldo: <strong>{formatEuro(credits)}</strong>
               </span>
+              <Link to="/mini-giochi" className="fortune-hero-cta-mini">
+                Mini-Giochi
+              </Link>
               <Link to="/demo" className="fortune-hero-demo">
                 Demo
               </Link>
@@ -50,7 +53,12 @@ export function Lobby() {
           </div>
         </section>
 
-        <section className="lobby-lab-slim">
+        <Link to="/mini-giochi" className="lobby-mini-shortcut" aria-label="Vai ai Mini-Giochi">
+          <span>Mini-Giochi</span>
+          <em>Apri in 1 tap</em>
+        </Link>
+
+        <section className="lobby-lab-slim lobby-lab-slim--desktop-only">
           <div>
             <p>Demo Hall</p>
             <span>Prova le slot senza registrazione</span>

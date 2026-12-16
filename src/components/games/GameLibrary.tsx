@@ -79,7 +79,8 @@ export function GameLibrary({ defaultKind = 'all', title }: GameLibraryProps) {
       recents
         .map((id) => getCatalogGame(id))
         .filter((game): game is NonNullable<typeof game> => Boolean(game))
-        .filter((game) => (lockedKind ? game.kind === lockedKind : true)),
+        .filter((game) => (lockedKind ? game.kind === lockedKind : true))
+        .slice(0, 3),
     [recents, lockedKind],
   )
 
@@ -199,26 +200,6 @@ export function GameLibrary({ defaultKind = 'all', title }: GameLibraryProps) {
     <section className="game-library" aria-label={title ?? 'Elenco giochi'}>
       {title ? <h2 className="game-library-title">{title}</h2> : null}
 
-      {recentGames.length > 0 ? (
-        <div className="game-rail">
-          <div className="game-rail-head">
-            <h3>Continua a giocare</h3>
-          </div>
-          <div className="game-rail-track">
-            {recentGames.map((game) =>
-              game ? (
-                <GameCoverCard
-                  key={`recent-${game.id}`}
-                  game={game}
-                  favorite={isFavorite(game.id)}
-                  onToggleFavorite={toggleFavorite}
-                />
-              ) : null,
-            )}
-          </div>
-        </div>
-      ) : null}
-
       <div className="game-toolbar">
         <label className="game-library-search">
           <Search size={18} aria-hidden />
@@ -266,6 +247,26 @@ export function GameLibrary({ defaultKind = 'all', title }: GameLibraryProps) {
           Preferiti{favorites.length ? ` · ${favorites.length}` : ''}
         </button>
       </div>
+
+      {recentGames.length > 0 ? (
+        <div className="game-rail">
+          <div className="game-rail-head">
+            <h3>Continua a giocare</h3>
+          </div>
+          <div className="game-rail-track">
+            {recentGames.map((game) =>
+              game ? (
+                <GameCoverCard
+                  key={`recent-${game.id}`}
+                  game={game}
+                  favorite={isFavorite(game.id)}
+                  onToggleFavorite={toggleFavorite}
+                />
+              ) : null,
+            )}
+          </div>
+        </div>
+      ) : null}
 
       {filtered.length === 0 ? (
         <div className="game-empty">

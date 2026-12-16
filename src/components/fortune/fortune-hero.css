@@ -158,7 +158,8 @@
 }
 
 .fortune-hero-balance,
-.fortune-hero-demo {
+.fortune-hero-demo,
+.fortune-hero-cta-mini {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -180,7 +181,8 @@
 
 @media (min-width: 640px) {
   .fortune-hero-balance,
-  .fortune-hero-demo {
+  .fortune-hero-demo,
+  .fortune-hero-cta-mini {
     width: auto;
   }
 }
@@ -202,8 +204,16 @@
   font-weight: 800;
 }
 
+.fortune-hero-cta-mini {
+  border-color: var(--gold);
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--gold);
+  font-weight: 800;
+}
+
 .fortune-hero-balance:hover,
-.fortune-hero-demo:hover {
+.fortune-hero-demo:hover,
+.fortune-hero-cta-mini:hover {
   transform: translateY(-1px);
   box-shadow: 0 0 26px rgba(226, 184, 74, 0.38);
   border-color: var(--gold-soft);
@@ -212,6 +222,47 @@
 .fortune-hero-demo:hover {
   filter: brightness(1.05);
   box-shadow: 0 0 30px rgba(226, 184, 74, 0.48);
+}
+
+@media (max-width: 1023px) {
+  .fortune-hero {
+    min-height: min(20vh, 11rem);
+  }
+
+  .fortune-hero-content {
+    padding: 1.1rem 1rem 1.25rem;
+  }
+
+  .fortune-hero-kicker {
+    display: none;
+  }
+
+  .fortune-hero-sub {
+    display: none;
+  }
+
+  .fortune-hero-title {
+    font-size: clamp(1.35rem, 7vw, 1.85rem);
+  }
+
+  .fortune-hero-actions {
+    margin-top: 0.65rem;
+    gap: 0.45rem;
+  }
+
+  .fortune-hero-balance,
+  .fortune-hero-demo,
+  .fortune-hero-cta-mini {
+    min-height: 48px;
+    width: auto;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.7rem;
+  }
+
+  .fortune-hero-demo,
+  .fortune-hero-cta-mini {
+    display: none;
+  }
 }
 
 @keyframes fortune-hero-fade {
