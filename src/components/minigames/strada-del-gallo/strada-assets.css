@@ -455,6 +455,27 @@
   filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.65));
 }
 
+/* Veicolo investimento: grande, sopra la gallina, stage-level */
+.cr-hit-vehicle {
+  position: absolute;
+  z-index: 7;
+  transform: translateX(-50%) scale(1.55);
+  transform-origin: center center;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55));
+}
+
+.cr-hit-vehicle .cr-vehicle-svg {
+  width: 72px !important;
+  height: auto !important;
+}
+
+.cr-hit-vehicle .cr-vehicle-trail {
+  width: 55%;
+  height: 40%;
+  opacity: 0.95;
+}
+
 .cr-vehicle-trail {
   position: absolute;
   left: 50%;
@@ -581,6 +602,91 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: rgba(248, 250, 252, 0.75);
+}
+
+/* Piume all'impatto */
+.cr-feathers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  overflow: hidden;
+}
+
+.cr-feather {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 10px;
+  height: 16px;
+  border-radius: 50% 50% 40% 40%;
+  background: linear-gradient(180deg, #fff, #e2e8f0 60%, #94a3b8);
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+  opacity: 0;
+  animation: cr-feather 0.95s ease-out forwards;
+  animation-delay: calc(var(--i) * 0.03s);
+}
+
+.cr-feather:nth-child(odd) {
+  width: 7px;
+  height: 12px;
+  background: linear-gradient(180deg, #fef3c7, #fde68a);
+}
+
+@keyframes cr-feather {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(0deg) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(-50% + (var(--i) - 6.5) * 18px),
+        calc(-50% - 40px - var(--i) * 6px)
+      )
+      rotate(calc(var(--i) * 40deg))
+      scale(1.1);
+  }
+}
+
+.cr-gameover {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  z-index: 9;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  padding: 1rem 1.4rem;
+  border-radius: 1rem;
+  border: 2px solid rgba(252, 165, 165, 0.65);
+  background:
+    linear-gradient(180deg, rgba(127, 29, 29, 0.92), rgba(69, 10, 10, 0.94));
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+    0 12px 36px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  min-width: min(86%, 280px);
+}
+
+.cr-gameover-title {
+  margin: 0;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #fecaca;
+  text-shadow:
+    0 0 18px rgba(239, 68, 68, 0.75),
+    0 3px 8px #000;
+}
+
+.cr-gameover-sub {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fde68a;
 }
 
 .cr-sparks {
@@ -898,6 +1004,14 @@
   .cr-play .cr-vehicle-svg {
     width: 52px !important;
     height: auto !important;
+  }
+
+  .cr-hit-vehicle {
+    transform: translateX(-50%) scale(1.7);
+  }
+
+  .cr-hit-vehicle .cr-vehicle-svg {
+    width: 68px !important;
   }
 
   .cr-play .cr-diff button {

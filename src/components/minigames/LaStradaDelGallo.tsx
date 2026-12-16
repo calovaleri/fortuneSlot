@@ -26,9 +26,15 @@ const DIFF_LABEL: Record<GalloDifficulty, string> = {
   hardcore: 'Daredevil',
 }
 const VISIBLE_LANES = 6
+/** % dello stage dove la gallina resta una volta che la strada inizia a scorrere. */
+const CHICKEN_ANCHOR = 62
+const ROAD_LEFT = 20
+const ROAD_WIDTH = 80
+const CHICKEN_Y = 58
 
 type ModeTab = 'manual' | 'auto'
 type Traffic = { lane: number; color: string; kind: VehicleKind; id: number }
+type HitCar = { color: string; kind: VehicleKind; id: number; x: number }
 
 function histId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
@@ -49,6 +55,16 @@ function DustBurst({ style }: { style: CSSProperties }) {
   )
 }
 
+function FeatherBurst() {
+  return (
+    <div className="cr-feathers" aria-hidden>
+      {Array.from({ length: 14 }, (_, i) => (
+        <span key={i} className="cr-feather" style={{ ['--i' as string]: i }} />
+      ))}
+    </div>
+  )
+}
+
 export function LaStradaDelGallo() {
   const meta = getMiniGame('strada-del-gallo')!
   const { balance, takeBet, creditWin, refill, demoMode, setDemoMode } = useMiniGameBalance()
@@ -60,6 +76,7 @@ export function LaStradaDelGallo() {
   const steps = profile.mults
   const hitChances = profile.hits
   const lanes = steps.length
+  const laneW = ROAD_WIDTH / VISIBLE_LANES
 
   const [active, setActive] = useState(false)
   const [step, setStep] = useState(0)
@@ -69,11 +86,17 @@ export function LaStradaDelGallo() {
   const [flash, setFlash] = useState(false)
   const [shake, setShake] = useState(false)
   const [dust, setDust] = useState(false)
+  const [feathers, setFeathers] = useState(false)
+  const [gameOver, setGameOver] = useState(false)
+  const [hitMult, setHitMult] = useState(1)
+  const [impactX, setImpactX] = useState<number | null>(null)
+  const [hitCar, setHitCar] = useState<HitCar | null>(null)
   const [traffic, setTraffic] = useState<Traffic | null>(null)
   const [ambient, setAmbient] = useState<Traffic[]>([])
   const [history, setHistory] = useState<MiniHistoryItem[]>([])
   const stageRef = useRef<HTMLDivElement>(null)
   const trafficId = useRef(0)
+  const timers = useRef<number[]>([])
 
   const mult = step === 0 ? 1 : steps[step - 1]!
   const potential = useMemo(
@@ -81,92 +104,152 @@ export function LaStradaDelGallo() {
     [active, bet, mult],
   )
 
-  /** Scroll: tieni la corsia corrente circa al centro delle 6 visibili. */
-  const scrollIndex = useMemo(() => {
-    const focus = Math.min(step, lanes - 1)
-    return Math.max(0, Math.min(lanes - VISIBLE_LANES, focus - 1))
-  }, [step, lanes])
-
-  function laneCenterX(stepIndex: number, scroll: number) {
-    if (stepIndex <= 0) return 7.5
-    const laneInView = stepIndex - 1 - scroll
-    const roadLeft = 18
-    const roadWidth = 78
-    const laneW = roadWidth / VISIBLE_LANES
-    return roadLeft + laneInView * laneW + laneW / 2
+  /**
+   * Scroll: la gallina avanza a destra fino a CHICKEN_ANCHOR;
+   * oltre, la pista scorre e il marciapiede resta indietro.
+   */
+  function scrollForStep(s: number) {
+    if (s <= 0) return 0
+    const laneIdx = Math.min(s - 1, lanes - 1)
+    const desired = ROAD_LEFT + laneIdx * laneW + laneW / 2
+    if (desired <= CHICKEN_ANCHOR) return 0
+    return Math.max(0, Math.min(lanes - VISIBLE_LANES, Math.round((desired - CHICKEN_ANCHOR) / laneW)))
   }
 
-  /** Posizione gallina: marciapiede (step 0) poi centro corsia step. */
-  const chickenX = useMemo(() => laneCenterX(step, scrollIndex), [step, scrollIndex])
-  const nextChickenX = useMemo(
-    () => laneCenterX(Math.min(step + 1, lanes), scrollIndex),
-    [step, scrollIndex, lanes],
-  )
+  function laneCenterX(stepIndex: number, scroll: number) {
+    if (stepIndex <= 0) return 8
+    const laneIdx = stepIndex - 1
+    return ROAD_LEFT + (laneIdx - scroll) * laneW + laneW / 2
+  }
+
+  const scrollIndex = scrollForStep(step)
+  const [jumpFromX, setJumpFromX] = useState(8)
+  const [jumpToX, setJumpToX] = useState(8)
+  const [trackScroll, setTrackScroll] = useState(0)
+
+  const chickenX = useMemo(() => {
+    if (impactX != null && (bust || gameOver)) return impactX
+    if (passing) return jumpToX
+    return laneCenterX(step, scrollIndex)
+  }, [step, scrollIndex, impactX, bust, gameOver, passing, jumpToX])
+
+  function clearTimers() {
+    timers.current.forEach((id) => window.clearTimeout(id))
+    timers.current = []
+  }
+
+  function later(ms: number, fn: () => void) {
+    const id = window.setTimeout(fn, ms)
+    timers.current.push(id)
+    return id
+  }
 
   function bumpBet(next: number) {
     setBet(clampBet(next, Math.max(balance, bet)))
   }
 
-  function start() {
-    if (active) return
-    if (!takeBet(bet)) return
-    setActive(true)
-    setStep(0)
+  function resetBoard() {
     setBust(false)
-    setCelebrate(false)
+    setPassing(false)
     setFlash(false)
+    setShake(false)
+    setDust(false)
+    setFeathers(false)
+    setGameOver(false)
+    setHitCar(null)
     setTraffic(null)
+    setImpactX(null)
+    setStep(0)
   }
 
-  function finishHit() {
-    setBust(true)
-    setActive(false)
-    setFlash(true)
-    setShake(true)
-    screenShake(stageRef.current, 520)
-    setHistory((h) =>
-      [{ id: histId(), label: `CRASH −${formatEuro(bet)}`, kind: 'lose' as const }, ...h].slice(0, 8),
-    )
-    window.setTimeout(() => {
-      setFlash(false)
-      setShake(false)
-      setPassing(false)
-      setTraffic(null)
-      setStep(0)
-    }, 700)
+  function start() {
+    if (active || passing || gameOver) return
+    if (!takeBet(bet)) return
+    clearTimers()
+    resetBoard()
+    setTrackScroll(0)
+    setJumpFromX(8)
+    setJumpToX(8)
+    setActive(true)
+    setCelebrate(false)
   }
 
   function advance() {
-    if (!active || bust || step >= lanes || passing) return
-    setPassing(true)
-    window.setTimeout(() => setDust(true), 320)
-    window.setTimeout(() => setDust(false), 700)
+    if (!active || bust || step >= lanes || passing || gameOver) return
+    const fromScroll = scrollForStep(step)
+    const toScroll = scrollForStep(step + 1)
+    const fromX = laneCenterX(step, fromScroll)
+    const toX = laneCenterX(Math.min(step + 1, lanes), toScroll)
 
-    const lane = step
+    setJumpFromX(fromX)
+    setJumpToX(toX)
+    setTrackScroll(fromScroll)
+    setPassing(true)
+    later(320, () => setDust(true))
+    later(700, () => setDust(false))
+
+    const targetLane = step
     trafficId.current += 1
-    setTraffic({
-      lane,
-      color: VEHICLE_COLORS[lane % VEHICLE_COLORS.length]!,
-      kind: (lane % 4) as VehicleKind,
-      id: trafficId.current,
-    })
+    const id = trafficId.current
+    const color = VEHICLE_COLORS[targetLane % VEHICLE_COLORS.length]!
+    const kind = (targetLane % 4) as VehicleKind
 
     const hitChance = hitChances[step] ?? 0.5
     const hit = Math.random() < hitChance
 
-    window.setTimeout(() => {
-      if (hit) {
-        finishHit()
-        return
-      }
+    if (hit) {
+      // Impatto sulla X di atterraggio; scroll resta fermo (niente avanzamento)
+      const impact = laneCenterX(Math.min(step + 1, lanes), fromScroll)
+      setJumpToX(impact)
+      setHitCar({ color, kind, id, x: impact })
+      setImpactX(impact)
+      setHitMult(mult)
+
+      // Impatto quando il veicolo è sulla gallina (~45% di 1.35s)
+      later(480, () => {
+        setBust(true)
+        setFlash(true)
+        setShake(true)
+        setFeathers(true)
+        screenShake(stageRef.current, 620)
+      })
+      later(950, () => {
+        setFlash(false)
+        setShake(false)
+      })
+      // Tieni squash + veicolo uscito, poi GAME OVER
+      later(1600, () => {
+        setHitCar(null)
+        setActive(false)
+        setGameOver(true)
+        setHistory((h) =>
+          [{ id: histId(), label: `CRASH −${formatEuro(bet)}`, kind: 'lose' as const }, ...h].slice(0, 8),
+        )
+      })
+      later(3600, () => {
+        setFeathers(false)
+        setGameOver(false)
+        setPassing(false)
+        setBust(false)
+        setImpactX(null)
+        setStep(0)
+        setTrackScroll(0)
+      })
+      return
+    }
+
+    // Passaggio riuscito: veicolo in corsia + avanzamento; sync scroll a fine salto
+    setTraffic({ lane: targetLane, color, kind, id })
+    later(480, () => setTrackScroll(toScroll))
+    later(520, () => {
       setStep((s) => s + 1)
       setPassing(false)
       setTraffic(null)
-    }, 520)
+    })
   }
 
   function cashOut() {
-    if (!active || bust || step === 0) return
+    if (!active || bust || step === 0 || passing || gameOver) return
     const win = Number((bet * mult).toFixed(2))
     creditWin(win)
     if (mult >= 5) screenShake(stageRef.current, 360)
@@ -182,12 +265,14 @@ export function LaStradaDelGallo() {
         ...h,
       ].slice(0, 8),
     )
-    window.setTimeout(() => setCelebrate(false), 1600)
+    later(1600, () => setCelebrate(false))
   }
+
+  useEffect(() => () => clearTimers(), [])
 
   /** Auto: avanza fino al target o bust. */
   useEffect(() => {
-    if (!active || tab !== 'auto' || passing || bust || step >= lanes) return
+    if (!active || tab !== 'auto' || passing || bust || gameOver || step >= lanes) return
     if (step > 0 && mult >= autoTarget) {
       cashOut()
       return
@@ -195,13 +280,13 @@ export function LaStradaDelGallo() {
     const t = window.setTimeout(() => advance(), 650)
     return () => window.clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, tab, passing, bust, step, mult, autoTarget])
+  }, [active, tab, passing, bust, gameOver, step, mult, autoTarget])
 
   /** Traffico ambientale continuo sulle corsie visibili. */
   useEffect(() => {
     let alive = true
     const spawn = () => {
-      if (!alive) return
+      if (!alive || bust || gameOver) return
       trafficId.current += 1
       const lane = scrollIndex + Math.floor(Math.random() * Math.min(VISIBLE_LANES, lanes))
       const id = trafficId.current
@@ -226,7 +311,7 @@ export function LaStradaDelGallo() {
       alive = false
       window.clearInterval(id)
     }
-  }, [scrollIndex, lanes])
+  }, [scrollIndex, lanes, bust, gameOver])
 
   const primaryLabel = !active
     ? 'Start Game'
@@ -267,7 +352,7 @@ export function LaStradaDelGallo() {
             </button>
 
             <div className="cr-world" aria-label="Strada del Gallo">
-              {/* Aiuola — erba con ciuffi SVG + cespugli multilobo */}
+              {/* Aiuola */}
               <div className="cr-garden" aria-hidden>
                 <div className="cr-garden-light" />
                 {Array.from({ length: 14 }, (_, i) => (
@@ -326,12 +411,12 @@ export function LaStradaDelGallo() {
                 <div
                   className="cr-lanes-track"
                   style={{
-                    transform: `translateX(calc(${-scrollIndex} * (100% / ${VISIBLE_LANES})))`,
+                    transform: `translateX(calc(${-(passing ? trackScroll : scrollIndex)} * (100% / ${VISIBLE_LANES})))`,
                   }}
                 >
                   {steps.map((m, i) => {
                     const done = step > i
-                    const current = active && step === i
+                    const current = active && step === i && !bust
                     const state = done ? 'done' : current ? 'current' : 'upcoming'
                     return (
                       <div
@@ -344,7 +429,7 @@ export function LaStradaDelGallo() {
                         <AnimatePresence>
                           {traffic && traffic.lane === i ? (
                             <motion.div
-                              key={`hit-${traffic.id}`}
+                              key={`pass-${traffic.id}`}
                               className="cr-vehicle is-threat"
                               initial={{ top: '-30%', opacity: 1, x: 0 }}
                               animate={{ top: '110%', x: [0, 2, -2, 1, 0] }}
@@ -380,6 +465,24 @@ export function LaStradaDelGallo() {
               </div>
             </div>
 
+            {/* Veicolo investimento — stage-level, passa ESATTAMENTE sopra la gallina */}
+            <AnimatePresence>
+              {hitCar ? (
+                <motion.div
+                  key={`hitcar-${hitCar.id}`}
+                  className="cr-hit-vehicle"
+                  initial={{ top: '-45%', opacity: 1 }}
+                  animate={{ top: '135%' }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 1.35, ease: 'linear' }}
+                  style={{ left: `${hitCar.x}%` }}
+                >
+                  <span className="cr-vehicle-trail" aria-hidden />
+                  <Vehicle color={hitCar.color} kind={hitCar.kind} />
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
+
             {/* Gallina */}
             <motion.div
               className={`cr-chicken ${bust ? 'hit' : ''} ${celebrate ? 'win' : ''} ${
@@ -389,53 +492,86 @@ export function LaStradaDelGallo() {
                 bust
                   ? {
                       left: `${chickenX}%`,
-                      top: '58%',
-                      rotate: 55,
-                      scaleY: 0.28,
-                      scaleX: 1.55,
-                      y: 0,
+                      top: `${CHICKEN_Y}%`,
+                      rotate: [0, -12, 18, 8],
+                      scaleY: [1, 0.35, 0.22],
+                      scaleX: [1, 1.45, 1.7],
+                      y: 12,
+                      opacity: 1,
                     }
                   : passing
                     ? {
-                        left: [`${chickenX}%`, `${nextChickenX}%`],
-                        top: '58%',
+                        left: [`${jumpFromX}%`, `${jumpToX}%`],
+                        top: `${CHICKEN_Y}%`,
                         y: [0, -42, 0],
                         scaleY: [1, 0.86, 1.14, 0.9, 1],
                         scaleX: [1, 1.1, 0.88, 1.08, 1],
                         rotate: 0,
+                        opacity: 1,
                       }
                     : {
                         left: `${chickenX}%`,
-                        top: '58%',
+                        top: `${CHICKEN_Y}%`,
                         y: 0,
                         scaleY: 1,
                         scaleX: 1,
                         rotate: 0,
+                        opacity: 1,
                       }
               }
               transition={
-                passing && !bust
-                  ? {
-                      left: { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
-                      y: { duration: 0.48, times: [0, 0.45, 1], ease: 'easeOut' },
-                      scaleY: { duration: 0.48, times: [0, 0.2, 0.45, 0.78, 1] },
-                      scaleX: { duration: 0.48, times: [0, 0.2, 0.45, 0.78, 1] },
-                    }
-                  : { type: 'spring', stiffness: 170, damping: 15 }
+                bust
+                  ? { duration: 0.35, ease: 'easeOut' }
+                  : passing
+                    ? {
+                        left: { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
+                        y: { duration: 0.48, times: [0, 0.45, 1], ease: 'easeOut' },
+                        scaleY: { duration: 0.48, times: [0, 0.2, 0.45, 0.78, 1] },
+                        scaleX: { duration: 0.48, times: [0, 0.2, 0.45, 0.78, 1] },
+                      }
+                    : { type: 'spring', stiffness: 170, damping: 15 }
               }
+              style={{ zIndex: hitCar && bust ? 4 : 5 }}
             >
               <div className={!passing && !bust ? 'cr-chicken-bob' : undefined}>
                 <Chicken hit={bust} win={celebrate} size={110} />
               </div>
-              {dust ? <DustBurst style={{ left: '50%', bottom: '-6%', transform: 'translateX(-50%)' }} /> : null}
+              {dust && !bust ? (
+                <DustBurst style={{ left: '50%', bottom: '-6%', transform: 'translateX(-50%)' }} />
+              ) : null}
             </motion.div>
 
+            {feathers ? <FeatherBurst /> : null}
+
             <div className="cr-mult-hud">
-              <strong>×{mult.toFixed(2)}</strong>
+              <strong>×{(gameOver || bust ? hitMult : mult).toFixed(2)}</strong>
               <span>
-                {bust ? 'Schiacciata!' : celebrate ? 'Incassato!' : active ? `Passo ${step}/${lanes}` : 'Pronta'}
+                {gameOver
+                  ? 'INVESTITO!'
+                  : bust
+                    ? 'Schiacciata!'
+                    : celebrate
+                      ? 'Incassato!'
+                      : active
+                        ? `Passo ${step}/${lanes}`
+                        : 'Pronta'}
               </span>
             </div>
+
+            <AnimatePresence>
+              {gameOver ? (
+                <motion.div
+                  className="cr-gameover"
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ type: 'spring', stiffness: 220, damping: 18 }}
+                >
+                  <p className="cr-gameover-title">INVESTITO!</p>
+                  <p className="cr-gameover-sub">GAME OVER · ×{hitMult.toFixed(2)}</p>
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
 
             {celebrate ? (
               <div className="cr-sparks" aria-hidden>
@@ -488,21 +624,21 @@ export function LaStradaDelGallo() {
                   min={MINI_MIN_BET}
                   max={MINI_MAX_BET}
                   step={0.1}
-                  disabled={active}
+                  disabled={active || passing || gameOver}
                   value={bet}
                   onChange={(e) => setBet(clampBet(Number(e.target.value), Math.max(balance, bet)))}
                 />
               </div>
               <div className="cr-quick">
-                <button type="button" disabled={active} onClick={() => bumpBet(bet / 2)}>
+                <button type="button" disabled={active || passing} onClick={() => bumpBet(bet / 2)}>
                   1/2
                 </button>
-                <button type="button" disabled={active} onClick={() => bumpBet(bet * 2)}>
+                <button type="button" disabled={active || passing} onClick={() => bumpBet(bet * 2)}>
                   2X
                 </button>
                 <button
                   type="button"
-                  disabled={active}
+                  disabled={active || passing}
                   onClick={() => bumpBet(Math.min(MINI_MAX_BET, balance))}
                 >
                   Max
@@ -518,7 +654,7 @@ export function LaStradaDelGallo() {
                     key={d}
                     type="button"
                     className={difficulty === d ? 'active' : ''}
-                    disabled={active}
+                    disabled={active || passing}
                     onClick={() => setDifficulty(d)}
                   >
                     {DIFF_LABEL[d]}
@@ -538,7 +674,7 @@ export function LaStradaDelGallo() {
                     type="number"
                     min={1.01}
                     step={0.1}
-                    disabled={active}
+                    disabled={active || passing}
                     value={autoTarget}
                     onChange={(e) => setAutoTarget(Math.max(1.01, Number(e.target.value) || 1.01))}
                   />
@@ -548,7 +684,11 @@ export function LaStradaDelGallo() {
             ) : null}
 
             <div className="cr-actions">
-              {!active ? (
+              {gameOver || (bust && !active) ? (
+                <button type="button" className="cr-btn primary" disabled>
+                  {gameOver ? 'INVESTITO!' : '…'}
+                </button>
+              ) : !active ? (
                 <button type="button" className="cr-btn primary" onClick={start}>
                   {primaryLabel}
                 </button>
@@ -565,7 +705,7 @@ export function LaStradaDelGallo() {
                   <button
                     type="button"
                     className="cr-btn cashout"
-                    disabled={step === 0 || passing}
+                    disabled={step === 0 || passing || bust}
                     onClick={cashOut}
                   >
                     INCASSA {formatEuro(potential)}
