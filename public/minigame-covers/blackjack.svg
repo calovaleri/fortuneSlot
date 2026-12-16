@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+  <defs>
+    <radialGradient id="n" cx="50%" cy="42%" r="70%"><stop offset="0%" stop-color="#3b1d6e"/><stop offset="55%" stop-color="#1a0f32"/><stop offset="100%" stop-color="#07050f"/></radialGradient>
+    <radialGradient id="g" cx="50%" cy="45%" r="40%"><stop offset="0%" stop-color="#fbbf24" stop-opacity=".55"/><stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="#e5e7eb"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+  </defs>
+  <rect width="400" height="500" fill="url(#n)"/><ellipse cx="200" cy="210" rx="150" ry="120" fill="url(#g)"/>
+  <g transform="translate(118 150) rotate(-18)"><rect width="120" height="170" rx="12" fill="url(#c)" stroke="#d1d5db" stroke-width="2"/><text x="14" y="32" fill="#dc2626" font-size="26" font-weight="800" font-family="system-ui">A</text><text x="42" y="105" fill="#dc2626" font-size="56">♥</text></g>
+  <g transform="translate(168 168) rotate(14)"><rect width="120" height="170" rx="12" fill="url(#c)" stroke="#d1d5db" stroke-width="2"/><text x="14" y="32" fill="#111" font-size="26" font-weight="800" font-family="system-ui">K</text><text x="42" y="105" fill="#111" font-size="56">♠</text><circle cx="98" cy="22" r="12" fill="#fbbf24" stroke="#fef3c7" stroke-width="1.5"/><text x="98" y="23" text-anchor="middle" dominant-baseline="central" fill="#1a0a00" font-size="14" font-weight="700" font-family="Georgia">7</text></g>
+</svg>

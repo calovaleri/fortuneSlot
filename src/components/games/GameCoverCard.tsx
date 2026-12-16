@@ -1,6 +1,7 @@
 import { Heart } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { CatalogGame } from '../../game/catalog'
+import { GameThumb, miniIdFromCatalogId } from '../minigames/thumbs'
 import './game-library.css'
 
 type GameCoverCardProps = {
@@ -10,10 +11,16 @@ type GameCoverCardProps = {
 }
 
 export function GameCoverCard({ game, favorite, onToggleFavorite }: GameCoverCardProps) {
+  const miniThumbId = game.kind === 'mini' ? miniIdFromCatalogId(game.id) : null
+
   return (
     <Link to={game.to} className="game-cover-card">
       <div className="game-cover-media">
-        <img src={game.image} alt="" loading="lazy" decoding="async" />
+        {miniThumbId ? (
+          <GameThumb id={miniThumbId} />
+        ) : (
+          <img src={game.image} alt="" loading="lazy" decoding="async" />
+        )}
         <div className="game-cover-shade" />
         {game.badge ? <span className="game-cover-badge">{game.badge}</span> : null}
         <button

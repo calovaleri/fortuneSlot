@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="50%" stop-color="#ea580c"/><stop offset="100%" stop-color="#431407"/></linearGradient>
+    <linearGradient id="eagle" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="40%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#92400e"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+  </defs>
+  <rect width="400" height="500" fill="url(#sky)"/><ellipse cx="200" cy="180" rx="140" ry="90" fill="#fbbf24" opacity=".25"/>
+  <path d="M0 420 L80 300 L140 380 L220 260 L300 360 L360 290 L400 400 L400 500 L0 500 Z" fill="#1c1917" opacity=".85"/>
+  <path d="M80 340 Q140 220 210 160" stroke="#fde68a" stroke-width="8" fill="none" opacity=".55"/>
+  <g transform="translate(230 150) rotate(-12)"><path d="M0 0 C-90 -40 -130 10 -150 40 C-100 20 -50 30 0 20 Z" fill="url(#eagle)" stroke="#fef3c7" stroke-width="2"/><path d="M0 0 C90 -35 130 15 155 45 C100 22 50 32 0 20 Z" fill="url(#eagle)" stroke="#fef3c7" stroke-width="2"/><ellipse cy="28" rx="28" ry="40" fill="url(#eagle)"/><circle cx="8" cy="-8" r="18" fill="#fde68a"/><circle cx="14" cy="-10" r="4" fill="#0f172a"/><path d="M22 -8 L42 -4 L22 2 Z" fill="#ea580c"/><text x="-70" y="8" fill="#78350f" font-size="22" font-weight="700" font-family="Georgia" opacity=".8">7</text></g>
+</svg>

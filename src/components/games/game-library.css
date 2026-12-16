@@ -376,7 +376,8 @@
   overflow: hidden;
 }
 
-.game-cover-media img {
+.game-cover-media img,
+.game-cover-media .mg-thumb {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -385,7 +386,9 @@
 }
 
 .game-cover-card:hover .game-cover-media img,
-.game-cover-card.is-pressed .game-cover-media img {
+.game-cover-card:hover .game-cover-media .mg-thumb,
+.game-cover-card.is-pressed .game-cover-media img,
+.game-cover-card.is-pressed .game-cover-media .mg-thumb {
   transform: scale(1.05);
 }
 

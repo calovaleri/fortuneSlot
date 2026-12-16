@@ -23,55 +23,45 @@ export const MINI_GAMES: MiniGameMeta[] = [
     title: 'Cristallo del Destino',
     blurb: 'Svela gemme nella miniera. Incassa prima della pietra maledetta.',
     badge: 'HOT',
-    cover:
-      'https://images.unsplash.com/photo-1618005198919-d3d4b5a92ead?auto=format&fit=crop&w=1200&q=80',
+    cover: '/minigame-covers/cristallo-del-destino.svg',
     accent: '#7dd3fc',
-    themeBg:
-      'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=70',
+    themeBg: '/minigame-covers/cristallo-del-destino.svg',
   },
   {
     id: 'caduta-doro',
     title: 'Caduta d’Oro',
     blurb: 'Lascia cadere la sfera tra i pioli della torre antica.',
     badge: 'NUOVO',
-    cover:
-      'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80',
+    cover: '/minigame-covers/caduta-doro.svg',
     accent: '#fbbf24',
-    themeBg:
-      'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1600&q=70',
+    themeBg: '/minigame-covers/caduta-doro.svg',
   },
   {
     id: 'strada-del-gallo',
     title: 'La Strada del Gallo',
     blurb: 'Avanza sul sentiero al tramonto. Ogni passo alza il moltiplicatore.',
     badge: 'HOT',
-    cover:
-      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80',
+    cover: '/minigame-covers/strada-del-gallo.svg',
     accent: '#fb923c',
-    themeBg:
-      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=70',
+    themeBg: '/minigame-covers/strada-del-gallo.svg',
   },
   {
     id: 'ali-doro',
     title: 'Ali d’Oro',
     blurb: 'Decolla con l’aquila d’oro. Incassa prima che voli via.',
     badge: 'NUOVO',
-    cover:
-      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
+    cover: '/minigame-covers/ali-doro.svg',
     accent: '#fde68a',
-    themeBg:
-      'https://images.unsplash.com/photo-1507400492013-162706c8c05e?auto=format&fit=crop&w=1600&q=70',
+    themeBg: '/minigame-covers/ali-doro.svg',
   },
   {
     id: 'blackjack',
     title: 'Blackjack',
     blurb: 'Classico tavolo casinò. Blackjack paga 3:2, side bet Perfect Pairs e 21+3.',
     badge: 'NUOVO',
-    cover:
-      'https://images.unsplash.com/photo-1511193311914-0346f16efe90?auto=format&fit=crop&w=1200&q=80',
+    cover: '/minigame-covers/blackjack.svg',
     accent: '#d4af37',
-    themeBg:
-      'https://images.unsplash.com/photo-1511193311914-0346f16efe90?auto=format&fit=crop&w=1600&q=70',
+    themeBg: '/minigame-covers/blackjack.svg',
   },
 ]
 

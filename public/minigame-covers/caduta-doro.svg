@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+  <defs>
+    <radialGradient id="n" cx="50%" cy="42%" r="70%"><stop offset="0%" stop-color="#3b1d6e"/><stop offset="55%" stop-color="#1a0f32"/><stop offset="100%" stop-color="#07050f"/></radialGradient>
+    <radialGradient id="g" cx="50%" cy="45%" r="40%"><stop offset="0%" stop-color="#fbbf24" stop-opacity=".55"/><stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ball" x1=".3" y1="0" x2=".7" y2="1"><stop offset="0%" stop-color="#fffbeb"/><stop offset="40%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+  </defs>
+  <rect width="400" height="500" fill="url(#n)"/><ellipse cx="200" cy="210" rx="150" ry="120" fill="url(#g)"/>
+  <g fill="#f59e0b" stroke="#fef3c7"><circle cx="178" cy="120" r="5"/><circle cx="200" cy="120" r="5"/><circle cx="222" cy="120" r="5"/><circle cx="167" cy="156" r="5"/><circle cx="189" cy="156" r="5"/><circle cx="211" cy="156" r="5"/><circle cx="233" cy="156" r="5"/><circle cx="156" cy="192" r="5"/><circle cx="178" cy="192" r="5"/><circle cx="200" cy="192" r="5"/><circle cx="222" cy="192" r="5"/><circle cx="244" cy="192" r="5"/></g>
+  <path d="M200 70 Q230 150 185 230" stroke="#fde68a" stroke-width="6" fill="none" opacity=".45"/>
+  <g transform="translate(200 175)"><circle r="34" fill="url(#ball)" stroke="#fef9c3" stroke-width="2"/><ellipse cx="-10" cy="-12" rx="12" ry="8" fill="#fff" opacity=".75"/><text y="6" text-anchor="middle" fill="#78350f" font-size="22" font-weight="700" font-family="Georgia">7</text></g>
+  <g font-family="system-ui" font-weight="800" font-size="13" text-anchor="middle"><rect x="48" y="400" width="58" height="36" rx="6" fill="#7f1d1d"/><text x="77" y="423" fill="#fca5a5">x0.2</text><rect x="118" y="400" width="58" height="36" rx="6" fill="#1e3a8a"/><text x="147" y="423" fill="#93c5fd">x1</text><rect x="188" y="400" width="58" height="36" rx="6" fill="#166534"/><text x="217" y="423" fill="#86efac">x5</text><rect x="258" y="400" width="58" height="36" rx="6" fill="#854d0e"/><text x="287" y="423" fill="#fde68a">x10</text></g>
+</svg>
