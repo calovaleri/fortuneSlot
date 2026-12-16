@@ -316,13 +316,13 @@
 
   .ali-play .ali-eagle-svg,
   .ali-play .ali-eagle-sprite {
-    width: 84px !important;
+    width: 90px !important;
     height: auto !important;
     aspect-ratio: 720 / 407;
   }
 
   .ali-play .ali-eagle-trail-svg {
-    width: 72px !important;
+    width: 78px !important;
     height: auto !important;
     right: 72%;
   }

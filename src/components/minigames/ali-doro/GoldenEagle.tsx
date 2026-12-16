@@ -6,7 +6,7 @@ type GoldenEagleProps = {
 }
 
 export function GoldenEagle({ flying, altitude = 0 }: GoldenEagleProps) {
-  const size = flying ? (altitude > 0.7 ? 108 : 128) : 118
+  const size = flying ? (altitude > 0.7 ? 118 : 140) : 132
   return (
     <div className={`ali-eagle-wrap ${flying ? 'is-flying' : 'is-idle'}`} aria-hidden>
       <svg
