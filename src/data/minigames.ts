@@ -3,6 +3,7 @@ export type MiniGameId =
   | 'caduta-doro'
   | 'strada-del-gallo'
   | 'ali-doro'
+  | 'blackjack'
 
 export type MiniGameBadge = 'HOT' | 'NUOVO'
 
@@ -60,6 +61,17 @@ export const MINI_GAMES: MiniGameMeta[] = [
     accent: '#fde68a',
     themeBg:
       'https://images.unsplash.com/photo-1507400492013-162706c8c05e?auto=format&fit=crop&w=1600&q=70',
+  },
+  {
+    id: 'blackjack',
+    title: 'Blackjack',
+    blurb: 'Classico tavolo casinò. Blackjack paga 3:2, side bet Perfect Pairs e 21+3.',
+    badge: 'NUOVO',
+    cover:
+      'https://images.unsplash.com/photo-1511193311914-0346f16efe90?auto=format&fit=crop&w=1200&q=80',
+    accent: '#d4af37',
+    themeBg:
+      'https://images.unsplash.com/photo-1511193311914-0346f16efe90?auto=format&fit=crop&w=1600&q=70',
   },
 ]
 

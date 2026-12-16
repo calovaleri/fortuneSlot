@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 import { AliDoro } from '../components/minigames/AliDoro'
+import { Blackjack } from '../components/minigames/Blackjack'
 import { CadutaDoro } from '../components/minigames/CadutaDoro'
 import { CristalloDelDestino } from '../components/minigames/CristalloDelDestino'
 import { LaStradaDelGallo } from '../components/minigames/LaStradaDelGallo'
@@ -16,6 +17,7 @@ const GAMES: Record<MiniGameId, () => React.ReactElement> = {
   'caduta-doro': () => <CadutaDoro />,
   'strada-del-gallo': () => <LaStradaDelGallo />,
   'ali-doro': () => <AliDoro />,
+  blackjack: () => <Blackjack />,
 }
 
 export function MiniGamePlay() {
