@@ -490,7 +490,7 @@ export function AliDoro() {
                       rotate: eagleTilt,
                       scale: mult >= 10 ? 0.72 : mult >= 5 ? 0.85 : 1,
                     }
-                  : { left: '8%', top: '66%', rotate: 0, scale: 1 }
+                  : { left: '12%', top: '66%', rotate: 0, scale: 1 }
               }
               transition={{ type: 'tween', duration: flying ? 0.06 : 0.4 }}
             >

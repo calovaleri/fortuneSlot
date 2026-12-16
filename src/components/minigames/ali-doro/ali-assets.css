@@ -63,17 +63,17 @@
   }
 }
 
-/* Pivot ali — viewBox 200×130 */
+/* Pivot ali — viewBox 220×140 */
 .ali-play .ali-eagle-svg .wing {
-  transform-origin: 100px 64px;
+  transform-origin: 110px 68px;
 }
 
 .ali-play .ali-eagle-svg .wing-l {
-  transform-origin: 88px 64px;
+  transform-origin: 96px 64px;
 }
 
 .ali-play .ali-eagle-svg .wing-r {
-  transform-origin: 112px 64px;
+  transform-origin: 124px 64px;
 }
 
 .ali-play .ali-eagle-svg.is-flying .wing-l {
@@ -168,10 +168,10 @@
 
 .ali-cloud {
   position: absolute;
-  width: clamp(120px, 22vw, 240px);
+  width: clamp(150px, 26vw, 300px);
   height: auto;
-  opacity: 0.48;
-  filter: blur(0.4px);
+  opacity: 0.72;
+  filter: blur(0.25px);
   will-change: transform;
 }
 
