@@ -2227,11 +2227,12 @@
   }
 
   .cr-chicken {
-    width: clamp(48px, 16vw, 72px);
+    width: clamp(64px, 18vw, 80px);
   }
 
   .cr-chicken svg,
-  .cr-chicken-svg {
+  .cr-chicken-svg,
+  .cr-chicken-sprite {
     width: 100%;
     height: auto;
     display: block;

@@ -18,9 +18,39 @@
   z-index: 0;
 }
 
-.ali-eagle-wrap .ali-eagle-svg {
+.ali-eagle-wrap .ali-eagle-svg,
+.ali-eagle-wrap .ali-eagle-sprite {
   position: relative;
   z-index: 1;
+  display: inline-block;
+  line-height: 0;
+}
+
+.ali-eagle-ground-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -4%;
+  width: 48%;
+  height: 14%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0) 72%);
+  filter: blur(2.5px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.85;
+}
+
+.ali-eagle-img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
 }
 
 .ali-eagle-wrap.is-flying .ali-eagle-trail-svg {
@@ -63,49 +93,27 @@
   }
 }
 
-/* Pivot ali — viewBox 220×140 */
-.ali-play .ali-eagle-svg .wing {
-  transform-origin: 110px 68px;
-}
-
-.ali-play .ali-eagle-svg .wing-l {
-  transform-origin: 96px 64px;
-}
-
-.ali-play .ali-eagle-svg .wing-r {
-  transform-origin: 124px 64px;
-}
-
-.ali-play .ali-eagle-svg.is-flying .wing-l {
-  animation: ali-wing-l 0.32s ease-in-out infinite;
-}
-
-.ali-play .ali-eagle-svg.is-flying .wing-r {
-  animation: ali-wing-r 0.32s ease-in-out infinite;
+/* Battito d'ali su sprite raster: lieve scaleY + bob (60fps, GPU) */
+.ali-play .ali-eagle-svg.is-flying,
+.ali-play .ali-eagle-sprite.is-flying {
+  animation: ali-wing-flap 0.34s ease-in-out infinite;
+  transform-origin: center center;
+  will-change: transform;
 }
 
 .ali-play .ali-eagle.waiting .ali-eagle-svg,
-.ali-eagle-wrap.is-idle .ali-eagle-svg {
+.ali-eagle-wrap.is-idle .ali-eagle-svg,
+.ali-eagle-wrap.is-idle .ali-eagle-sprite {
   animation: ali-eagle-bob 2.4s ease-in-out infinite;
 }
 
-@keyframes ali-wing-l {
+@keyframes ali-wing-flap {
   0%,
   100% {
-    transform: rotate(0deg);
+    transform: translateY(0) scaleY(1) rotate(0deg);
   }
   50% {
-    transform: rotate(-16deg);
-  }
-}
-
-@keyframes ali-wing-r {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  50% {
-    transform: rotate(16deg);
+    transform: translateY(2px) scaleY(0.92) rotate(-1.5deg);
   }
 }
 
@@ -306,13 +314,15 @@
     margin-top: -24px;
   }
 
-  .ali-play .ali-eagle-svg {
-    width: 62px !important;
+  .ali-play .ali-eagle-svg,
+  .ali-play .ali-eagle-sprite {
+    width: 84px !important;
     height: auto !important;
+    aspect-ratio: 720 / 407;
   }
 
   .ali-play .ali-eagle-trail-svg {
-    width: 52px !important;
+    width: 72px !important;
     height: auto !important;
     right: 72%;
   }
@@ -328,11 +338,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ali-cloud,
-  .ali-play .ali-eagle-svg.is-flying .wing-l,
-  .ali-play .ali-eagle-svg.is-flying .wing-r,
+  .ali-play .ali-eagle-svg.is-flying,
+  .ali-play .ali-eagle-sprite.is-flying,
   .ali-trail-ribbon,
   .ali-trail-spark,
   .ali-eagle-wrap.is-idle .ali-eagle-svg,
+  .ali-eagle-wrap.is-idle .ali-eagle-sprite,
   .ali-play .ali-eagle.waiting .ali-eagle-svg {
     animation: none !important;
   }
