@@ -568,6 +568,8 @@
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
+  /* Sprite nativo guarda a sinistra (marciapiede); la strada avanza a destra */
+  transform: scaleX(-1);
 }
 
 @keyframes cr-bob {
