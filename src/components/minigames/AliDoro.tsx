@@ -5,6 +5,8 @@ import { getMiniGame, MINI_MAX_BET, MINI_MIN_BET } from '../../data/minigames'
 import { formatEuro } from '../../game/money'
 import { sampleAviatorCrash } from '../../game/miniMath'
 import { useMiniGameBalance } from '../../hooks/useMiniGameBalance'
+import { AliLandscape, GoldenEagle } from './ali-doro'
+import './ali-doro/ali-assets.css'
 import { CountUp } from './CountUp'
 import { haptic, miniBet, miniCrash, playOutcome, screenShake } from './miniSounds'
 
@@ -40,68 +42,6 @@ function chartPoint(tSec: number, mult: number): Pt {
   const rise = Math.pow(Math.max(1, mult), 0.62) - 1
   const y = Math.max(5, 91 - Math.min(84, rise * 26))
   return { x, y }
-}
-
-function GoldenEagle({ flying }: { flying: boolean }) {
-  return (
-    <svg
-      className={`ali-eagle-svg ${flying ? 'is-flying' : ''}`}
-      viewBox="0 0 120 90"
-      width="56"
-      height="42"
-      aria-hidden
-    >
-      <defs>
-        <linearGradient id="aliEagleGold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#fff1b8" />
-          <stop offset="45%" stopColor="#d4af37" />
-          <stop offset="100%" stopColor="#8a6914" />
-        </linearGradient>
-        <linearGradient id="aliEagleWing" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#f6e27a" />
-          <stop offset="100%" stopColor="#b8860b" />
-        </linearGradient>
-      </defs>
-      <path
-        className="wing wing-l"
-        d="M58 42 C38 34 18 28 6 38 C18 30 34 36 48 48 Z"
-        fill="url(#aliEagleWing)"
-      />
-      <path
-        className="wing wing-r"
-        d="M62 42 C82 30 102 22 116 30 C100 28 84 36 70 48 Z"
-        fill="url(#aliEagleWing)"
-      />
-      <ellipse cx="60" cy="48" rx="14" ry="18" fill="url(#aliEagleGold)" />
-      <path d="M60 34 C58 26 62 18 70 16 C66 22 68 30 66 36 Z" fill="url(#aliEagleGold)" />
-      <path d="M70 18 L82 20 L70 24 Z" fill="#f59e0b" />
-      <circle cx="68" cy="20" r="1.6" fill="#1a1208" />
-      <path d="M52 62 L46 78 L60 68 L74 78 L68 62 Z" fill="url(#aliEagleWing)" />
-    </svg>
-  )
-}
-
-function Trees() {
-  return (
-    <svg className="ali-trees" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden>
-      {[
-        [30, 90, 28],
-        [70, 95, 22],
-        [110, 88, 32],
-        [160, 92, 24],
-        [210, 96, 20],
-        [260, 90, 30],
-        [320, 94, 26],
-        [370, 91, 22],
-      ].map(([x, y, s], i) => (
-        <g key={i} transform={`translate(${x} ${y})`}>
-          <rect x={-3} y={-s * 0.35} width="6" height={s * 0.4} fill="#5b3a1a" />
-          <ellipse cx="0" cy={-s * 0.55} rx={s * 0.45} ry={s * 0.55} fill="#166534" />
-          <ellipse cx="0" cy={-s * 0.75} rx={s * 0.32} ry={s * 0.4} fill="#22c55e" />
-        </g>
-      ))}
-    </svg>
-  )
 }
 
 export function AliDoro() {
@@ -159,6 +99,18 @@ export function AliDoro() {
   const pathD = points
     .map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(2)},${p.y.toFixed(2)}`)
     .join(' ')
+
+  /** Inclinazione aquila coerente con la salita della curva. */
+  const eagleTilt = useMemo(() => {
+    if (crashed) return -28
+    if (!flying || points.length < 2) return 0
+    const a = points[points.length - 2]!
+    const b = points[points.length - 1]!
+    const dx = Math.max(0.05, b.x - a.x)
+    const dy = a.y - b.y
+    const deg = (-Math.atan2(dy, dx) * 180) / Math.PI
+    return Math.max(-32, Math.min(-4, deg - 6))
+  }, [crashed, flying, points])
 
   function bumpBet(next: number) {
     setBet(clampBet(next, Math.max(balance, bet)))
@@ -445,16 +397,7 @@ export function AliDoro() {
               flying ? 'is-flying' : 'is-idle'
             }`}
           >
-            <div className="ali-parallax" aria-hidden>
-              <div className="ali-sky-grad" />
-              <div className="ali-clouds ali-clouds-a" />
-              <div className="ali-clouds ali-clouds-b" />
-              <div className="ali-mountains" />
-              <div className="ali-meadow">
-                <Trees />
-                <div className="ali-grass-line" />
-              </div>
-            </div>
+            <AliLandscape />
 
             {/* Asse Y moltiplicatori */}
             <div className="ali-axis-y" aria-hidden>
@@ -541,15 +484,14 @@ export function AliDoro() {
                   ? {
                       left: `${Math.min(92, tip.x)}%`,
                       top: `${Math.min(88, tip.y)}%`,
-                      rotate: crashed ? -28 : -12,
+                      rotate: eagleTilt,
                       scale: mult >= 8 ? 0.55 : 1,
                     }
                   : { left: '6%', top: '78%', rotate: 0, scale: 1 }
               }
               transition={{ type: 'tween', duration: flying ? 0.06 : 0.4 }}
             >
-              <span className="ali-eagle-trail" aria-hidden />
-              <GoldenEagle flying={flying} />
+              <GoldenEagle flying={flying} altitude={altitude} />
             </motion.div>
 
             {!crashed ? (

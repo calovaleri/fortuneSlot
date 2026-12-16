@@ -1,0 +1,323 @@
+/* Asset Ali d'Oro — aquila, montagne a strati, nuvole, prato
+   Selettori .ali-play * battono le regole legacy in minigames.css */
+
+.ali-eagle-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.ali-eagle-trail-svg {
+  position: absolute;
+  right: 62%;
+  top: 42%;
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ali-eagle-wrap.is-flying .ali-eagle-trail-svg {
+  opacity: 1;
+}
+
+.ali-trail-ribbon {
+  stroke-dasharray: 10 8;
+  animation: ali-trail-dash 0.55s linear infinite;
+}
+
+.ali-trail-spark {
+  opacity: 0.85;
+  animation: ali-spark-fade 0.9s ease-in-out infinite;
+}
+
+.ali-trail-spark.s2 {
+  animation-delay: 0.2s;
+}
+
+.ali-trail-spark.s3 {
+  animation-delay: 0.4s;
+}
+
+@keyframes ali-trail-dash {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+@keyframes ali-spark-fade {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translateX(0);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translateX(-3px);
+  }
+}
+
+/* Override transform-origin legacy (60px) → pivot ali nuovo SVG */
+.ali-play .ali-eagle-svg .wing {
+  transform-origin: 80px 52px;
+}
+
+.ali-play .ali-eagle-svg.is-flying .wing-l {
+  animation: ali-wing-l 0.32s ease-in-out infinite;
+}
+
+.ali-play .ali-eagle-svg.is-flying .wing-r {
+  animation: ali-wing-r 0.32s ease-in-out infinite;
+}
+
+.ali-play .ali-eagle.waiting .ali-eagle-svg,
+.ali-eagle-wrap.is-idle .ali-eagle-svg {
+  animation: ali-eagle-bob 2.4s ease-in-out infinite;
+}
+
+@keyframes ali-wing-l {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes ali-wing-r {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes ali-eagle-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.ali-play .ali-eagle {
+  margin-left: -48px;
+  margin-top: -34px;
+}
+
+/* Parallasse montagne / prato / nuvole */
+.ali-play .ali-parallax {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ali-play .ali-sky-grad {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #07121f 0%,
+    #0b1a2e 18%,
+    #1a2744 calc(36% + var(--ali-alt) * 10%),
+    #5b3a55 calc(52% + var(--ali-alt) * 12%),
+    #ff7e5f calc(72% + var(--ali-alt) * 10%),
+    #fda4af calc(86% + var(--ali-alt) * 6%),
+    #86efac 100%
+  );
+}
+
+.ali-sky-haze {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 70% 45% at 50% 62%,
+    rgba(255, 180, 120, 0.22),
+    transparent 70%
+  );
+  opacity: calc(1 - var(--ali-alt) * 0.55);
+}
+
+.ali-clouds-layer {
+  position: absolute;
+  inset: 0;
+  opacity: calc(0.85 + var(--ali-alt) * 0.25);
+  z-index: 1;
+}
+
+.ali-cloud {
+  position: absolute;
+  width: clamp(120px, 22vw, 240px);
+  height: auto;
+  opacity: 0.42;
+  will-change: transform;
+}
+
+.ali-cloud.c1 {
+  top: 10%;
+  left: -8%;
+  animation: ali-cloud-drift 42s linear infinite;
+}
+
+.ali-cloud.c2 {
+  top: 22%;
+  left: 18%;
+  width: clamp(100px, 18vw, 200px);
+  opacity: 0.34;
+  animation: ali-cloud-drift 56s linear infinite reverse;
+}
+
+.ali-cloud.c3 {
+  top: 14%;
+  left: 48%;
+  width: clamp(110px, 20vw, 220px);
+  animation: ali-cloud-drift 48s linear infinite;
+  animation-delay: -12s;
+}
+
+.ali-cloud.c4 {
+  top: 28%;
+  left: 68%;
+  width: clamp(90px, 16vw, 180px);
+  opacity: 0.3;
+  animation: ali-cloud-drift 64s linear infinite reverse;
+}
+
+.ali-cloud.c5 {
+  top: 8%;
+  left: 82%;
+  width: clamp(100px, 17vw, 190px);
+  animation: ali-cloud-drift 50s linear infinite;
+  animation-delay: -20s;
+}
+
+.ali-cloud.c6 {
+  top: 34%;
+  left: 5%;
+  width: clamp(95px, 15vw, 170px);
+  opacity: 0.28;
+  animation: ali-cloud-drift 58s linear infinite reverse;
+  animation-delay: -8s;
+}
+
+@keyframes ali-cloud-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(18vw);
+  }
+}
+
+.ali-mountains-stack {
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  bottom: 0;
+  height: 62%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ali-mtn {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity;
+}
+
+/* Layer 1 lontano — scorre poco, scompare tardi */
+.ali-mtn.l1 {
+  transform: translateY(calc(var(--ali-alt) * 18%));
+  opacity: calc(1 - var(--ali-alt) * 0.95);
+}
+
+/* Layer 2 medio */
+.ali-mtn.l2 {
+  transform: translateY(calc(var(--ali-alt) * 32%));
+  opacity: calc(1 - var(--ali-alt) * 1.05);
+}
+
+/* Layer 3 vicino */
+.ali-mtn.l3 {
+  transform: translateY(calc(var(--ali-alt) * 48%));
+  opacity: calc(1 - var(--ali-alt) * 1.15);
+}
+
+/* Layer 4 colline */
+.ali-mtn.l4 {
+  transform: translateY(calc(var(--ali-alt) * 62%));
+  opacity: calc(1 - var(--ali-alt) * 1.25);
+}
+
+/* Prato: scompare per primo; neutralizza background legacy */
+.ali-play .ali-meadow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34%;
+  background: none;
+  transform: translateY(calc(var(--ali-alt) * 78%));
+  opacity: calc(1 - var(--ali-alt) * 1.35);
+  will-change: transform, opacity;
+  transition: none;
+  z-index: 3;
+}
+
+.ali-meadow-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@media (max-width: 1023px) {
+  .ali-cloud {
+    width: clamp(80px, 28vw, 140px);
+  }
+
+  .ali-play .ali-eagle {
+    margin-left: -30px;
+    margin-top: -22px;
+  }
+
+  .ali-play .ali-eagle-svg {
+    width: 58px !important;
+    height: auto !important;
+  }
+
+  .ali-play .ali-eagle-trail-svg {
+    width: 48px !important;
+    height: auto !important;
+  }
+
+  .ali-mtn.l1,
+  .ali-mtn.l2,
+  .ali-mtn.l3,
+  .ali-mtn.l4,
+  .ali-play .ali-meadow {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ali-cloud,
+  .ali-play .ali-eagle-svg.is-flying .wing-l,
+  .ali-play .ali-eagle-svg.is-flying .wing-r,
+  .ali-trail-ribbon,
+  .ali-trail-spark,
+  .ali-eagle-wrap.is-idle .ali-eagle-svg,
+  .ali-play .ali-eagle.waiting .ali-eagle-svg {
+    animation: none !important;
+  }
+}
