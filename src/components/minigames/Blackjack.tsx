@@ -103,7 +103,7 @@ export function Blackjack() {
   const [holeHidden, setHoleHidden] = useState(true)
   const [hands, setHands] = useState<PlayerHand[]>([])
   const [activeHand, setActiveHand] = useState(0)
-  const [message, setMessage] = useState('Piazza la puntata e premi Deal')
+  const [message, setMessage] = useState('Piazza la puntata e premi Distribuisci')
   const [msgKind, setMsgKind] = useState<'neutral' | 'win' | 'lose'>('neutral')
   const [dealTick, setDealTick] = useState(0)
   const [insuranceOffered, setInsuranceOffered] = useState(false)
@@ -192,7 +192,9 @@ export function Blackjack() {
         // Pays X:1 → credit stake + profit
         const win = ppBet * (pp.mult + 1)
         sideNet += win
-        notes.push(`Perfect Pairs ${pp.kind} +${formatEuro(ppBet * pp.mult)}`)
+        const ppIt =
+          pp.kind === 'perfect' ? 'perfetta' : pp.kind === 'colored' ? 'colore' : 'mista'
+        notes.push(`Perfect Pairs ${ppIt} +${formatEuro(ppBet * pp.mult)}`)
       } else {
         notes.push('Perfect Pairs ✕')
       }
@@ -202,7 +204,14 @@ export function Blackjack() {
       if (s213.kind) {
         const win = bet213 * (s213.mult + 1)
         sideNet += win
-        notes.push(`21+3 ${s213.kind} +${formatEuro(bet213 * s213.mult)}`)
+        const kindIt: Record<string, string> = {
+          suitedTrips: 'tris assortito',
+          straightFlush: 'scala colore',
+          trips: 'tris',
+          straight: 'scala',
+          flush: 'colore',
+        }
+        notes.push(`21+3 ${kindIt[s213.kind] ?? s213.kind} +${formatEuro(bet213 * s213.mult)}`)
       } else {
         notes.push('21+3 ✕')
       }
@@ -226,7 +235,7 @@ export function Blackjack() {
     }
 
     setPhase('player')
-    setMessage(notes.length ? `${notes.join(' · ')} · Il tuo turno` : 'Il tuo turno — Hit / Stand')
+      setMessage(notes.length ? `${notes.join(' · ')} · Tocca a te` : 'Tocca a te — Carta / Stai')
   }
 
   async function finishNaturals(pCards: BjCard[], dCards: BjCard[], main: number, notes: string[]) {
@@ -284,7 +293,7 @@ export function Blackjack() {
       return
     }
     setPhase('player')
-    setMessage('Il tuo turno — Hit / Stand')
+    setMessage('Tocca a te — Carta / Stai')
   }
 
   async function hit() {
@@ -323,7 +332,7 @@ export function Blackjack() {
     if (phase !== 'player' || !current || current.status !== 'open') return
     if (current.cards.length !== 2) return
     if (!takeBet(current.bet)) {
-      setMessage('Saldo insufficiente per Double')
+      setMessage('Saldo insufficiente per Raddoppia')
       setMsgKind('lose')
       return
     }
@@ -345,7 +354,7 @@ export function Blackjack() {
         : h,
     )
     setHands(nextHands)
-    setMessage(total > 21 ? `Double bust · ${total}` : `Double · ${total}`)
+    setMessage(total > 21 ? `Raddoppio sballato · ${total}` : `Raddoppio · ${total}`)
     setMsgKind(total > 21 ? 'lose' : 'neutral')
     await advanceFromHands(nextHands, activeHand)
   }
@@ -354,7 +363,7 @@ export function Blackjack() {
     if (phase !== 'player' || !current || current.status !== 'open') return
     if (!canSplit(current.cards) || hands.length > 1) return
     if (!takeBet(current.bet)) {
-      setMessage('Saldo insufficiente per Split')
+      setMessage('Saldo insufficiente per Dividi')
       setMsgKind('lose')
       return
     }
@@ -390,7 +399,7 @@ export function Blackjack() {
     }
     setHands([left, right])
     setActiveHand(0)
-    setMessage('Split — gioca la prima mano')
+    setMessage('Diviso — gioca la prima mano')
   }
 
   async function advanceFromHands(list: PlayerHand[], fromIndex: number) {
@@ -495,7 +504,7 @@ export function Blackjack() {
     canHit && current && hands.length === 1 && canSplit(current.cards) && balance >= current.bet,
   )
 
-  const dealLabel = phase === 'idle' || phase === 'done' ? 'Deal' : '…'
+  const dealLabel = phase === 'idle' || phase === 'done' ? 'Distribuisci' : '…'
 
   return (
     <div className="mg-play bj-play" style={{ ['--mg-accent' as string]: meta.accent } as CSSProperties}>
@@ -522,7 +531,7 @@ export function Blackjack() {
               aria-selected={tab === 'manual'}
               onClick={() => setTab('manual')}
             >
-              Manual
+              Manuale
             </button>
             <button
               type="button"
@@ -532,17 +541,17 @@ export function Blackjack() {
               disabled={roundLive}
               onClick={() => setTab('auto')}
             >
-              Auto
+              Automatico
             </button>
           </div>
 
           {demoMode ? (
-            <p className="bj-demo-banner">Betting less than €0.01 enters demo mode</p>
+            <p className="bj-demo-banner">Puntate sotto €0,01 attivano la modalità demo</p>
           ) : null}
 
           <BetField
             id="bj-main"
-            label="Main Bet"
+            label="Puntata principale"
             value={mainBet}
             disabled={roundLive}
             balance={balance}
@@ -555,13 +564,13 @@ export function Blackjack() {
             onClick={() => setSideOpen((v) => !v)}
             aria-expanded={sideOpen}
           >
-            {sideOpen ? 'Nascondi Side Bets' : 'Side Bets'}
+            {sideOpen ? 'Nascondi scommesse laterali' : 'Scommesse laterali'}
           </button>
 
           <div className={`bj-side-drawer ${sideOpen ? 'is-open' : ''}`}>
             <BetField
               id="bj-pp"
-              label="Perfect Pairs Bet"
+              label="Perfect Pairs"
               value={ppBet}
               disabled={roundLive}
               balance={balance}
@@ -569,7 +578,7 @@ export function Blackjack() {
             />
             <BetField
               id="bj-213"
-              label="21+3 Bet"
+              label="21+3"
               value={bet213}
               disabled={roundLive}
               balance={balance}
@@ -579,11 +588,11 @@ export function Blackjack() {
 
           <div className="bj-actions">
             <button type="button" className="bj-act" disabled={!canHit || tab === 'auto'} onClick={() => void hit()}>
-              Hit
+              Carta
               <kbd>H</kbd>
             </button>
             <button type="button" className="bj-act" disabled={!canStand || tab === 'auto'} onClick={() => void stand()}>
-              Stand
+              Stai
               <kbd>S</kbd>
             </button>
             <button
@@ -592,7 +601,7 @@ export function Blackjack() {
               disabled={!canSplitHand || tab === 'auto'}
               onClick={() => void split()}
             >
-              Split
+              Dividi
               <kbd>P</kbd>
             </button>
             <button
@@ -601,7 +610,7 @@ export function Blackjack() {
               disabled={!canDouble || tab === 'auto'}
               onClick={() => void doubleDown()}
             >
-              Double
+              Raddoppia
               <kbd>D</kbd>
             </button>
           </div>
@@ -612,7 +621,7 @@ export function Blackjack() {
             disabled={busy || (phase !== 'idle' && phase !== 'done')}
             onClick={() => void deal()}
           >
-            {phase === 'done' ? 'Start Game' : phase === 'idle' ? 'Start Game' : dealLabel}
+            {phase === 'done' || phase === 'idle' ? 'Distribuisci' : dealLabel}
           </button>
 
           <div className={`bj-msg is-${msgKind}`} role="status">
@@ -626,7 +635,7 @@ export function Blackjack() {
                 checked={animations}
                 onChange={(e) => setAnimations(e.target.checked)}
               />
-              Animations
+              Animazioni
             </label>
             <button type="button" className="mg-btn ghost compact" onClick={() => setDemoMode((v) => !v)}>
               {demoMode ? 'Demo ON' : 'Demo OFF'}
@@ -645,14 +654,14 @@ export function Blackjack() {
 
             <div className="bj-bets-strip" aria-hidden>
               <span className="bj-bet-chip">Perfect Pairs</span>
-              <span className="bj-bet-chip">Blackjack pays 3 to 2</span>
+              <span className="bj-bet-chip">Blackjack paga 3 a 2</span>
               <span className="bj-bet-chip">21+3</span>
-              <span className="bj-bet-chip">Insurance pays 2 to 1</span>
+              <span className="bj-bet-chip">Assicurazione paga 2 a 1</span>
             </div>
 
-            {/* Dealer */}
+            {/* Banco */}
             <div className="bj-hand dealer">
-              <span className="bj-hand-label">Dealer</span>
+              <span className="bj-hand-label">Banco</span>
               {dealer.length > 0 ? (
                 <span className="bj-hand-total">{holeHidden ? `${dealerTotal}+` : dealerTotal}</span>
               ) : null}
@@ -671,9 +680,9 @@ export function Blackjack() {
               </div>
             </div>
 
-            {/* Player */}
+            {/* Giocatore */}
             <div className="bj-hand player">
-              <span className="bj-hand-label">Player</span>
+              <span className="bj-hand-label">Giocatore</span>
               <div className="bj-hands-row">
                 {hands.length === 0 ? (
                   <div className="bj-cards" />
@@ -709,7 +718,7 @@ export function Blackjack() {
                   exit={{ opacity: 0 }}
                 >
                   <button type="button" className="yes" onClick={() => resolveInsurance(true)}>
-                    Insurance
+                    Assicurazione
                   </button>
                   <button type="button" onClick={() => resolveInsurance(false)}>
                     No

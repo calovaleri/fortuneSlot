@@ -8,7 +8,7 @@ export function DeckPile() {
           <span className="bj-back-logo">FH</span>
         </span>
       </div>
-      <span className="bj-deck-label">Deck</span>
+      <span className="bj-deck-label">Mazzo</span>
     </div>
   )
 }

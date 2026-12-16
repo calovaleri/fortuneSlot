@@ -178,14 +178,14 @@ export function settleMainHand(
   const pBj = !opts.fromSplit && isBlackjack(player)
   const dBj = isBlackjack(dealer)
 
-  if (pBj && dBj) return { net: 0, label: 'Push BJ' }
+  if (pBj && dBj) return { net: 0, label: 'Pareggio Blackjack' }
   if (pBj) return { net: bet * 1.5, label: 'Blackjack 3:2' }
-  if (dBj) return { net: -bet, label: 'Dealer BJ' }
-  if (p > 21) return { net: -bet, label: 'Bust' }
-  if (d > 21) return { net: bet, label: 'Dealer bust' }
-  if (p > d) return { net: bet, label: 'Win' }
-  if (p < d) return { net: -bet, label: 'Lose' }
-  return { net: 0, label: 'Push' }
+  if (dBj) return { net: -bet, label: 'Blackjack del banco' }
+  if (p > 21) return { net: -bet, label: 'Sballato' }
+  if (d > 21) return { net: bet, label: 'Banco sballato' }
+  if (p > d) return { net: bet, label: 'Vinto' }
+  if (p < d) return { net: -bet, label: 'Perso' }
+  return { net: 0, label: 'Pareggio' }
 }
 
 export type BjSimReport = {
