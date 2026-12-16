@@ -100,17 +100,20 @@ export function AliDoro() {
     .map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(2)},${p.y.toFixed(2)}`)
     .join(' ')
 
-  /** Inclinazione aquila coerente con la salita della curva. */
+  /** Inclinazione aquila coerente con la salita (più dolce, non clampata a -32). */
   const eagleTilt = useMemo(() => {
-    if (crashed) return -28
+    if (crashed) return -26
     if (!flying || points.length < 2) return 0
-    const a = points[points.length - 2]!
+    const a = points[Math.max(0, points.length - 4)]!
     const b = points[points.length - 1]!
-    const dx = Math.max(0.05, b.x - a.x)
+    const dx = Math.max(0.2, b.x - a.x)
     const dy = a.y - b.y
     const deg = (-Math.atan2(dy, dx) * 180) / Math.PI
-    return Math.max(-32, Math.min(-4, deg - 6))
-  }, [crashed, flying, points])
+    /* Mix con quota: salita ripida → più nose-up, alta quota → più livellato. */
+    const climb = Math.max(-28, Math.min(-6, deg * 0.85 - 4))
+    const leveled = climb + altitude * 14
+    return Math.max(-28, Math.min(-5, leveled))
+  }, [altitude, crashed, flying, points])
 
   function bumpBet(next: number) {
     setBet(clampBet(next, Math.max(balance, bet)))
@@ -482,12 +485,12 @@ export function AliDoro() {
               animate={
                 flying || crashed
                   ? {
-                      left: `${Math.min(92, tip.x)}%`,
-                      top: `${Math.min(88, tip.y)}%`,
+                      left: `${Math.min(90, tip.x)}%`,
+                      top: `${Math.min(86, tip.y)}%`,
                       rotate: eagleTilt,
-                      scale: mult >= 8 ? 0.55 : 1,
+                      scale: mult >= 10 ? 0.72 : mult >= 5 ? 0.85 : 1,
                     }
-                  : { left: '6%', top: '78%', rotate: 0, scale: 1 }
+                  : { left: '8%', top: '66%', rotate: 0, scale: 1 }
               }
               transition={{ type: 'tween', duration: flying ? 0.06 : 0.4 }}
             >

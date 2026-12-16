@@ -13,8 +13,9 @@ function Cloud({ className, d, gid }: { className: string; d: string; gid: strin
     <svg className={className} viewBox="0 0 200 80" preserveAspectRatio="xMidYMid meet" aria-hidden>
       <defs>
         <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#c7d2fe" stopOpacity="0.22" />
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.72" />
+          <stop offset="55%" stopColor="#e8eef8" stopOpacity="0.42" />
+          <stop offset="100%" stopColor="#c7d2fe" stopOpacity="0.18" />
         </linearGradient>
       </defs>
       <path d={d} fill={`url(#${gid})`} />

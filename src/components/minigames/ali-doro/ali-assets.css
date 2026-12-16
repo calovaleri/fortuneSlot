@@ -10,11 +10,17 @@
 
 .ali-eagle-trail-svg {
   position: absolute;
-  right: 62%;
-  top: 42%;
+  right: 78%;
+  top: 48%;
   transform: translateY(-50%);
   opacity: 0;
   pointer-events: none;
+  z-index: 0;
+}
+
+.ali-eagle-wrap .ali-eagle-svg {
+  position: relative;
+  z-index: 1;
 }
 
 .ali-eagle-wrap.is-flying .ali-eagle-trail-svg {
@@ -57,9 +63,17 @@
   }
 }
 
-/* Override transform-origin legacy (60px) → pivot ali nuovo SVG */
+/* Pivot ali — viewBox 200×130 */
 .ali-play .ali-eagle-svg .wing {
-  transform-origin: 80px 52px;
+  transform-origin: 100px 64px;
+}
+
+.ali-play .ali-eagle-svg .wing-l {
+  transform-origin: 88px 64px;
+}
+
+.ali-play .ali-eagle-svg .wing-r {
+  transform-origin: 112px 64px;
 }
 
 .ali-play .ali-eagle-svg.is-flying .wing-l {
@@ -106,8 +120,8 @@
 }
 
 .ali-play .ali-eagle {
-  margin-left: -48px;
-  margin-top: -34px;
+  margin-left: -52px;
+  margin-top: -36px;
 }
 
 /* Parallasse montagne / prato / nuvole */
@@ -156,7 +170,8 @@
   position: absolute;
   width: clamp(120px, 22vw, 240px);
   height: auto;
-  opacity: 0.42;
+  opacity: 0.48;
+  filter: blur(0.4px);
   will-change: transform;
 }
 
@@ -236,10 +251,10 @@
   will-change: transform, opacity;
 }
 
-/* Layer 1 lontano — scorre poco, scompare tardi */
+/* Layer 1 lontano — scorre poco, scompare oltre ~10x (alt→1) */
 .ali-mtn.l1 {
   transform: translateY(calc(var(--ali-alt) * 18%));
-  opacity: calc(1 - var(--ali-alt) * 0.95);
+  opacity: calc(1 - var(--ali-alt) * 1.15);
 }
 
 /* Layer 2 medio */
@@ -287,18 +302,19 @@
   }
 
   .ali-play .ali-eagle {
-    margin-left: -30px;
-    margin-top: -22px;
+    margin-left: -34px;
+    margin-top: -24px;
   }
 
   .ali-play .ali-eagle-svg {
-    width: 58px !important;
+    width: 62px !important;
     height: auto !important;
   }
 
   .ali-play .ali-eagle-trail-svg {
-    width: 48px !important;
+    width: 52px !important;
     height: auto !important;
+    right: 72%;
   }
 
   .ali-mtn.l1,

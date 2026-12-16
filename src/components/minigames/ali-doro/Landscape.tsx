@@ -157,14 +157,14 @@ export function MeadowAndTrees() {
           })}
         </g>
         <g transform="translate(0 118)">
-          <Tree x={80} scale={1.15} />
-          <Tree x={180} scale={0.85} />
-          <Tree x={290} scale={1.05} />
-          <Tree x={420} scale={0.95} />
-          <Tree x={560} scale={1.2} />
-          <Tree x={700} scale={0.8} />
-          <Tree x={840} scale={1.1} />
-          <Tree x={980} scale={0.9} />
+          <Tree x={200} scale={1.05} />
+          <Tree x={320} scale={0.85} />
+          <Tree x={440} scale={1.1} />
+          <Tree x={560} scale={0.95} />
+          <Tree x={700} scale={1.15} />
+          <Tree x={820} scale={0.8} />
+          <Tree x={940} scale={1.05} />
+          <Tree x={1080} scale={0.9} />
         </g>
       </svg>
     </div>
