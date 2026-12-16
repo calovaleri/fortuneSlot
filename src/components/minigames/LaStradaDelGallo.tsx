@@ -87,15 +87,21 @@ export function LaStradaDelGallo() {
     return Math.max(0, Math.min(lanes - VISIBLE_LANES, focus - 1))
   }, [step, lanes])
 
-  /** Posizione gallina: marciapiede (step 0) poi centro corsia step. */
-  const chickenX = useMemo(() => {
-    if (step === 0) return 7.5
-    const laneInView = step - 1 - scrollIndex
+  function laneCenterX(stepIndex: number, scroll: number) {
+    if (stepIndex <= 0) return 7.5
+    const laneInView = stepIndex - 1 - scroll
     const roadLeft = 18
     const roadWidth = 78
     const laneW = roadWidth / VISIBLE_LANES
     return roadLeft + laneInView * laneW + laneW / 2
-  }, [step, scrollIndex])
+  }
+
+  /** Posizione gallina: marciapiede (step 0) poi centro corsia step. */
+  const chickenX = useMemo(() => laneCenterX(step, scrollIndex), [step, scrollIndex])
+  const nextChickenX = useMemo(
+    () => laneCenterX(Math.min(step + 1, lanes), scrollIndex),
+    [step, scrollIndex, lanes],
+  )
 
   function bumpBet(next: number) {
     setBet(clampBet(next, Math.max(balance, bet)))
@@ -133,8 +139,8 @@ export function LaStradaDelGallo() {
   function advance() {
     if (!active || bust || step >= lanes || passing) return
     setPassing(true)
-    setDust(true)
-    window.setTimeout(() => setDust(false), 520)
+    window.setTimeout(() => setDust(true), 320)
+    window.setTimeout(() => setDust(false), 700)
 
     const lane = step
     trafficId.current += 1
@@ -263,16 +269,20 @@ export function LaStradaDelGallo() {
             <div className="cr-world" aria-label="Strada del Gallo">
               {/* Aiuola */}
               <div className="cr-garden" aria-hidden>
-                {Array.from({ length: 14 }, (_, i) => (
-                  <span key={i} className="cr-bush" style={{ top: `${6 + i * 7}%` }} />
+                {Array.from({ length: 16 }, (_, i) => (
+                  <span key={`g${i}`} className="cr-grass-tuft" style={{ top: `${4 + i * 6}%` }} />
+                ))}
+                {Array.from({ length: 10 }, (_, i) => (
+                  <span key={`b${i}`} className="cr-bush" style={{ top: `${8 + i * 9}%` }} />
                 ))}
               </div>
 
-              {/* Marciapiede */}
+              {/* Marciapiede + cordolo */}
               <div className="cr-sidewalk" aria-hidden>
                 {Array.from({ length: 12 }, (_, i) => (
                   <span key={i} className="cr-slab" />
                 ))}
+                <div className="cr-curb" />
               </div>
 
               {/* Strada */}
@@ -300,11 +310,12 @@ export function LaStradaDelGallo() {
                             <motion.div
                               key={`hit-${traffic.id}`}
                               className="cr-vehicle is-threat"
-                              initial={{ top: '-30%', opacity: 1 }}
-                              animate={{ top: '110%' }}
+                              initial={{ top: '-30%', opacity: 1, x: 0 }}
+                              animate={{ top: '110%', x: [0, 2, -2, 1, 0] }}
                               exit={{ opacity: 0 }}
                               transition={{ duration: 0.5, ease: 'linear' }}
                             >
+                              <span className="cr-vehicle-trail" aria-hidden />
                               <Vehicle color={traffic.color} kind={traffic.kind} />
                             </motion.div>
                           ) : null}
@@ -315,13 +326,14 @@ export function LaStradaDelGallo() {
                             <motion.div
                               key={v.id}
                               className="cr-vehicle is-ambient"
-                              initial={{ top: '-35%', opacity: 0.9 }}
-                              animate={{ top: '115%' }}
+                              initial={{ top: '-35%', opacity: 0.95, x: 0 }}
+                              animate={{ top: '115%', x: [0, 1.5, -1.5, 0] }}
                               transition={{
                                 duration: 1.6 + (v.kind % 3) * 0.35,
                                 ease: 'linear',
                               }}
                             >
+                              <span className="cr-vehicle-trail" aria-hidden />
                               <Vehicle color={v.color} kind={v.kind} />
                             </motion.div>
                           ))}
@@ -334,25 +346,60 @@ export function LaStradaDelGallo() {
 
             {/* Gallina */}
             <motion.div
-              className={`cr-chicken ${bust ? 'hit' : ''} ${celebrate ? 'win' : ''}`}
-              animate={{
-                left: `${chickenX}%`,
-                top: '58%',
-                y: passing && !bust ? [0, -22, 0] : 0,
-                rotate: bust ? 55 : 0,
-                scaleY: bust ? 0.32 : 1,
-                scaleX: bust ? 1.45 : 1,
-              }}
-              transition={{ type: 'spring', stiffness: 170, damping: 15 }}
+              className={`cr-chicken ${bust ? 'hit' : ''} ${celebrate ? 'win' : ''} ${
+                passing && !bust ? 'is-jumping' : ''
+              }`}
+              animate={
+                bust
+                  ? {
+                      left: `${chickenX}%`,
+                      top: '58%',
+                      rotate: 55,
+                      scaleY: 0.28,
+                      scaleX: 1.55,
+                      y: 0,
+                    }
+                  : passing
+                    ? {
+                        left: [`${chickenX}%`, `${nextChickenX}%`],
+                        top: '58%',
+                        y: [0, -42, 0],
+                        scaleY: [1, 0.86, 1.14, 0.9, 1],
+                        scaleX: [1, 1.1, 0.88, 1.08, 1],
+                        rotate: 0,
+                      }
+                    : {
+                        left: `${chickenX}%`,
+                        top: '58%',
+                        y: 0,
+                        scaleY: 1,
+                        scaleX: 1,
+                        rotate: 0,
+                      }
+              }
+              transition={
+                passing && !bust
+                  ? {
+                      left: { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
+                      y: { duration: 0.48, times: [0, 0.45, 1], ease: 'easeOut' },
+                      scaleY: { duration: 0.48, times: [0, 0.2, 0.45, 0.78, 1] },
+                      scaleX: { duration: 0.48, times: [0, 0.2, 0.45, 0.78, 1] },
+                    }
+                  : { type: 'spring', stiffness: 170, damping: 15 }
+              }
             >
               <div className={!passing && !bust ? 'cr-chicken-bob' : undefined}>
-                <Chicken hit={bust} win={celebrate} size={68} />
+                <Chicken hit={bust} win={celebrate} size={104} />
               </div>
             </motion.div>
 
             {dust ? (
               <DustBurst
-                style={{ left: `${chickenX}%`, top: '68%', transform: 'translateX(-50%)' }}
+                style={{
+                  left: `${nextChickenX}%`,
+                  top: '72%',
+                  transform: 'translateX(-50%)',
+                }}
               />
             ) : null}
 
