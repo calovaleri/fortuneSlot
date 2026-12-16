@@ -147,10 +147,10 @@
 
 .cr-grass-tuft {
   position: absolute;
-  width: 72%;
-  height: 4.8%;
+  width: 80%;
+  height: 6%;
   z-index: 2;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4));
   pointer-events: none;
 }
 
@@ -163,17 +163,81 @@
   position: absolute;
   left: 8%;
   width: 84%;
-  height: 8%;
+  height: 9%;
   z-index: 3;
-  border-radius: 50% 50% 42% 42%;
+  border-radius: 48% 52% 45% 55% / 60% 55% 45% 40%;
   background:
-    radial-gradient(circle at 30% 28%, #bbf7d0 0%, transparent 42%),
-    radial-gradient(circle at 70% 32%, #86efac 0%, transparent 40%),
-    radial-gradient(circle at 50% 55%, #4ade80 0%, #166534 62%, #052e16 100%);
+    radial-gradient(circle at 28% 22%, #bbf7d0 0%, transparent 38%),
+    radial-gradient(circle at 72% 26%, #86efac 0%, transparent 36%),
+    radial-gradient(ellipse at 50% 70%, #166534 0%, #052e16 75%),
+    radial-gradient(circle at 50% 45%, #4ade80 0%, #15803d 55%, #14532d 100%);
   box-shadow:
-    inset 0 -6px 10px rgba(0, 0, 0, 0.35),
-    inset 0 3px 4px rgba(255, 255, 255, 0.22),
-    0 3px 6px rgba(0, 0, 0, 0.3);
+    inset 0 -8px 12px rgba(0, 0, 0, 0.4),
+    inset 0 4px 5px rgba(255, 255, 255, 0.28),
+    0 4px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* Cespugli multilobo (non pill identiche) */
+.cr-bush-1::before,
+.cr-bush-2::before,
+.cr-bush-3::before,
+.cr-bush-1::after,
+.cr-bush-2::after,
+.cr-bush-3::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.cr-bush-1::before {
+  left: -8%;
+  top: 18%;
+  width: 42%;
+  height: 70%;
+  background: radial-gradient(circle at 40% 35%, #86efac, #166534 70%);
+  box-shadow: inset 0 -3px 5px rgba(0, 0, 0, 0.3);
+}
+
+.cr-bush-1::after {
+  right: -6%;
+  top: 10%;
+  width: 48%;
+  height: 78%;
+  background: radial-gradient(circle at 45% 30%, #4ade80, #14532d 72%);
+  box-shadow: inset 0 -3px 5px rgba(0, 0, 0, 0.28);
+}
+
+.cr-bush-2::before {
+  left: 5%;
+  top: -15%;
+  width: 55%;
+  height: 65%;
+  background: radial-gradient(circle at 40% 40%, #bbf7d0, #22c55e 65%, #166534);
+}
+
+.cr-bush-2::after {
+  right: 0;
+  bottom: -5%;
+  width: 50%;
+  height: 55%;
+  background: radial-gradient(circle at 50% 30%, #4ade80, #14532d);
+}
+
+.cr-bush-3::before {
+  left: -5%;
+  bottom: 0;
+  width: 60%;
+  height: 55%;
+  background: radial-gradient(circle at 35% 30%, #86efac, #15803d 70%);
+}
+
+.cr-bush-3::after {
+  right: -10%;
+  top: 5%;
+  width: 45%;
+  height: 80%;
+  background: radial-gradient(circle at 40% 35%, #22c55e, #052e16 75%);
 }
 
 .cr-sidewalk {
@@ -211,20 +275,40 @@
   position: relative;
   overflow: hidden;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, transparent 22%, rgba(0, 0, 0, 0.22) 70%, rgba(0, 0, 0, 0.48) 100%),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.25), transparent 12%, transparent 88%, rgba(0, 0, 0, 0.25)),
-    linear-gradient(180deg, #4a5080 0%, #2f3358 28%, #1e2340 58%, #12182c 82%, #0a0e1a 100%);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, transparent 18%, rgba(0, 0, 0, 0.28) 65%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.28), transparent 14%, transparent 86%, rgba(0, 0, 0, 0.28)),
+    linear-gradient(180deg, #555b8a 0%, #353a66 26%, #232848 55%, #151a30 80%, #0a0e1a 100%);
 }
 
+/* Grana asfalto visibile (speckle + noise) */
 .cr-road::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.48;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.85'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.7;
+  mix-blend-mode: soft-light;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.22) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 48% 32%, rgba(255, 255, 255, 0.16) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 78% 22%, rgba(0, 0, 0, 0.35) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 28% 58%, rgba(255, 255, 255, 0.14) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 62% 72%, rgba(0, 0, 0, 0.4) 0 1.3px, transparent 2px),
+    radial-gradient(circle at 88% 64%, rgba(255, 255, 255, 0.18) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 18% 86%, rgba(0, 0, 0, 0.32) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 54% 48%, rgba(255, 255, 255, 0.12) 0 0.8px, transparent 1.3px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='64' height='64' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  background-size:
+    28px 28px,
+    34px 34px,
+    22px 22px,
+    40px 40px,
+    26px 26px,
+    32px 32px,
+    36px 36px,
+    18px 18px,
+    64px 64px;
 }
 
 .cr-road::after {
@@ -233,12 +317,15 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.18;
+  opacity: 0.28;
+  mix-blend-mode: overlay;
   background:
     repeating-linear-gradient(
       125deg,
-      transparent 0 3px,
-      rgba(255, 255, 255, 0.03) 3px 4px
+      transparent 0 2px,
+      rgba(255, 255, 255, 0.05) 2px 3px,
+      transparent 3px 5px,
+      rgba(0, 0, 0, 0.06) 5px 6px
     );
 }
 

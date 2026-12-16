@@ -13,9 +13,10 @@ export function Chicken({ hit, win, size = 110 }: ChickenProps) {
   return (
     <svg
       className={`cr-chicken-svg ${hit ? 'is-hit' : ''} ${win ? 'is-win' : ''}`}
-      viewBox="8 4 104 124"
+      viewBox="4 0 112 136"
       width={size}
-      height={size * 1.12}
+      height={size * 1.18}
+      overflow="visible"
       aria-hidden
     >
       <defs>
@@ -71,14 +72,14 @@ export function Chicken({ hit, win, size = 110 }: ChickenProps) {
         </filter>
       </defs>
 
-      {/* Ombra a terra — ellisse sfocata */}
+      {/* Ombra a terra — ellisse sfocata (spazio sotto per non clippare il blur) */}
       <ellipse
         cx="60"
-        cy="122"
-        rx="36"
-        ry="8"
+        cy="126"
+        rx="38"
+        ry="9"
         fill="#000"
-        opacity="0.4"
+        opacity="0.42"
         filter={`url(#crGroundBlur-${uid})`}
       />
 

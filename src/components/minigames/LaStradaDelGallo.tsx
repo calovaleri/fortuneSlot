@@ -267,43 +267,47 @@ export function LaStradaDelGallo() {
             </button>
 
             <div className="cr-world" aria-label="Strada del Gallo">
-              {/* Aiuola — erba con ciuffi SVG + cespugli volume */}
+              {/* Aiuola — erba con ciuffi SVG + cespugli multilobo */}
               <div className="cr-garden" aria-hidden>
                 <div className="cr-garden-light" />
-                {Array.from({ length: 18 }, (_, i) => (
+                {Array.from({ length: 14 }, (_, i) => (
                   <span
                     key={`g${i}`}
                     className="cr-grass-tuft"
                     style={{
-                      top: `${2 + i * 5.4}%`,
-                      left: `${8 + ((i * 17) % 55)}%`,
-                      transform: `scale(${0.85 + (i % 3) * 0.12})`,
+                      top: `${3 + i * 6.8}%`,
+                      left: `${6 + ((i * 23) % 48)}%`,
+                      width: `${78 + (i % 3) * 8}%`,
+                      height: `${5.5 + (i % 2) * 1.2}%`,
+                      zIndex: 2 + (i % 2),
                     }}
                   >
-                    <svg viewBox="0 0 40 28" width="100%" height="100%">
+                    <svg viewBox="0 0 48 36" width="100%" height="100%" overflow="visible">
                       <defs>
                         <linearGradient id={`blade${i}`} x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#bbf7d0" />
-                          <stop offset="45%" stopColor="#4ade80" />
+                          <stop offset="0%" stopColor="#86efac" />
+                          <stop offset="40%" stopColor="#22c55e" />
                           <stop offset="100%" stopColor="#14532d" />
                         </linearGradient>
                       </defs>
-                      <path d="M20 26 C18 14 12 4 8 2 C14 8 16 18 18 26 Z" fill={`url(#blade${i})`} />
-                      <path d="M20 26 C20 12 22 3 28 1 C24 8 22 16 21 26 Z" fill="#86efac" />
-                      <path d="M20 26 C22 16 28 6 34 3 C28 10 24 18 22 26 Z" fill={`url(#blade${i})`} />
-                      <path d="M20 26 C16 18 10 10 4 8 C10 12 14 20 17 26 Z" fill="#166534" opacity="0.85" />
-                      <path d="M20 26 C24 18 30 10 36 7 C30 12 26 20 23 26 Z" fill="#15803d" opacity="0.9" />
+                      <ellipse cx="24" cy="32" rx="14" ry="3" fill="#052e16" opacity="0.35" />
+                      <path d="M24 34 C20 18 10 8 4 4 C12 12 16 24 20 34 Z" fill="#166534" />
+                      <path d="M24 34 C22 16 18 6 14 2 C18 10 20 22 22 34 Z" fill={`url(#blade${i})`} />
+                      <path d="M24 34 C24 14 26 4 32 1 C28 10 26 22 25 34 Z" fill="#4ade80" />
+                      <path d="M24 34 C28 18 36 8 44 5 C36 12 30 24 28 34 Z" fill="#15803d" />
+                      <path d="M24 34 C26 20 34 10 42 8 C34 14 30 24 27 34 Z" fill={`url(#blade${i})`} />
+                      <path d="M22 8 C23 4 25 4 26 8" fill="#bbf7d0" opacity="0.55" />
                     </svg>
                   </span>
                 ))}
-                {Array.from({ length: 10 }, (_, i) => (
+                {Array.from({ length: 9 }, (_, i) => (
                   <span
                     key={`b${i}`}
-                    className="cr-bush"
+                    className={`cr-bush cr-bush-${(i % 3) + 1}`}
                     style={{
-                      top: `${6 + i * 9}%`,
-                      left: `${4 + (i % 2) * 10}%`,
-                      width: `${70 + (i % 3) * 10}%`,
+                      top: `${7 + i * 10}%`,
+                      left: `${2 + (i % 3) * 8}%`,
+                      width: `${68 + (i % 3) * 12}%`,
                     }}
                   />
                 ))}
