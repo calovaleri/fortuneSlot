@@ -12,6 +12,9 @@
   --font-display: "Cinzel", Georgia, serif;
   --font-body: "Figtree", system-ui, sans-serif;
   --symbol-h: 88px;
+  /* Updated live by useDeviceLayout (visualViewport-aware) */
+  --app-height: 100dvh;
+  --app-width: 100vw;
   color-scheme: dark;
 }
 
@@ -30,10 +33,23 @@ html.play-immersive body {
   html.play-immersive body,
   html.play-immersive #root {
     height: 100% !important;
-    max-height: 100dvh !important;
+    max-height: var(--app-height, 100dvh) !important;
     overflow: hidden !important;
     overscroll-behavior: none;
   }
+}
+
+/* JS-driven lock when PlayShell reports mobile/tablet-portrait */
+html.play-immersive[data-layout='mobile'],
+html.play-immersive[data-layout='mobile'] body,
+html.play-immersive[data-layout='mobile'] #root,
+html.play-immersive[data-layout='tablet'][data-orientation='portrait'],
+html.play-immersive[data-layout='tablet'][data-orientation='portrait'] body,
+html.play-immersive[data-layout='tablet'][data-orientation='portrait'] #root {
+  height: 100% !important;
+  max-height: var(--app-height, 100dvh) !important;
+  overflow: hidden !important;
+  overscroll-behavior: none;
 }
 
 html.scroll-lock,

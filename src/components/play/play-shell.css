@@ -2,8 +2,9 @@
 
 .play-shell {
   --play-bar-h: 3.35rem;
+  --play-fit-scale: 1;
   min-height: 100svh;
-  min-height: 100dvh;
+  min-height: var(--app-height, 100dvh);
   height: auto;
   display: flex;
   flex-direction: column;
@@ -16,7 +17,7 @@
   animation: play-shell-enter 0.38s ease-out both;
 }
 
-/* Desktop may scroll if needed; ≤768px lock is in play-mobile.css (100dvh, overflow hidden) */
+/* Desktop may scroll if needed; mobile/tablet lock via .layout-* + play-mobile.css */
 
 .play-shell.is-exiting {
   animation: play-shell-exit 0.22s ease-in both;

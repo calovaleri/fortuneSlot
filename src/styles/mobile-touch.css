@@ -30,6 +30,12 @@ body {
     touch-action: pan-y;
   }
 
+  .site-shell.layout-mobile,
+  .site-shell.layout-tablet {
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
   body {
     background-attachment: scroll;
   }

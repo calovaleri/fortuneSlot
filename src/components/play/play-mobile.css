@@ -1,13 +1,308 @@
-/* Mobile play — 100dvh, zero scroll, game + compact controls
-   Applies inside .play-shell on phones/tablets (≤768px). */
+/* Mobile / adaptive play — driven by useDeviceLayout (.layout-mobile) + media fallback.
+   Uses --app-height (visualViewport) so browser chrome / keyboard never clips CTAs. */
+
+/* JS class path (authoritative when PlayShell mounts) */
+.play-shell.layout-mobile,
+.play-shell.layout-tablet.is-portrait {
+  --play-bar-h: 3.25rem;
+  --play-panel-max: 38%;
+  --play-fit-scale: 1;
+  height: var(--app-height, 100dvh) !important;
+  max-height: var(--app-height, 100dvh) !important;
+  min-height: var(--app-height, 100dvh) !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: manipulation !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box !important;
+}
+
+.play-shell.layout-mobile .play-shell-stage,
+.play-shell.layout-tablet.is-portrait .play-shell-stage {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: hidden !important;
+}
+
+.play-shell.layout-mobile .play-shell-stage.is-fit-scaled > *,
+.play-shell.layout-tablet.is-portrait .play-shell-stage.is-fit-scaled > * {
+  transform: scale(var(--play-fit-scale, 1));
+  transform-origin: top center;
+  width: 100%;
+}
+
+/* Landscape (mobile + tablet): compact two-column, locked to --app-height */
+.play-shell.layout-mobile.is-landscape,
+.play-shell.layout-tablet.is-landscape {
+  --play-bar-h: 2.6rem;
+  height: var(--app-height, 100dvh) !important;
+  max-height: var(--app-height, 100dvh) !important;
+  min-height: var(--app-height, 100dvh) !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.play-shell.layout-mobile.is-landscape .play-shell-bar,
+.play-shell.layout-tablet.is-landscape .play-shell-bar {
+  flex: 0 0 var(--play-bar-h) !important;
+  min-height: var(--play-bar-h) !important;
+  max-height: var(--play-bar-h) !important;
+  padding: 0.15rem 0.35rem !important;
+}
+
+.play-shell.layout-mobile.is-landscape .play-shell-stage,
+.play-shell.layout-tablet.is-landscape .play-shell-stage {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  padding: 0.15rem 0.25rem 0.25rem !important;
+}
+
+.play-shell.layout-mobile.is-landscape .mg-play,
+.play-shell.layout-mobile.is-landscape .bj-play,
+.play-shell.layout-mobile.is-landscape .ali-play,
+.play-shell.layout-mobile.is-landscape .cr-play,
+.play-shell.layout-mobile.is-landscape .slot-shell,
+.play-shell.layout-mobile.is-landscape .caduta-play,
+.play-shell.layout-mobile.is-landscape .mg-play-wrap,
+.play-shell.layout-mobile.is-landscape .play-slot-stage,
+.play-shell.layout-tablet.is-landscape .mg-play,
+.play-shell.layout-tablet.is-landscape .bj-play,
+.play-shell.layout-tablet.is-landscape .ali-play,
+.play-shell.layout-tablet.is-landscape .cr-play,
+.play-shell.layout-tablet.is-landscape .slot-shell,
+.play-shell.layout-tablet.is-landscape .caduta-play,
+.play-shell.layout-tablet.is-landscape .mg-play-wrap,
+.play-shell.layout-tablet.is-landscape .play-slot-stage {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.play-shell.layout-mobile.is-landscape .mg-play-layout,
+.play-shell.layout-mobile.is-landscape .cr-layout,
+.play-shell.layout-mobile.is-landscape .ali-layout,
+.play-shell.layout-mobile.is-landscape .bj-layout,
+.play-shell.layout-tablet.is-landscape .mg-play-layout,
+.play-shell.layout-tablet.is-landscape .cr-layout,
+.play-shell.layout-tablet.is-landscape .ali-layout,
+.play-shell.layout-tablet.is-landscape .bj-layout {
+  display: grid !important;
+  grid-template-columns: minmax(200px, 36%) minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+  flex-direction: row !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  gap: 0.35rem !important;
+  overflow: hidden !important;
+}
+
+.play-shell.layout-mobile.is-landscape .mg-play-side,
+.play-shell.layout-mobile.is-landscape .cr-panel,
+.play-shell.layout-mobile.is-landscape .ali-panel,
+.play-shell.layout-mobile.is-landscape .bj-panel,
+.play-shell.layout-tablet.is-landscape .mg-play-side,
+.play-shell.layout-tablet.is-landscape .cr-panel,
+.play-shell.layout-tablet.is-landscape .ali-panel,
+.play-shell.layout-tablet.is-landscape .bj-panel {
+  order: 0 !important;
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  width: 100% !important;
+  max-width: none !important;
+  max-height: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+.play-shell.layout-mobile.is-landscape .mg-play-main,
+.play-shell.layout-mobile.is-landscape .cr-stage-wrap,
+.play-shell.layout-mobile.is-landscape .ali-stage-wrap,
+.play-shell.layout-mobile.is-landscape .bj-table-wrap,
+.play-shell.layout-mobile.is-landscape .temple-frame,
+.play-shell.layout-tablet.is-landscape .mg-play-main,
+.play-shell.layout-tablet.is-landscape .cr-stage-wrap,
+.play-shell.layout-tablet.is-landscape .ali-stage-wrap,
+.play-shell.layout-tablet.is-landscape .bj-table-wrap,
+.play-shell.layout-tablet.is-landscape .temple-frame {
+  order: 0 !important;
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  position: relative !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+}
+
+.play-shell.layout-mobile.is-landscape .bj-table,
+.play-shell.layout-mobile.is-landscape .cr-stage,
+.play-shell.layout-mobile.is-landscape .ali-sky,
+.play-shell.layout-tablet.is-landscape .bj-table,
+.play-shell.layout-tablet.is-landscape .cr-stage,
+.play-shell.layout-tablet.is-landscape .ali-sky {
+  position: absolute !important;
+  inset: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
+/* Landscape panel: body scrolls, foot (CTA) always pinned at bottom of column */
+.play-shell.layout-mobile.is-landscape .bj-panel-body,
+.play-shell.layout-tablet.is-landscape .bj-panel-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.play-shell.layout-mobile.is-landscape .bj-panel-foot,
+.play-shell.layout-tablet.is-landscape .bj-panel-foot {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  z-index: 4;
+  background: rgba(6, 14, 11, 0.98);
+}
+
+.play-shell.layout-mobile.is-landscape .mg-play-side > .mg-bet-block,
+.play-shell.layout-mobile.is-landscape .mg-play-side > .mg-side-actions,
+.play-shell.layout-mobile.is-landscape .mg-play-side > .mg-options-drawer,
+.play-shell.layout-tablet.is-landscape .mg-play-side > .mg-bet-block,
+.play-shell.layout-tablet.is-landscape .mg-play-side > .mg-side-actions,
+.play-shell.layout-tablet.is-landscape .mg-play-side > .mg-options-drawer {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.play-shell.layout-mobile.is-landscape .mg-actions-slot,
+.play-shell.layout-tablet.is-landscape .mg-actions-slot,
+.play-shell.layout-mobile.is-landscape .ali-cta,
+.play-shell.layout-tablet.is-landscape .ali-cta,
+.play-shell.layout-mobile.is-landscape .cr-actions,
+.play-shell.layout-tablet.is-landscape .cr-actions {
+  flex: 0 0 auto !important;
+  margin-top: auto !important;
+  position: relative !important;
+  z-index: 4;
+  background: rgba(6, 14, 11, 0.98);
+}
+
+.play-shell.layout-mobile.is-landscape .bj-btn-deal,
+.play-shell.layout-tablet.is-landscape .bj-btn-deal {
+  background: linear-gradient(180deg, #ffe9a0, #f5d76e 28%, #d4af37 62%, #8a6914) !important;
+  color: #1a1208 !important;
+  border: 1px solid #fff1b8 !important;
+  min-height: 44px !important;
+}
+
+.play-shell.layout-mobile.is-landscape .bj-anim-toggle,
+.play-shell.layout-tablet.is-landscape .bj-anim-toggle,
+.play-shell.layout-tablet.is-portrait .bj-anim-toggle {
+  display: none !important;
+}
+
+.play-shell.layout-mobile.is-landscape .bj-tools,
+.play-shell.layout-tablet.is-landscape .bj-tools {
+  display: flex !important;
+  gap: 0.2rem;
+}
+
+.play-shell.layout-mobile.is-landscape .bj-tools .mg-btn,
+.play-shell.layout-tablet.is-landscape .bj-tools .mg-btn {
+  min-height: 28px !important;
+  height: 28px !important;
+  font-size: 0.55rem !important;
+}
+
+.play-shell.layout-mobile.is-landscape .bj-panel-foot,
+.play-shell.layout-tablet.is-landscape .bj-panel-foot {
+  gap: 0.12rem !important;
+  padding-top: 0.1rem;
+}
+
+.play-shell.layout-tablet.is-portrait .bj-tools {
+  display: flex !important;
+}
+
+.play-shell.layout-mobile.is-landscape .slot-shell,
+.play-shell.layout-tablet.is-landscape .slot-shell {
+  display: grid !important;
+  grid-template-columns: minmax(200px, 34%) minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  gap: 0.35rem !important;
+  overflow: hidden !important;
+}
+
+.play-shell.layout-mobile.is-landscape .slot-shell > .bet-control,
+.play-shell.layout-mobile.is-landscape .slot-shell > .action-row,
+.play-shell.layout-tablet.is-landscape .slot-shell > .bet-control,
+.play-shell.layout-tablet.is-landscape .slot-shell > .action-row {
+  grid-column: 1;
+  max-height: none !important;
+}
+
+.play-shell.layout-mobile.is-landscape .slot-shell > .temple-frame,
+.play-shell.layout-tablet.is-landscape .slot-shell > .temple-frame {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  min-height: 0 !important;
+  height: 100% !important;
+}
+
+/* Desktop: keep existing two-column play-shell.css */
+.play-shell.layout-desktop {
+  height: auto;
+  max-height: none;
+  min-height: 100dvh;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+/* Very narrow phones */
+.play-shell.layout-mobile[data-band='mobile'] {
+  --play-bar-h: 3rem;
+}
+
+@media (max-width: 360px) {
+  .play-shell.layout-mobile {
+    --play-bar-h: 2.85rem;
+  }
+
+  .play-shell.layout-mobile .play-shell-title strong {
+    font-size: 0.72rem;
+  }
+
+  .play-shell.layout-mobile .mg-btn.primary,
+  .play-shell.layout-mobile .cr-btn.primary,
+  .play-shell.layout-mobile .ali-cta,
+  .play-shell.layout-mobile .bj-btn-deal,
+  .play-shell.layout-mobile .spin-book {
+    min-height: 46px !important;
+    font-size: 0.85rem;
+  }
+}
 
 @media (max-width: 768px) {
-  /* ── Shell lock ── */
+  /* ── Shell lock (media fallback before/without JS class) ── */
   html.play-immersive,
   html.play-immersive body,
   html.play-immersive #root {
     height: 100% !important;
-    max-height: 100dvh !important;
+    max-height: var(--app-height, 100dvh) !important;
     overflow: hidden !important;
     overscroll-behavior: none !important;
     touch-action: none;
@@ -15,10 +310,10 @@
 
   .play-shell {
     --play-bar-h: 3.25rem;
-    --play-panel-max: 38dvh;
-    height: 100dvh !important;
-    max-height: 100dvh !important;
-    min-height: 100dvh !important;
+    --play-panel-max: 38%;
+    height: var(--app-height, 100dvh) !important;
+    max-height: var(--app-height, 100dvh) !important;
+    min-height: var(--app-height, 100dvh) !important;
     overflow: hidden !important;
     overscroll-behavior: none !important;
     touch-action: manipulation !important;
@@ -56,11 +351,15 @@
   .play-shell-stage {
     flex: 1 1 auto !important;
     min-height: 0 !important;
-    max-height: calc(100dvh - var(--play-bar-h)) !important;
+    max-height: none !important;
     padding: 0.2rem 0.3rem 0.3rem !important;
     overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
+  }
+
+  .play-shell .play-slot-stage {
+    min-height: 0 !important;
   }
 
   .play-shell-stage > *,

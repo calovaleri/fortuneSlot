@@ -12,6 +12,7 @@ import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 're
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useCredits } from '../../context/CreditsContext'
 import { formatEuro } from '../../game/money'
+import { useDeviceLayout } from '../../hooks/useDeviceLayout'
 import { FortuneNav } from './FortuneNav'
 import { QuickSidebar } from './QuickSidebar'
 import { SiteFooter } from './SiteFooter'
@@ -48,6 +49,7 @@ function readCollapsed(): boolean {
 export function SiteShell({ children, contentClassName = '', hideFooter = false }: SiteShellProps) {
   const { credits } = useCredits()
   const location = useLocation()
+  const device = useDeviceLayout({ syncRoot: true })
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const [mobileOpen, setMobileOpen] = useState(false)
   const touchStartX = useRef<number | null>(null)
@@ -99,7 +101,10 @@ export function SiteShell({ children, contentClassName = '', hideFooter = false 
   }
 
   return (
-    <div className={`site-shell${collapsed ? ' is-sidebar-collapsed' : ''}`}>
+    <div
+      className={`site-shell ${device.layoutClass} ${device.orientationClass}${collapsed ? ' is-sidebar-collapsed' : ''}`}
+      data-band={device.band}
+    >
       <FortuneNav onOpenMobile={() => setMobileOpen(true)} />
 
       <div className="site-shell-body">

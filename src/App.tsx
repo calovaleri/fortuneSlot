@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { DeviceLayoutSync } from './components/DeviceLayoutSync'
 import { RequireRegistered } from './components/RequireRegistered'
 import { AccountProvider } from './context/AccountContext'
 import { CreditsProvider } from './context/CreditsContext'
@@ -33,6 +34,7 @@ export default function App() {
         <HubProvider>
           <BrowserRouter>
             <DemoProvider>
+              <DeviceLayoutSync />
               <Routes>
                 <Route path="/registrati" element={<RegisterPage />} />
                 <Route path="/demo" element={<DemoLobby />} />

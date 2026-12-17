@@ -41,7 +41,6 @@ export function SlotPage() {
           backgroundImage: theme.backdrop,
           backgroundAttachment: 'scroll',
           borderRadius: '0.75rem',
-          minHeight: 'min(72svh, 48rem)',
           padding: '0.35rem 0.15rem 0.75rem',
         }}
       >
