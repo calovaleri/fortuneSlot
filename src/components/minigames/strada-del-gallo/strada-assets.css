@@ -793,6 +793,16 @@
   background:
     radial-gradient(ellipse 80% 60% at 50% 0%, rgba(124, 58, 237, 0.12), transparent 55%),
     rgba(10, 12, 20, 0.96);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.cr-play .cr-panel-body,
+.cr-play .cr-panel-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
 }
 
 .cr-play .cr-stage-wrap {

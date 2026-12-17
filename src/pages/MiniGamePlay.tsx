@@ -41,6 +41,7 @@ export function MiniGamePlay() {
 
   return (
     <PlayShell
+      variant="mini"
       title={meta.title}
       subtitle="Mini-gioco"
       exitTo="/mini-giochi"

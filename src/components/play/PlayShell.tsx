@@ -7,6 +7,7 @@ import { useDeviceLayout } from '../../hooks/useDeviceLayout'
 import { useCountUp } from '../toro/useCountUp'
 import './play-shell.css'
 import './play-mobile.css'
+import './play-mini-mobile.css'
 
 type PlayShellProps = {
   title: string
@@ -18,6 +19,8 @@ type PlayShellProps = {
   preloadSrc?: string
   info?: ReactNode
   children: ReactNode
+  /** mini = rigid 3-zone mobile grid; slot = existing slot layout */
+  variant?: 'mini' | 'slot'
 }
 
 function setPlayViewport(active: boolean) {
@@ -42,6 +45,7 @@ export function PlayShell({
   preloadSrc,
   info,
   children,
+  variant = 'slot',
 }: PlayShellProps) {
   const navigate = useNavigate()
   const device = useDeviceLayout({ syncRoot: true })
@@ -50,8 +54,6 @@ export function PlayShell({
   const [exiting, setExiting] = useState(false)
   const infoId = useId()
   const displayBalance = useCountUp(balance, true, 480)
-  const stageRef = useRef<HTMLDivElement>(null)
-  const [fitScale, setFitScale] = useState(1)
 
   useEffect(() => {
     setPlayViewport(true)
@@ -61,42 +63,6 @@ export function PlayShell({
       document.documentElement.classList.remove('play-immersive')
     }
   }, [])
-
-  /* Last-resort proportional fit if stage content still overflows the visible play area */
-  useEffect(() => {
-    if (!device.isMobile && !(device.isTablet && device.isPortrait)) {
-      setFitScale(1)
-      return
-    }
-    const stage = stageRef.current
-    if (!stage) return
-
-    const measure = () => {
-      const child = stage.firstElementChild as HTMLElement | null
-      if (!child) {
-        setFitScale(1)
-        return
-      }
-      const avail = stage.clientHeight
-      const need = child.scrollHeight
-      if (avail <= 0 || need <= 0) {
-        setFitScale(1)
-        return
-      }
-      const next = need > avail + 2 ? Math.max(0.72, Math.min(1, avail / need)) : 1
-      setFitScale((prev) => (Math.abs(prev - next) < 0.01 ? prev : next))
-    }
-
-    measure()
-    const ro =
-      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => measure()) : null
-    ro?.observe(stage)
-    window.addEventListener('resize', measure)
-    return () => {
-      ro?.disconnect()
-      window.removeEventListener('resize', measure)
-    }
-  }, [device.appHeight, device.isMobile, device.isTablet, device.isPortrait, ready])
 
   useEffect(() => {
     if (!preloadSrc) {
@@ -155,8 +121,9 @@ export function PlayShell({
 
   return (
     <div
-      className={`play-shell ${device.layoutClass} ${device.orientationClass}${exiting ? ' is-exiting' : ''}`}
+      className={`play-shell play-shell--${variant} ${device.layoutClass} ${device.orientationClass}${exiting ? ' is-exiting' : ''}`}
       data-band={device.band}
+      data-variant={variant}
       style={shellStyle}
     >
       <header className="play-shell-bar">
@@ -194,11 +161,7 @@ export function PlayShell({
         </button>
       </header>
 
-      <div
-        className={`play-shell-stage${fitScale < 0.999 ? ' is-fit-scaled' : ''}`}
-        ref={stageRef}
-        style={{ ['--play-fit-scale' as string]: String(fitScale) } as CSSProperties}
-      >
+      <div className="play-shell-stage">
         {!ready ? (
           <div className="play-shell-skeleton" aria-busy="true" aria-label="Caricamento gioco">
             <div className="play-skel hero" />

@@ -620,104 +620,108 @@ export function LaStradaDelGallo() {
 
         {/* ── Pannello controlli in basso ── */}
         <aside className="cr-panel" aria-label="Controlli">
-          <div className="cr-tabs" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              className={tab === 'manual' ? 'active' : ''}
-              aria-selected={tab === 'manual'}
-              onClick={() => setTab('manual')}
-            >
-              Manual
-            </button>
-            <button
-              type="button"
-              role="tab"
-              className={tab === 'auto' ? 'active' : ''}
-              aria-selected={tab === 'auto'}
-              disabled={active}
-              onClick={() => setTab('auto')}
-            >
-              Auto
-            </button>
-          </div>
-
-          {demoMode ? (
-            <p className="cr-demo-banner">Betting less than €0.01 enters demo mode — saldo demo attivo</p>
-          ) : null}
-
-          <div className="cr-controls">
-            <div className="cr-field">
-              <label className="cr-label" htmlFor="cr-bet">
-                Bet Amount
-              </label>
-              <div className="cr-bet-row">
-                <span className="cr-euro">€</span>
-                <input
-                  id="cr-bet"
-                  type="number"
-                  min={MINI_MIN_BET}
-                  max={MINI_MAX_BET}
-                  step={0.1}
-                  disabled={active || passing || gameOver}
-                  value={bet}
-                  onChange={(e) => setBet(clampBet(Number(e.target.value), Math.max(balance, bet)))}
-                />
-              </div>
-              <div className="cr-quick">
-                <button type="button" disabled={active || passing} onClick={() => bumpBet(bet / 2)}>
-                  1/2
-                </button>
-                <button type="button" disabled={active || passing} onClick={() => bumpBet(bet * 2)}>
-                  2X
-                </button>
-                <button
-                  type="button"
-                  disabled={active || passing}
-                  onClick={() => bumpBet(Math.min(MINI_MAX_BET, balance))}
-                >
-                  Max
-                </button>
-              </div>
+          <div className="cr-panel-body">
+            <div className="cr-tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                className={tab === 'manual' ? 'active' : ''}
+                aria-selected={tab === 'manual'}
+                onClick={() => setTab('manual')}
+              >
+                Manual
+              </button>
+              <button
+                type="button"
+                role="tab"
+                className={tab === 'auto' ? 'active' : ''}
+                aria-selected={tab === 'auto'}
+                disabled={active}
+                onClick={() => setTab('auto')}
+              >
+                Auto
+              </button>
             </div>
 
-            <div className="cr-field">
-              <span className="cr-label">Difficulty</span>
-              <div className="cr-diff" role="group" aria-label="Difficulty">
-                {DIFFS.map((d) => (
-                  <button
-                    key={d}
-                    type="button"
-                    className={difficulty === d ? 'active' : ''}
-                    disabled={active || passing}
-                    onClick={() => setDifficulty(d)}
-                  >
-                    {DIFF_LABEL[d]}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {tab === 'auto' ? (
-              <div className="cr-field">
-                <label className="cr-label" htmlFor="cr-auto">
-                  Auto cashout
-                </label>
-                <div className="cr-bet-row">
-                  <input
-                    id="cr-auto"
-                    type="number"
-                    min={1.01}
-                    step={0.1}
-                    disabled={active || passing}
-                    value={autoTarget}
-                    onChange={(e) => setAutoTarget(Math.max(1.01, Number(e.target.value) || 1.01))}
-                  />
-                  <span className="cr-euro">x</span>
-                </div>
-              </div>
+            {demoMode ? (
+              <p className="cr-demo-banner">Betting less than €0.01 enters demo mode — saldo demo attivo</p>
             ) : null}
 
+            <div className="cr-controls">
+              <div className="cr-field">
+                <label className="cr-label" htmlFor="cr-bet">
+                  Bet Amount
+                </label>
+                <div className="cr-bet-row">
+                  <span className="cr-euro">€</span>
+                  <input
+                    id="cr-bet"
+                    type="number"
+                    min={MINI_MIN_BET}
+                    max={MINI_MAX_BET}
+                    step={0.1}
+                    disabled={active || passing || gameOver}
+                    value={bet}
+                    onChange={(e) => setBet(clampBet(Number(e.target.value), Math.max(balance, bet)))}
+                  />
+                </div>
+                <div className="cr-quick">
+                  <button type="button" disabled={active || passing} onClick={() => bumpBet(bet / 2)}>
+                    1/2
+                  </button>
+                  <button type="button" disabled={active || passing} onClick={() => bumpBet(bet * 2)}>
+                    2X
+                  </button>
+                  <button
+                    type="button"
+                    disabled={active || passing}
+                    onClick={() => bumpBet(Math.min(MINI_MAX_BET, balance))}
+                  >
+                    Max
+                  </button>
+                </div>
+              </div>
+
+              <div className="cr-field">
+                <span className="cr-label">Difficulty</span>
+                <div className="cr-diff" role="group" aria-label="Difficulty">
+                  {DIFFS.map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      className={difficulty === d ? 'active' : ''}
+                      disabled={active || passing}
+                      onClick={() => setDifficulty(d)}
+                    >
+                      {DIFF_LABEL[d]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {tab === 'auto' ? (
+                <div className="cr-field cr-auto-field">
+                  <label className="cr-label" htmlFor="cr-auto">
+                    Auto cashout
+                  </label>
+                  <div className="cr-bet-row">
+                    <input
+                      id="cr-auto"
+                      type="number"
+                      min={1.01}
+                      step={0.1}
+                      disabled={active || passing}
+                      value={autoTarget}
+                      onChange={(e) => setAutoTarget(Math.max(1.01, Number(e.target.value) || 1.01))}
+                    />
+                    <span className="cr-euro">x</span>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="cr-panel-foot">
             <div className="cr-actions">
               {gameOver || (bust && !active) ? (
                 <button type="button" className="cr-btn primary" disabled>
@@ -748,15 +752,15 @@ export function LaStradaDelGallo() {
                 </>
               )}
             </div>
-          </div>
 
-          <div className="cr-side-tools">
-            <button type="button" className="mg-btn ghost compact" onClick={() => setDemoMode((v) => !v)}>
-              {demoMode ? 'Demo ON' : 'Demo OFF'}
-            </button>
-            <button type="button" className="mg-btn ghost compact" onClick={refill}>
-              Ricarica
-            </button>
+            <div className="cr-side-tools">
+              <button type="button" className="mg-btn ghost compact" onClick={() => setDemoMode((v) => !v)}>
+                {demoMode ? 'Demo ON' : 'Demo OFF'}
+              </button>
+              <button type="button" className="mg-btn ghost compact" onClick={refill}>
+                Ricarica
+              </button>
+            </div>
           </div>
 
           <div className="cr-history" aria-label="Storico">

@@ -1,0 +1,626 @@
+/* Deterministic mini-game mobile layout — CSS Grid 56px / 1fr / auto
+   Scoped to .play-shell--mini only (slots untouched).
+   No dynamic height math; panel never pushes CTA off-screen. */
+
+.play-shell--mini.layout-mobile,
+.play-shell--mini.layout-tablet.is-portrait {
+  --mini-header-h: 56px;
+  --mini-panel-max: 230px;
+  height: var(--app-height, 100dvh) !important;
+  max-height: var(--app-height, 100dvh) !important;
+  min-height: var(--app-height, 100dvh) !important;
+  width: 100% !important;
+  max-width: 100vw !important;
+  display: grid !important;
+  grid-template-rows: var(--mini-header-h) minmax(0, 1fr) !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  box-sizing: border-box !important;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  touch-action: manipulation !important;
+}
+
+.play-shell--mini.layout-mobile .play-shell-bar,
+.play-shell--mini.layout-tablet.is-portrait .play-shell-bar {
+  grid-row: 1 !important;
+  height: var(--mini-header-h) !important;
+  min-height: var(--mini-header-h) !important;
+  max-height: var(--mini-header-h) !important;
+  flex: none !important;
+  overflow: hidden !important;
+  flex-wrap: nowrap !important;
+  position: relative !important;
+  top: auto !important;
+  padding: 0.3rem 0.4rem !important;
+  gap: 0.3rem !important;
+}
+
+.play-shell--mini.layout-mobile .play-shell-title span,
+.play-shell--mini.layout-tablet.is-portrait .play-shell-title span {
+  display: none !important;
+}
+
+.play-shell--mini.layout-mobile .play-shell-stage,
+.play-shell--mini.layout-tablet.is-portrait .play-shell-stage {
+  grid-row: 2 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0.2rem 0.3rem 0.25rem !important;
+  box-sizing: border-box !important;
+}
+
+/* Inner chain: wrap → game root → layout = fill stage, then split 1fr / auto */
+.play-shell--mini.layout-mobile .mg-play-wrap,
+.play-shell--mini.layout-mobile .caduta-play,
+.play-shell--mini.layout-mobile .mg-play,
+.play-shell--mini.layout-mobile .bj-play,
+.play-shell--mini.layout-mobile .ali-play,
+.play-shell--mini.layout-mobile .cr-play,
+.play-shell--mini.layout-tablet.is-portrait .mg-play-wrap,
+.play-shell--mini.layout-tablet.is-portrait .caduta-play,
+.play-shell--mini.layout-tablet.is-portrait .mg-play,
+.play-shell--mini.layout-tablet.is-portrait .bj-play,
+.play-shell--mini.layout-tablet.is-portrait .ali-play,
+.play-shell--mini.layout-tablet.is-portrait .cr-play {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.play-shell--mini.layout-mobile .mg-play-layout,
+.play-shell--mini.layout-mobile .cr-layout,
+.play-shell--mini.layout-mobile .cr-play .cr-layout,
+.play-shell--mini.layout-mobile .ali-layout,
+.play-shell--mini.layout-mobile .bj-layout,
+.play-shell--mini.layout-tablet.is-portrait .mg-play-layout,
+.play-shell--mini.layout-tablet.is-portrait .cr-layout,
+.play-shell--mini.layout-tablet.is-portrait .cr-play .cr-layout,
+.play-shell--mini.layout-tablet.is-portrait .ali-layout,
+.play-shell--mini.layout-tablet.is-portrait .bj-layout {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  grid-template-areas: none !important;
+  gap: 0.3rem !important;
+  overflow: hidden !important;
+  align-content: stretch !important;
+}
+
+/* Zone 2 — game area (1fr, compressible) */
+.play-shell--mini.layout-mobile .mg-play-main,
+.play-shell--mini.layout-mobile .cr-stage-wrap,
+.play-shell--mini.layout-mobile .ali-stage-wrap,
+.play-shell--mini.layout-mobile .bj-table-wrap,
+.play-shell--mini.layout-tablet.is-portrait .mg-play-main,
+.play-shell--mini.layout-tablet.is-portrait .cr-stage-wrap,
+.play-shell--mini.layout-tablet.is-portrait .ali-stage-wrap,
+.play-shell--mini.layout-tablet.is-portrait .bj-table-wrap {
+  grid-row: 1 !important;
+  order: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+}
+
+.play-shell--mini.layout-mobile .bj-table,
+.play-shell--mini.layout-mobile .cr-stage,
+.play-shell--mini.layout-mobile .cr-play .cr-stage,
+.play-shell--mini.layout-mobile .ali-sky,
+.play-shell--mini.layout-mobile .caduta-stage,
+.play-shell--mini.layout-mobile .cristallo-stage,
+.play-shell--mini.layout-tablet.is-portrait .bj-table,
+.play-shell--mini.layout-tablet.is-portrait .cr-stage,
+.play-shell--mini.layout-tablet.is-portrait .cr-play .cr-stage,
+.play-shell--mini.layout-tablet.is-portrait .ali-sky,
+.play-shell--mini.layout-tablet.is-portrait .caduta-stage,
+.play-shell--mini.layout-tablet.is-portrait .cristallo-stage {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  max-width: 100% !important;
+  aspect-ratio: auto !important;
+  overflow: hidden !important;
+  border-radius: 0.55rem;
+}
+
+.play-shell--mini.layout-mobile .caduta-canvas,
+.play-shell--mini.layout-tablet.is-portrait .caduta-canvas {
+  max-width: 100% !important;
+  max-height: 100% !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+}
+
+.play-shell--mini.layout-mobile .cr-world,
+.play-shell--mini.layout-tablet.is-portrait .cr-world {
+  position: absolute !important;
+  inset: 0 !important;
+}
+
+.play-shell--mini.layout-mobile .cr-ui-chip,
+.play-shell--mini.layout-tablet.is-portrait .cr-ui-chip {
+  display: none !important;
+}
+
+/* Zone 3 — control panel (auto, never shrinks away) */
+.play-shell--mini.layout-mobile .mg-play-side,
+.play-shell--mini.layout-mobile .cr-panel,
+.play-shell--mini.layout-mobile .ali-panel,
+.play-shell--mini.layout-mobile .bj-panel,
+.play-shell--mini.layout-tablet.is-portrait .mg-play-side,
+.play-shell--mini.layout-tablet.is-portrait .cr-panel,
+.play-shell--mini.layout-tablet.is-portrait .ali-panel,
+.play-shell--mini.layout-tablet.is-portrait .bj-panel {
+  grid-row: 2 !important;
+  order: 0 !important;
+  flex: none !important;
+  flex-shrink: 0 !important;
+  height: auto !important;
+  max-height: var(--mini-panel-max) !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0.25rem 0.4rem !important;
+  gap: 0.18rem !important;
+  display: flex !important;
+  flex-direction: column !important;
+  border: 1px solid rgba(226, 184, 74, 0.28);
+  background: rgba(6, 14, 11, 0.96);
+  border-radius: 0.65rem;
+  box-sizing: border-box !important;
+}
+
+/* Hide chrome noise inside mini panels */
+.play-shell--mini.layout-mobile .mg-play-top,
+.play-shell--mini.layout-mobile .cr-top,
+.play-shell--mini.layout-mobile .ali-top,
+.play-shell--mini.layout-mobile .bj-top,
+.play-shell--mini.layout-mobile .mg-play-blurb,
+.play-shell--mini.layout-mobile .mg-history,
+.play-shell--mini.layout-mobile .cr-history,
+.play-shell--mini.layout-mobile .bj-demo-banner,
+.play-shell--mini.layout-mobile .cr-demo-banner,
+.play-shell--mini.layout-mobile .ali-players,
+.play-shell--mini.layout-mobile .mg-balance-card,
+.play-shell--mini.layout-mobile .bj-tabs,
+.play-shell--mini.layout-mobile .bj-msg,
+.play-shell--mini.layout-mobile .bj-anim-toggle,
+.play-shell--mini.layout-mobile .cr-tabs,
+.play-shell--mini.layout-mobile kbd,
+.play-shell--mini.layout-tablet.is-portrait .mg-play-top,
+.play-shell--mini.layout-tablet.is-portrait .cr-top,
+.play-shell--mini.layout-tablet.is-portrait .ali-top,
+.play-shell--mini.layout-tablet.is-portrait .bj-top,
+.play-shell--mini.layout-tablet.is-portrait .mg-play-blurb,
+.play-shell--mini.layout-tablet.is-portrait .mg-history,
+.play-shell--mini.layout-tablet.is-portrait .cr-history,
+.play-shell--mini.layout-tablet.is-portrait .bj-demo-banner,
+.play-shell--mini.layout-tablet.is-portrait .cr-demo-banner,
+.play-shell--mini.layout-tablet.is-portrait .ali-players,
+.play-shell--mini.layout-tablet.is-portrait .mg-balance-card,
+.play-shell--mini.layout-tablet.is-portrait .bj-tabs,
+.play-shell--mini.layout-tablet.is-portrait .bj-msg,
+.play-shell--mini.layout-tablet.is-portrait .bj-anim-toggle,
+.play-shell--mini.layout-tablet.is-portrait .cr-tabs,
+.play-shell--mini.layout-tablet.is-portrait kbd {
+  display: none !important;
+}
+
+.play-shell--mini.layout-mobile .mg-play-side h1,
+.play-shell--mini.layout-tablet.is-portrait .mg-play-side h1 {
+  display: none !important;
+}
+
+/* ── Blackjack panel ≤230px ── */
+.play-shell--mini.layout-mobile .bj-panel,
+.play-shell--mini.layout-tablet.is-portrait .bj-panel {
+  --mini-panel-max: 230px;
+}
+
+.play-shell--mini.layout-mobile .bj-panel-body,
+.play-shell--mini.layout-tablet.is-portrait .bj-panel-body {
+  flex: 0 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.14rem !important;
+}
+
+.play-shell--mini.layout-mobile .bj-panel-foot,
+.play-shell--mini.layout-tablet.is-portrait .bj-panel-foot {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.16rem !important;
+  background: rgba(6, 14, 11, 0.98);
+}
+
+.play-shell--mini.layout-mobile .bj-bet-row input,
+.play-shell--mini.layout-mobile .bj-bet input,
+.play-shell--mini.layout-tablet.is-portrait .bj-bet-row input,
+.play-shell--mini.layout-tablet.is-portrait .bj-bet input {
+  min-height: 40px !important;
+  height: 40px !important;
+}
+
+.play-shell--mini.layout-mobile .bj-quick button,
+.play-shell--mini.layout-tablet.is-portrait .bj-quick button {
+  min-height: 36px !important;
+  height: 36px !important;
+  font-size: 0.62rem !important;
+}
+
+.play-shell--mini.layout-mobile .bj-side-toggle,
+.play-shell--mini.layout-tablet.is-portrait .bj-side-toggle {
+  min-height: 36px !important;
+  height: 36px !important;
+  font-size: 0.6rem !important;
+  margin: 0 !important;
+}
+
+.play-shell--mini.layout-mobile .bj-actions,
+.play-shell--mini.layout-tablet.is-portrait .bj-actions {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.2rem;
+  flex: 0 0 auto !important;
+}
+
+.play-shell--mini.layout-mobile .bj-play.is-live .bj-actions,
+.play-shell--mini.layout-tablet.is-portrait .bj-play.is-live .bj-actions {
+  display: grid;
+}
+
+.play-shell--mini.layout-mobile .bj-act,
+.play-shell--mini.layout-tablet.is-portrait .bj-act {
+  min-height: 44px !important;
+  font-size: 0.68rem !important;
+}
+
+.play-shell--mini.layout-mobile .bj-btn-deal,
+.play-shell--mini.layout-tablet.is-portrait .bj-btn-deal {
+  flex: 0 0 auto !important;
+  min-height: 48px !important;
+  height: 48px !important;
+  margin: 0 !important;
+  background: linear-gradient(180deg, #ffe9a0, #f5d76e 28%, #d4af37 62%, #8a6914) !important;
+  color: #1a1208 !important;
+  border: 1px solid #fff1b8 !important;
+  opacity: 1 !important;
+}
+
+.play-shell--mini.layout-mobile .bj-tools,
+.play-shell--mini.layout-tablet.is-portrait .bj-tools {
+  display: flex !important;
+  gap: 0.25rem;
+}
+
+.play-shell--mini.layout-mobile .bj-tools .mg-btn,
+.play-shell--mini.layout-tablet.is-portrait .bj-tools .mg-btn {
+  flex: 1;
+  min-height: 32px !important;
+  height: 32px !important;
+  font-size: 0.58rem !important;
+}
+
+.play-shell--mini.layout-mobile .bj-play.is-live .bj-field,
+.play-shell--mini.layout-mobile .bj-play.is-live .bj-side-toggle,
+.play-shell--mini.layout-mobile .bj-play.is-live .bj-side-drawer,
+.play-shell--mini.layout-tablet.is-portrait .bj-play.is-live .bj-field,
+.play-shell--mini.layout-tablet.is-portrait .bj-play.is-live .bj-side-toggle,
+.play-shell--mini.layout-tablet.is-portrait .bj-play.is-live .bj-side-drawer {
+  display: none !important;
+}
+
+.play-shell--mini.layout-mobile .bj-card,
+.play-shell--mini.layout-tablet.is-portrait .bj-card {
+  width: 44px !important;
+  height: 64px !important;
+}
+
+.play-shell--mini.layout-mobile .bj-cards .bj-card + .bj-card,
+.play-shell--mini.layout-tablet.is-portrait .bj-cards .bj-card + .bj-card {
+  margin-left: -22px !important;
+}
+
+.play-shell--mini.layout-mobile .bj-bet-chip,
+.play-shell--mini.layout-tablet.is-portrait .bj-bet-chip {
+  padding: 0.1rem 0.3rem !important;
+  font-size: 0.45rem !important;
+}
+
+.play-shell--mini.layout-mobile .bj-deck-stack,
+.play-shell--mini.layout-tablet.is-portrait .bj-deck-stack {
+  width: 34px !important;
+  height: 48px !important;
+}
+
+.play-shell--mini.layout-mobile .bj-side-drawer,
+.play-shell--mini.layout-tablet.is-portrait .bj-side-drawer {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none;
+}
+
+.play-shell--mini.layout-mobile .bj-side-drawer.is-open,
+.play-shell--mini.layout-tablet.is-portrait .bj-side-drawer.is-open {
+  position: fixed;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+  max-height: 46dvh;
+  overflow: auto;
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 80;
+  padding: 0.55rem 0.6rem !important;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(226, 184, 74, 0.4);
+  background: rgba(6, 14, 11, 0.98);
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.55);
+}
+
+/* ── Strada del Gallo panel ≤228px, CTA in foot ── */
+.play-shell--mini.layout-mobile .cr-panel,
+.play-shell--mini.layout-tablet.is-portrait .cr-panel {
+  --mini-panel-max: 228px;
+}
+
+.play-shell--mini.layout-mobile .cr-panel-body,
+.play-shell--mini.layout-tablet.is-portrait .cr-panel-body {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.12rem !important;
+}
+
+.play-shell--mini.layout-mobile .cr-panel-foot,
+.play-shell--mini.layout-tablet.is-portrait .cr-panel-foot {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.14rem !important;
+  background: rgba(6, 14, 11, 0.98);
+}
+
+.play-shell--mini.layout-mobile .cr-controls,
+.play-shell--mini.layout-tablet.is-portrait .cr-controls {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.12rem !important;
+  flex: 0 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.play-shell--mini.layout-mobile .cr-label,
+.play-shell--mini.layout-tablet.is-portrait .cr-label {
+  display: none !important;
+}
+
+.play-shell--mini.layout-mobile .cr-bet-row input,
+.play-shell--mini.layout-tablet.is-portrait .cr-bet-row input {
+  min-height: 36px !important;
+  height: 36px !important;
+}
+
+.play-shell--mini.layout-mobile .cr-quick button,
+.play-shell--mini.layout-mobile .cr-diff button,
+.play-shell--mini.layout-tablet.is-portrait .cr-quick button,
+.play-shell--mini.layout-tablet.is-portrait .cr-diff button {
+  min-height: 32px !important;
+  height: 32px !important;
+  font-size: 0.52rem !important;
+  padding-inline: 0.28rem !important;
+}
+
+.play-shell--mini.layout-mobile .cr-field,
+.play-shell--mini.layout-tablet.is-portrait .cr-field {
+  margin: 0 !important;
+  gap: 0.12rem !important;
+}
+
+.play-shell--mini.layout-mobile .cr-diff,
+.play-shell--mini.layout-tablet.is-portrait .cr-diff {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.18rem;
+  overflow-x: auto;
+  max-height: 2.2rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.play-shell--mini.layout-mobile .cr-auto-field,
+.play-shell--mini.layout-tablet.is-portrait .cr-auto-field {
+  display: none !important;
+}
+
+.play-shell--mini.layout-mobile .cr-actions,
+.play-shell--mini.layout-tablet.is-portrait .cr-actions {
+  display: grid !important;
+  grid-template-columns: 1.2fr 1fr !important;
+  gap: 0.22rem !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+}
+
+.play-shell--mini.layout-mobile .cr-btn.primary,
+.play-shell--mini.layout-mobile .cr-btn.cashout,
+.play-shell--mini.layout-tablet.is-portrait .cr-btn.primary,
+.play-shell--mini.layout-tablet.is-portrait .cr-btn.cashout {
+  min-height: 48px !important;
+  height: 48px !important;
+}
+
+.play-shell--mini.layout-mobile .cr-side-tools,
+.play-shell--mini.layout-tablet.is-portrait .cr-side-tools {
+  display: flex;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+}
+
+.play-shell--mini.layout-mobile .cr-side-tools .mg-btn,
+.play-shell--mini.layout-tablet.is-portrait .cr-side-tools .mg-btn {
+  flex: 1;
+  min-height: 30px !important;
+  height: 30px !important;
+  font-size: 0.55rem !important;
+}
+
+/* ── Caduta / Cristallo / Ali — panel ≤220px, CTA pinned ── */
+.play-shell--mini.layout-mobile .caduta-play .mg-play-side,
+.play-shell--mini.layout-mobile .ali-panel,
+.play-shell--mini.layout-tablet.is-portrait .caduta-play .mg-play-side,
+.play-shell--mini.layout-tablet.is-portrait .ali-panel {
+  --mini-panel-max: 220px;
+}
+
+.play-shell--mini.layout-mobile .caduta-play .mg-play-side,
+.play-shell--mini.layout-tablet.is-portrait .caduta-play .mg-play-side {
+  gap: 0.14rem !important;
+  padding: 0.2rem 0.35rem !important;
+}
+
+.play-shell--mini.layout-mobile .caduta-play .mg-side-actions .mg-btn,
+.play-shell--mini.layout-tablet.is-portrait .caduta-play .mg-side-actions .mg-btn {
+  min-height: 30px !important;
+  height: 30px !important;
+}
+
+.play-shell--mini.layout-mobile .caduta-play .mg-options-drawer > summary,
+.play-shell--mini.layout-tablet.is-portrait .caduta-play .mg-options-drawer > summary {
+  min-height: 34px !important;
+}
+
+.play-shell--mini.layout-mobile .mg-bet-row input,
+.play-shell--mini.layout-mobile .ali-bet-row input,
+.play-shell--mini.layout-tablet.is-portrait .mg-bet-row input,
+.play-shell--mini.layout-tablet.is-portrait .ali-bet-row input {
+  min-height: 40px !important;
+  height: 40px !important;
+}
+
+.play-shell--mini.layout-mobile .mg-actions-slot,
+.play-shell--mini.layout-mobile .ali-cta,
+.play-shell--mini.layout-tablet.is-portrait .mg-actions-slot,
+.play-shell--mini.layout-tablet.is-portrait .ali-cta {
+  flex: 0 0 auto !important;
+  margin-top: auto !important;
+}
+
+.play-shell--mini.layout-mobile .mg-btn.primary,
+.play-shell--mini.layout-mobile .mg-btn.xl,
+.play-shell--mini.layout-mobile .ali-cta,
+.play-shell--mini.layout-mobile .caduta-drop-btn,
+.play-shell--mini.layout-tablet.is-portrait .mg-btn.primary,
+.play-shell--mini.layout-tablet.is-portrait .mg-btn.xl,
+.play-shell--mini.layout-tablet.is-portrait .ali-cta,
+.play-shell--mini.layout-tablet.is-portrait .caduta-drop-btn {
+  min-height: 48px !important;
+  height: 48px !important;
+  width: 100%;
+}
+
+.play-shell--mini.layout-mobile .mg-side-actions .mg-btn,
+.play-shell--mini.layout-tablet.is-portrait .mg-side-actions .mg-btn {
+  min-height: 32px !important;
+  font-size: 0.58rem !important;
+}
+
+.play-shell--mini.layout-mobile .mg-actions-slot .mg-btn.ghost,
+.play-shell--mini.layout-tablet.is-portrait .mg-actions-slot .mg-btn.ghost {
+  display: none !important;
+}
+
+.play-shell--mini.layout-mobile .ali-history,
+.play-shell--mini.layout-tablet.is-portrait .ali-history {
+  display: none !important;
+}
+
+.play-shell--mini.layout-mobile .ali-panel .ali-field:nth-of-type(2),
+.play-shell--mini.layout-tablet.is-portrait .ali-panel .ali-field:nth-of-type(2) {
+  display: none;
+}
+
+.play-shell--mini.layout-mobile .caduta-meta,
+.play-shell--mini.layout-tablet.is-portrait .caduta-meta {
+  font-size: 0.55rem !important;
+  margin: 0 0 0.1rem !important;
+}
+
+.play-shell--mini.layout-mobile .cristallo-board,
+.play-shell--mini.layout-tablet.is-portrait .cristallo-board {
+  width: min(100%, 48dvh) !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  gap: 0.2rem !important;
+}
+
+.play-shell--mini.layout-mobile .cristallo-cell,
+.play-shell--mini.layout-tablet.is-portrait .cristallo-cell {
+  min-height: 0 !important;
+  aspect-ratio: 1;
+}
+
+/* Short phones: keep panel under ~36% of viewport via smaller max */
+@media (max-height: 700px) {
+  .play-shell--mini.layout-mobile,
+  .play-shell--mini.layout-tablet.is-portrait {
+    --mini-panel-max: 200px;
+  }
+}
+
+@media (max-height: 640px) {
+  .play-shell--mini.layout-mobile,
+  .play-shell--mini.layout-tablet.is-portrait {
+    --mini-header-h: 48px;
+    --mini-panel-max: 190px;
+  }
+
+  .play-shell--mini.layout-mobile .bj-btn-deal,
+  .play-shell--mini.layout-mobile .cr-btn.primary,
+  .play-shell--mini.layout-mobile .cr-btn.cashout,
+  .play-shell--mini.layout-mobile .mg-btn.primary,
+  .play-shell--mini.layout-mobile .ali-cta,
+  .play-shell--mini.layout-tablet.is-portrait .bj-btn-deal,
+  .play-shell--mini.layout-tablet.is-portrait .cr-btn.primary,
+  .play-shell--mini.layout-tablet.is-portrait .mg-btn.primary,
+  .play-shell--mini.layout-tablet.is-portrait .ali-cta {
+    min-height: 44px !important;
+    height: 44px !important;
+  }
+}
