@@ -24,6 +24,19 @@
     touch-action: manipulation !important;
     display: flex !important;
     flex-direction: column !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-sizing: border-box !important;
+  }
+
+  /* Caduta wrapper: keep flex chain intact */
+  .play-shell .caduta-play {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
   }
 
   .play-shell-bar {
@@ -350,15 +363,75 @@
     margin: 0.15rem 0 0;
   }
 
-  /* ── Caduta ── */
-  .play-shell .caduta-stage {
-    flex: 1 1 auto;
-    height: 100%;
+  /* ── Caduta d'Oro — pannello ~200px, Plinko flex:1 ── */
+  .play-shell .caduta-play .mg-play-main {
+    flex: 1 1 0 !important;
     min-height: 0 !important;
-    display: flex;
-    flex-direction: column;
+    order: -1 !important;
+  }
+
+  .play-shell .caduta-stage {
+    flex: 1 1 auto !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
     align-items: center;
     justify-content: center;
+    overflow: hidden !important;
+    padding: 0.15rem !important;
+  }
+
+  .play-shell .caduta-play .mg-play-side {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    gap: 0.18rem !important;
+    padding: 0.22rem 0.35rem !important;
+    position: relative;
+    overflow: visible !important;
+  }
+
+  .play-shell .caduta-play .mg-bet-block {
+    order: 1;
+    flex: 0 0 auto !important;
+  }
+
+  .play-shell .caduta-play .mg-side-actions {
+    order: 2;
+    flex: 0 0 auto !important;
+  }
+
+  .play-shell .caduta-play .mg-options-drawer {
+    order: 3;
+    flex: 0 0 auto !important;
+  }
+
+  .play-shell .caduta-play .mg-actions-slot {
+    order: 4 !important;
+    margin-top: 0 !important;
+    flex: 0 0 auto !important;
+  }
+
+  .play-shell .caduta-play .mg-side-actions .mg-btn {
+    min-height: 32px !important;
+    font-size: 0.58rem !important;
+    padding: 0.15rem 0.35rem !important;
+  }
+
+  .play-shell .caduta-play .mg-bet-row input {
+    min-height: 40px !important;
+    height: 40px !important;
+  }
+
+  .play-shell .caduta-drop-btn,
+  .play-shell .caduta-play .mg-actions-slot .mg-btn.primary {
+    min-height: 48px !important;
+    height: 48px !important;
+    width: 100%;
+    margin: 0 !important;
   }
 
   .play-shell .mg-actions-slot .mg-btn.ghost {
@@ -366,16 +439,22 @@
   }
 
   .play-shell .caduta-meta {
-    font-size: 0.62rem;
-    margin-bottom: 0.15rem;
+    flex: 0 0 auto;
+    font-size: 0.58rem !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 0 0 0.1rem !important;
+    opacity: 0.85;
   }
 
   .play-shell .caduta-canvas {
+    flex: 1 1 auto !important;
     width: auto !important;
-    max-width: 100%;
-    max-height: calc(100% - 1rem);
+    max-width: 100% !important;
+    max-height: 100% !important;
     height: auto !important;
-    object-fit: contain;
+    min-height: 0 !important;
+    object-fit: contain !important;
   }
 
   .play-shell .caduta-settings {
@@ -392,12 +471,12 @@
   .play-shell .mg-options-drawer > summary {
     list-style: none;
     cursor: pointer;
-    min-height: 40px;
+    min-height: 36px;
     display: flex;
     align-items: center;
-    padding: 0 0.55rem;
-    font-size: 0.68rem;
-    letter-spacing: 0.1em;
+    padding: 0 0.5rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--gold-soft);
   }
@@ -406,11 +485,39 @@
     display: none;
   }
 
-  .play-shell .mg-options-drawer[open] .caduta-settings,
-  .play-shell .mg-options-drawer .caduta-settings {
-    display: grid;
-    gap: 0.3rem;
-    padding: 0.3rem 0.45rem 0.45rem;
+  .play-shell .caduta-opt-summary {
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+    width: 100%;
+  }
+
+  .play-shell .caduta-opt-summary em {
+    font-style: normal;
+    padding: 0.12rem 0.4rem;
+    border-radius: 999px;
+    border: 1px solid rgba(226, 184, 74, 0.35);
+    background: rgba(226, 184, 74, 0.08);
+    font-size: 0.58rem;
+  }
+
+  /* Options: bottom sheet fisso — non allunga il pannello né taglia LASCIA CADERE */
+  .play-shell .caduta-play .mg-options-drawer[open] > .caduta-settings {
+    display: grid !important;
+    gap: 0.35rem;
+    position: fixed;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+    z-index: 80;
+    padding: 0.55rem 0.6rem 0.65rem;
+    border-radius: 0.7rem;
+    border: 1px solid rgba(226, 184, 74, 0.4);
+    background: rgba(6, 14, 11, 0.98);
+    box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.55);
+    max-height: 46dvh;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .play-shell .mg-risk-row {
@@ -424,8 +531,39 @@
 
   .play-shell .mg-risk-row span {
     flex: 0 0 auto;
-    font-size: 0.62rem;
+    font-size: 0.58rem;
     color: #9cb5a7;
+  }
+
+  .play-shell .caduta-queue-row {
+    padding-top: 0.15rem;
+    border-top: 1px solid rgba(226, 184, 74, 0.18);
+  }
+
+  .play-shell .caduta-settings-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.15rem;
+  }
+
+  .play-shell .caduta-settings-head strong {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+  }
+
+  .play-shell .caduta-opt-close {
+    min-height: 36px;
+    min-width: 44px;
+    padding: 0.2rem 0.55rem;
+    border-radius: 0.4rem;
+    border: 1px solid rgba(226, 184, 74, 0.35);
+    background: rgba(226, 184, 74, 0.1);
+    color: var(--gold-soft);
+    font-size: 0.65rem;
   }
 
   /* ── Strada del Gallo ── */
@@ -574,7 +712,7 @@
     display: grid;
   }
 
-  /* ── Blackjack ── */
+  /* ── Blackjack — tavolo flex:1, pannello ~200px, CTA sempre in vista ── */
   .play-shell .bj-table-wrap {
     position: relative !important;
     order: -1 !important;
@@ -593,21 +731,156 @@
 
   .play-shell .bj-panel {
     order: 1 !important;
-    gap: 0.2rem;
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    gap: 0.18rem !important;
+    padding: 0.22rem 0.35rem !important;
+    position: relative;
+    overflow: visible !important;
+    display: flex !important;
+    flex-direction: column !important;
   }
 
-  .play-shell .bj-tabs,
-  .play-shell .bj-anim-toggle,
-  .play-shell .bj-tools {
+  .play-shell .bj-panel-body {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.14rem;
+  }
+
+  .play-shell .bj-panel-foot {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.18rem;
+    z-index: 2;
+    background: rgba(6, 14, 11, 0.98);
+  }
+
+  .play-shell .bj-tabs {
     display: none !important;
+  }
+
+  .play-shell .bj-anim-toggle {
+    display: none !important;
+  }
+
+  .play-shell .bj-tools {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    gap: 0.25rem;
+    align-items: stretch;
+  }
+
+  .play-shell .bj-tools .mg-btn {
+    flex: 1;
+    min-height: 32px !important;
+    height: 32px !important;
+    font-size: 0.58rem !important;
+    padding: 0.1rem 0.3rem !important;
+  }
+
+  .play-shell .bj-field {
+    margin: 0 !important;
+    flex: 0 0 auto !important;
+  }
+
+  .play-shell .bj-label {
+    font-size: 0.5rem !important;
+    margin-bottom: 0.05rem !important;
+    letter-spacing: 0.08em;
+  }
+
+  .play-shell .bj-bet-row input,
+  .play-shell .bj-bet input {
+    min-height: 40px !important;
+    height: 40px !important;
+  }
+
+  .play-shell .bj-quick button {
+    min-height: 36px !important;
+    height: 36px !important;
+    font-size: 0.62rem !important;
+  }
+
+  .play-shell .bj-side-toggle {
+    flex: 0 0 auto !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    margin-top: 0 !important;
+    padding: 0.15rem 0.4rem !important;
+    font-size: 0.6rem !important;
+  }
+
+  /* Side bets: bottom sheet — non allunga il pannello */
+  .play-shell .bj-side-drawer {
+    max-height: 0;
+    overflow: hidden;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .play-shell .bj-side-drawer.is-open {
+    position: fixed;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+    max-height: 46dvh;
+    overflow: auto;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 80;
+    padding: 0.55rem 0.6rem !important;
+    border-radius: 0.7rem;
+    border: 1px solid rgba(226, 184, 74, 0.4);
+    background: rgba(6, 14, 11, 0.98);
+    box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.55);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Messaggio lungo: nascosto su mobile (occupava spazio e veniva tagliato) */
+  .play-shell .bj-msg {
+    display: none !important;
+  }
+
+  .play-shell .bj-side-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .play-shell .bj-side-drawer-head strong {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+  }
+
+  .play-shell .bj-side-close {
+    min-height: 36px;
+    min-width: 44px;
+    padding: 0.2rem 0.55rem;
+    border-radius: 0.4rem;
+    border: 1px solid rgba(226, 184, 74, 0.35);
+    background: rgba(226, 184, 74, 0.1);
+    color: var(--gold-soft);
+    font-size: 0.65rem;
   }
 
   .play-shell .bj-actions {
     display: none;
     grid-template-columns: 1fr 1fr;
-    gap: 0.22rem;
-    order: 40;
-    flex: 0 0 auto;
+    gap: 0.2rem;
+    flex: 0 0 auto !important;
   }
 
   .play-shell .bj-play.is-live .bj-actions {
@@ -615,48 +888,16 @@
   }
 
   .play-shell .bj-act {
-    min-height: 40px;
-    font-size: 0.65rem;
+    min-height: 44px !important;
+    font-size: 0.68rem !important;
   }
 
-  .play-shell .bj-side-toggle {
-    order: 30;
-    flex: 0 0 auto;
-    min-height: 36px;
-    margin-top: 0 !important;
-    padding: 0.2rem 0.45rem;
-    font-size: 0.62rem;
-  }
-
-  .play-shell .bj-side-drawer {
-    order: 31;
-    max-height: 0;
-    overflow: hidden;
+  .play-shell .bj-btn-deal {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
     margin: 0 !important;
-  }
-
-  .play-shell .bj-side-drawer.is-open {
-    max-height: 6rem;
-    overflow: auto;
-  }
-
-  .play-shell .bj-field {
-    margin: 0 !important;
-  }
-
-  .play-shell .bj-label {
-    font-size: 0.55rem;
-    margin-bottom: 0.1rem;
-  }
-
-  .play-shell .bj-msg {
-    order: 85;
-    flex: 0 0 auto;
-    margin: 0 !important;
-    font-size: 0.68rem;
-    padding: 0.25rem 0.4rem;
-    max-height: 2.2rem;
-    overflow: hidden;
+    min-height: 48px !important;
+    height: 48px !important;
   }
 
   .play-shell .bj-play.is-live .bj-side-toggle,
@@ -666,12 +907,59 @@
   }
 
   .play-shell .bj-card {
-    width: 56px;
-    height: 80px;
+    width: 44px !important;
+    height: 64px !important;
+  }
+
+  .play-shell .bj-cards {
+    min-height: 64px !important;
   }
 
   .play-shell .bj-cards .bj-card + .bj-card {
-    margin-left: -30px;
+    margin-left: -22px !important;
+  }
+
+  .play-shell .bj-deck-stack {
+    width: 36px !important;
+    height: 52px !important;
+  }
+
+  .play-shell .bj-deck {
+    top: 0.4rem !important;
+    right: 0.4rem !important;
+    gap: 0.15rem !important;
+  }
+
+  .play-shell .bj-bets-strip {
+    top: 48% !important;
+    gap: 0.2rem !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 92%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .play-shell .bj-bet-chip {
+    padding: 0.12rem 0.35rem !important;
+    font-size: 0.48rem !important;
+    letter-spacing: 0.04em;
+  }
+
+  .play-shell .bj-hand.dealer {
+    top: 3% !important;
+  }
+
+  .play-shell .bj-hand.player {
+    bottom: 3% !important;
+  }
+
+  .play-shell .bj-hand-label {
+    font-size: 0.55rem !important;
+  }
+
+  .play-shell .bj-hand-total {
+    font-size: 0.72rem !important;
   }
 
   /* ── Slot ── */

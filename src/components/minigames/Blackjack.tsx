@@ -543,126 +543,136 @@ export function Blackjack() {
       <div className="bj-layout">
         {/* ── Control panel ── */}
         <aside className="bj-panel" aria-label="Controlli Blackjack">
-          <div className="bj-tabs" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              className={tab === 'manual' ? 'active' : ''}
-              aria-selected={tab === 'manual'}
-              onClick={() => setTab('manual')}
-            >
-              Manuale
-            </button>
-            <button
-              type="button"
-              role="tab"
-              className={tab === 'auto' ? 'active' : ''}
-              aria-selected={tab === 'auto'}
-              disabled={roundLive}
-              onClick={() => setTab('auto')}
-            >
-              Automatico
-            </button>
-          </div>
+          <div className="bj-panel-body">
+            <div className="bj-tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                className={tab === 'manual' ? 'active' : ''}
+                aria-selected={tab === 'manual'}
+                onClick={() => setTab('manual')}
+              >
+                Manuale
+              </button>
+              <button
+                type="button"
+                role="tab"
+                className={tab === 'auto' ? 'active' : ''}
+                aria-selected={tab === 'auto'}
+                disabled={roundLive}
+                onClick={() => setTab('auto')}
+              >
+                Automatico
+              </button>
+            </div>
 
-          {demoMode ? (
-            <p className="bj-demo-banner">Puntate sotto €0,01 attivano la modalità demo</p>
-          ) : null}
+            {demoMode ? (
+              <p className="bj-demo-banner">Puntate sotto €0,01 attivano la modalità demo</p>
+            ) : null}
 
-          <BetField
-            id="bj-main"
-            label="Puntata principale"
-            value={mainBet}
-            disabled={roundLive}
-            balance={balance}
-            onChange={setMainBet}
-          />
-
-          <button
-            type="button"
-            className="bj-side-toggle"
-            onClick={() => setSideOpen((v) => !v)}
-            aria-expanded={sideOpen}
-          >
-            {sideOpen ? 'Nascondi scommesse laterali' : 'Scommesse laterali'}
-          </button>
-
-          <div className={`bj-side-drawer ${sideOpen ? 'is-open' : ''}`}>
             <BetField
-              id="bj-pp"
-              label="Perfect Pairs"
-              value={ppBet}
+              id="bj-main"
+              label="Puntata principale"
+              value={mainBet}
               disabled={roundLive}
               balance={balance}
-              onChange={setPpBet}
+              onChange={setMainBet}
             />
-            <BetField
-              id="bj-213"
-              label="21+3"
-              value={bet213}
-              disabled={roundLive}
-              balance={balance}
-              onChange={setBet213}
-            />
-          </div>
 
-          <div className="bj-actions">
-            <button type="button" className="bj-act" disabled={!canHit || tab === 'auto'} onClick={() => void hit()}>
-              Carta
-              <kbd>H</kbd>
-            </button>
-            <button type="button" className="bj-act" disabled={!canStand || tab === 'auto'} onClick={() => void stand()}>
-              Stai
-              <kbd>S</kbd>
-            </button>
             <button
               type="button"
-              className="bj-act"
-              disabled={!canSplitHand || tab === 'auto'}
-              onClick={() => void split()}
+              className="bj-side-toggle"
+              onClick={() => setSideOpen((v) => !v)}
+              aria-expanded={sideOpen}
             >
-              Dividi
-              <kbd>P</kbd>
+              {sideOpen ? 'Nascondi scommesse laterali' : 'Scommesse laterali'}
             </button>
-            <button
-              type="button"
-              className="bj-act"
-              disabled={!canDouble || tab === 'auto'}
-              onClick={() => void doubleDown()}
-            >
-              Raddoppia
-              <kbd>D</kbd>
-            </button>
-          </div>
 
-          <button
-            type="button"
-            className="bj-btn-deal"
-            disabled={busy || (phase !== 'idle' && phase !== 'done')}
-            onClick={() => void deal()}
-          >
-            {phase === 'done' || phase === 'idle' ? 'Distribuisci' : dealLabel}
-          </button>
-
-          <div className={`bj-msg is-${msgKind}`} role="status">
-            {message}
-          </div>
-
-          <div className="bj-tools">
-            <label className="bj-anim-toggle">
-              <input
-                type="checkbox"
-                checked={animations}
-                onChange={(e) => setAnimations(e.target.checked)}
+            <div className={`bj-side-drawer ${sideOpen ? 'is-open' : ''}`}>
+              <div className="bj-side-drawer-head">
+                <strong>Scommesse laterali</strong>
+                <button type="button" className="bj-side-close" onClick={() => setSideOpen(false)}>
+                  Chiudi
+                </button>
+              </div>
+              <BetField
+                id="bj-pp"
+                label="Perfect Pairs"
+                value={ppBet}
+                disabled={roundLive}
+                balance={balance}
+                onChange={setPpBet}
               />
-              Animazioni
-            </label>
-            <button type="button" className="mg-btn ghost compact" onClick={() => setDemoMode((v) => !v)}>
-              {demoMode ? 'Demo ON' : 'Demo OFF'}
+              <BetField
+                id="bj-213"
+                label="21+3"
+                value={bet213}
+                disabled={roundLive}
+                balance={balance}
+                onChange={setBet213}
+              />
+            </div>
+
+            <div className={`bj-msg is-${msgKind}`} role="status">
+              {message}
+            </div>
+
+            <div className="bj-actions">
+              <button type="button" className="bj-act" disabled={!canHit || tab === 'auto'} onClick={() => void hit()}>
+                Carta
+                <kbd>H</kbd>
+              </button>
+              <button type="button" className="bj-act" disabled={!canStand || tab === 'auto'} onClick={() => void stand()}>
+                Stai
+                <kbd>S</kbd>
+              </button>
+              <button
+                type="button"
+                className="bj-act"
+                disabled={!canSplitHand || tab === 'auto'}
+                onClick={() => void split()}
+              >
+                Dividi
+                <kbd>P</kbd>
+              </button>
+              <button
+                type="button"
+                className="bj-act"
+                disabled={!canDouble || tab === 'auto'}
+                onClick={() => void doubleDown()}
+              >
+                Raddoppia
+                <kbd>D</kbd>
+              </button>
+            </div>
+          </div>
+
+          <div className="bj-panel-foot">
+            <button
+              type="button"
+              className="bj-btn-deal"
+              disabled={busy || (phase !== 'idle' && phase !== 'done')}
+              onClick={() => void deal()}
+            >
+              {phase === 'done' || phase === 'idle' ? 'Distribuisci' : dealLabel}
             </button>
-            <button type="button" className="mg-btn ghost compact" onClick={refill}>
-              Ricarica
-            </button>
+
+            <div className="bj-tools">
+              <label className="bj-anim-toggle">
+                <input
+                  type="checkbox"
+                  checked={animations}
+                  onChange={(e) => setAnimations(e.target.checked)}
+                />
+                Animazioni
+              </label>
+              <button type="button" className="mg-btn ghost compact" onClick={() => setDemoMode((v) => !v)}>
+                {demoMode ? 'Demo ON' : 'Demo OFF'}
+              </button>
+              <button type="button" className="mg-btn ghost compact" onClick={refill}>
+                Ricarica
+              </button>
+            </div>
           </div>
         </aside>
 

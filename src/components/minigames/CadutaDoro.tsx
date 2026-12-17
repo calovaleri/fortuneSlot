@@ -393,107 +393,133 @@ export function CadutaDoro() {
     setQueueLeft(0)
   }
 
+  const riskLabel = risk === 'low' ? 'Basso' : risk === 'medium' ? 'Medio' : 'Alto'
+
   return (
-    <MiniGameShell
-      meta={meta}
-      balance={balance}
-      bet={bet}
-      onBetChange={setBet}
-      demoMode={demoMode}
-      onToggleDemo={() => setDemoMode((v) => !v)}
-      onRefill={refill}
-      history={history}
-      controls={
-        <details className="mg-options-drawer">
-          <summary>Opzioni · {rows} righe · {risk === 'low' ? 'basso' : risk === 'medium' ? 'medio' : 'alto'} · ×{ballCount}</summary>
-          <div className="caduta-settings">
-            <div className="mg-risk-row">
-              <span>Rischio</span>
-              {(['low', 'medium', 'high'] as CadutaRisk[]).map((r) => (
+    <div className="caduta-play">
+      <MiniGameShell
+        meta={meta}
+        balance={balance}
+        bet={bet}
+        onBetChange={setBet}
+        demoMode={demoMode}
+        onToggleDemo={() => setDemoMode((v) => !v)}
+        onRefill={refill}
+        history={history}
+        controls={
+          <details className="mg-options-drawer caduta-options">
+            <summary>
+              <span className="caduta-opt-summary">
+                <em>{rows} righe</em>
+                <em>{riskLabel}</em>
+                <em>×{ballCount}</em>
+              </span>
+            </summary>
+            <div className="caduta-settings">
+              <div className="caduta-settings-head">
+                <strong>Opzioni</strong>
                 <button
-                  key={r}
                   type="button"
-                  className={`mg-chip ${risk === r ? 'active' : ''}`}
-                  disabled={dropping && queueLeft > 0}
-                  onClick={() => setRisk(r)}
-                >
-                  {r === 'low' ? 'Basso' : r === 'medium' ? 'Medio' : 'Alto'}
-                </button>
-              ))}
-            </div>
-            <div className="mg-risk-row">
-              <span>Righe</span>
-              {CADUTA_ROW_OPTIONS.map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  className={`mg-chip ${rows === r ? 'active' : ''}`}
-                  disabled={dropping}
-                  onClick={() => {
-                    setRows(r)
-                    setHitBucket(null)
+                  className="caduta-opt-close"
+                  onClick={(e) => {
+                    const details = (e.currentTarget as HTMLElement).closest('details')
+                    if (details) details.open = false
                   }}
                 >
-                  {r}
+                  Chiudi
                 </button>
-              ))}
-            </div>
-            <div className="mg-risk-row">
-              <span>Palle</span>
-              {CADUTA_BALL_OPTIONS.map((n) => (
+              </div>
+              <div className="mg-risk-row">
+                <span>Rischio</span>
+                {(['low', 'medium', 'high'] as CadutaRisk[]).map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    className={`mg-chip ${risk === r ? 'active' : ''}`}
+                    disabled={dropping && queueLeft > 0}
+                    onClick={() => setRisk(r)}
+                  >
+                    {r === 'low' ? 'Basso' : r === 'medium' ? 'Medio' : 'Alto'}
+                  </button>
+                ))}
+              </div>
+              <div className="mg-risk-row">
+                <span>Righe</span>
+                {CADUTA_ROW_OPTIONS.map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    className={`mg-chip ${rows === r ? 'active' : ''}`}
+                    disabled={dropping}
+                    onClick={() => {
+                      setRows(r)
+                      setHitBucket(null)
+                    }}
+                  >
+                    {r}
+                  </button>
+                ))}
+              </div>
+              <div className="mg-risk-row">
+                <span>Palle</span>
+                {CADUTA_BALL_OPTIONS.map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    className={`mg-chip ${ballCount === n ? 'active' : ''}`}
+                    onClick={() => setBallCount(n)}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+              <div className="mg-risk-row caduta-queue-row">
                 <button
-                  key={n}
                   type="button"
-                  className={`mg-chip ${ballCount === n ? 'active' : ''}`}
-                  onClick={() => setBallCount(n)}
+                  className="mg-chip"
+                  onClick={() => enqueueDrops(ballCount)}
                 >
-                  {n}
+                  {queueLeft > 0 ? `In coda ${queueLeft}` : `Lancia ×${ballCount}`}
                 </button>
-              ))}
+                {queueLeft > 0 || dropping ? (
+                  <button type="button" className="mg-chip" onClick={stopQueue}>
+                    Stop coda
+                  </button>
+                ) : null}
+              </div>
             </div>
-          </div>
-        </details>
-      }
-      actions={
-        <>
-          <button type="button" className="mg-btn primary xl" onClick={() => enqueueDrops(1)}>
+          </details>
+        }
+        actions={
+          <button type="button" className="mg-btn primary xl caduta-drop-btn" onClick={() => enqueueDrops(1)}>
             Lascia cadere
           </button>
-          <button type="button" className="mg-btn ghost" onClick={() => enqueueDrops(ballCount)}>
-            {queueLeft > 0 ? `In coda ${queueLeft}` : `Lancia ×${ballCount}`}
-          </button>
-          {queueLeft > 0 || dropping ? (
-            <button type="button" className="mg-btn ghost" onClick={stopQueue}>
-              Stop coda
-            </button>
-          ) : null}
-        </>
-      }
-    >
-      <div ref={stageRef} className="caduta-stage">
-        <div className="caduta-meta">
-          <span>
-            {rows} righe · rischio{' '}
-            {risk === 'low' ? 'basso' : risk === 'medium' ? 'medio' : 'alto'}
-          </span>
-          {queueLeft > 0 ? <span className="caduta-queue">{queueLeft} in coda</span> : null}
-        </div>
-        <canvas
-          ref={canvasRef}
-          className="caduta-canvas"
-          width={W}
-          height={H}
-          aria-label="Torre Caduta d’Oro"
-        />
-        {hitBucket != null ? (
-          <div
-            className="caduta-hit-tag"
-            style={{ color: bucketColor(hitBucket, buckets.length, buckets[hitBucket]) }}
-          >
-            ×{formatMult(buckets[hitBucket])}
+        }
+      >
+        <div ref={stageRef} className="caduta-stage">
+          <div className="caduta-meta">
+            <span>
+              {rows} RIGHE · RISCHIO {riskLabel.toUpperCase()}
+            </span>
+            {queueLeft > 0 ? <span className="caduta-queue">{queueLeft} in coda</span> : null}
           </div>
-        ) : null}
-      </div>
-    </MiniGameShell>
+          <canvas
+            ref={canvasRef}
+            className="caduta-canvas"
+            width={W}
+            height={H}
+            aria-label="Torre Caduta d’Oro"
+          />
+          {hitBucket != null ? (
+            <div
+              className="caduta-hit-tag"
+              style={{ color: bucketColor(hitBucket, buckets.length, buckets[hitBucket]) }}
+            >
+              ×{formatMult(buckets[hitBucket])}
+            </div>
+          ) : null}
+        </div>
+      </MiniGameShell>
+    </div>
   )
 }
