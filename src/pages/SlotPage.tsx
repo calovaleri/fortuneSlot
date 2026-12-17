@@ -39,9 +39,9 @@ export function SlotPage() {
         className="play-slot-stage"
         style={{
           backgroundImage: theme.backdrop,
-          backgroundAttachment: 'fixed',
+          backgroundAttachment: 'scroll',
           borderRadius: '0.75rem',
-          minHeight: 'min(88svh, 56rem)',
+          minHeight: 'min(72svh, 48rem)',
           padding: '0.35rem 0.15rem 0.75rem',
         }}
       >

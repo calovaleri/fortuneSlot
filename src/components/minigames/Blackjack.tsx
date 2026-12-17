@@ -524,7 +524,10 @@ export function Blackjack() {
   const dealLabel = phase === 'idle' || phase === 'done' ? 'Distribuisci' : '…'
 
   return (
-    <div className="mg-play bj-play" style={{ ['--mg-accent' as string]: meta.accent } as CSSProperties}>
+    <div
+      className={`mg-play bj-play${phase !== 'idle' && phase !== 'done' ? ' is-live' : ''}`}
+      style={{ ['--mg-accent' as string]: meta.accent } as CSSProperties}
+    >
       <header className="mg-play-top bj-top">
         <Link to="/mini-giochi" className="mg-back">
           ← Mini-Giochi

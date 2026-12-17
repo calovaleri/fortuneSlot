@@ -16,6 +16,8 @@
   animation: play-shell-enter 0.38s ease-out both;
 }
 
+/* Desktop keeps scroll if needed; mobile is locked in play-mobile.css */
+
 .play-shell.is-exiting {
   animation: play-shell-exit 0.22s ease-in both;
 }

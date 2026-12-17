@@ -113,7 +113,7 @@ export function WinOverlay({
   const isMega = tier === 'mega'
   const multiplier = getWinMultiplier(winAmount, betAmount)
   const skipConfetti = isLowSlotPerf()
-  const confettiCount = lite ? (isMega ? 30 : 18) : isMega ? 180 : 100
+  const confettiCount = lite ? Math.min(30, isMega ? 28 : 18) : isMega ? 180 : 100
 
   return (
     <AnimatePresence>

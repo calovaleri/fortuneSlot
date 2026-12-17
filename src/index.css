@@ -25,6 +25,17 @@ html.play-immersive body {
   overscroll-behavior-x: none;
 }
 
+@media (max-width: 768px) {
+  html.play-immersive,
+  html.play-immersive body,
+  html.play-immersive #root {
+    height: 100%;
+    max-height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
+
 html.scroll-lock,
 html.scroll-lock body {
   overflow: hidden;

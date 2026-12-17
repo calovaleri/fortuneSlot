@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { formatEuro } from '../../game/money'
 import { useCountUp } from '../toro/useCountUp'
 import './play-shell.css'
+import './play-mobile.css'
 
 type PlayShellProps = {
   title: string

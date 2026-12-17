@@ -2065,6 +2065,51 @@
   height: 20px;
 }
 
+/* Opzioni a scomparsa (Caduta): su desktop sempre aperte */
+.mg-options-drawer {
+  border: 1px solid rgba(226, 184, 74, 0.22);
+  border-radius: 0.5rem;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.mg-options-drawer > summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.mg-options-drawer > summary::-webkit-details-marker {
+  display: none;
+}
+
+.mg-options-drawer .caduta-settings {
+  padding: 0.4rem 0.65rem 0.65rem;
+}
+
+@media (min-width: 769px) {
+  .mg-options-drawer > summary {
+    display: none;
+  }
+
+  .mg-options-drawer {
+    border: none;
+    background: transparent;
+  }
+
+  .mg-options-drawer .caduta-settings {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0;
+  }
+}
+
 /* Ali mobile: gioco sopra, controlli sotto */
 @media (max-width: 1023px) {
   .ali-play {
