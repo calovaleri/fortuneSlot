@@ -287,17 +287,21 @@ export function LaStradaDelGallo() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, tab, passing, bust, gameOver, step, mult, autoTarget])
 
-  /** Traffico ambientale continuo sulle corsie visibili. */
+  /** Traffico ambientale solo sulle corsie DAVANTI alla gallina (non sulle superate). */
   useEffect(() => {
     let alive = true
     const spawn = () => {
       if (!alive || bust || gameOver) return
+      // Corsie bloccate: 0 .. step-2 (dietro la staccionata). Spawn solo da step in poi.
+      const firstOpen = Math.max(step, scrollIndex)
+      const lastOpen = Math.min(lanes - 1, scrollIndex + VISIBLE_LANES - 1)
+      if (firstOpen > lastOpen) return
       trafficId.current += 1
-      const lane = scrollIndex + Math.floor(Math.random() * Math.min(VISIBLE_LANES, lanes))
+      const lane = firstOpen + Math.floor(Math.random() * (lastOpen - firstOpen + 1))
       const id = trafficId.current
       setAmbient((list) =>
         [
-          ...list.slice(-4),
+          ...list.filter((v) => v.lane >= step).slice(-4),
           {
             lane,
             color: VEHICLE_COLORS[Math.floor(Math.random() * VEHICLE_COLORS.length)]!,
@@ -310,13 +314,15 @@ export function LaStradaDelGallo() {
         setAmbient((list) => list.filter((v) => v.id !== id))
       }, 2200)
     }
+    // Pulisci subito i veicoli già presenti sulle corsie appena bloccate
+    setAmbient((list) => list.filter((v) => v.lane >= step))
     const id = window.setInterval(spawn, 900)
     spawn()
     return () => {
       alive = false
       window.clearInterval(id)
     }
-  }, [scrollIndex, lanes, bust, gameOver])
+  }, [scrollIndex, lanes, bust, gameOver, step])
 
   const primaryLabel = !active
     ? 'Start Game'
@@ -421,35 +427,38 @@ export function LaStradaDelGallo() {
                   }}
                 >
                   {steps.map((m, i) => {
-                    // Gallina su lane index step-1; corsie con i < step sono superate/sicure.
-                    const cleared = step > i
+                    // Gallina su lane index step-1.
+                    // Staccionata sulla corsia lasciata (dietro): i < step-1; a fine percorso tutte e 10.
+                    const behind = step >= lanes ? i < lanes : i < Math.max(0, step - 1)
                     const standing = active && step > 0 && i === step - 1 && !bust
-                    const showFence = cleared
-                    const state = standing ? 'current' : cleared ? 'done' : 'upcoming'
+                    const cleared = behind || (step > i && !standing)
+                    const showFence = behind
+                    const laneBlocked = behind // nessun veicolo dietro la staccionata
+                    const state = standing ? 'current' : behind ? 'done' : 'upcoming'
                     return (
                       <div
                         key={`${difficulty}-${m}-${i}`}
-                        className={`cr-lane ${state}`}
+                        className={`cr-lane ${state}${laneBlocked ? ' is-blocked' : ''}`}
                         style={{ flex: `0 0 calc(100% / ${lanes})` }}
                       >
                         <div className="cr-lane-paint" />
-                        <Manhole mult={m} state={state} />
+                        <Manhole mult={m} state={cleared && !standing ? 'done' : state} />
                         <AnimatePresence>
                           {showFence ? (
                             <motion.div
                               key={`fence-${difficulty}-${i}`}
                               className="cr-fence-slot"
-                              initial={{ opacity: 0, y: 18, scaleY: 0.35 }}
+                              initial={{ opacity: 0, y: 22, scaleY: 0.3 }}
                               animate={{ opacity: 1, y: 0, scaleY: 1 }}
-                              exit={{ opacity: 0, scaleY: 0.4 }}
-                              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                              exit={{ opacity: 0, scaleY: 0.35 }}
+                              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                             >
                               <SafetyFence tone={i} />
                             </motion.div>
                           ) : null}
                         </AnimatePresence>
                         <AnimatePresence>
-                          {traffic && traffic.lane === i ? (
+                          {!laneBlocked && traffic && traffic.lane === i ? (
                             <motion.div
                               key={`pass-${traffic.id}`}
                               className="cr-vehicle is-threat"
@@ -463,23 +472,25 @@ export function LaStradaDelGallo() {
                             </motion.div>
                           ) : null}
                         </AnimatePresence>
-                        {ambient
-                          .filter((v) => v.lane === i && (!traffic || traffic.lane !== i))
-                          .map((v) => (
-                            <motion.div
-                              key={v.id}
-                              className="cr-vehicle is-ambient"
-                              initial={{ top: '-35%', opacity: 0.95, x: 0 }}
-                              animate={{ top: '115%', x: [0, 1.5, -1.5, 0] }}
-                              transition={{
-                                duration: 1.6 + (v.kind % 3) * 0.35,
-                                ease: 'linear',
-                              }}
-                            >
-                              <span className="cr-vehicle-trail" aria-hidden />
-                              <Vehicle color={v.color} kind={v.kind} />
-                            </motion.div>
-                          ))}
+                        {!laneBlocked
+                          ? ambient
+                              .filter((v) => v.lane === i && (!traffic || traffic.lane !== i))
+                              .map((v) => (
+                                <motion.div
+                                  key={v.id}
+                                  className="cr-vehicle is-ambient"
+                                  initial={{ top: '-35%', opacity: 0.95, x: 0 }}
+                                  animate={{ top: '115%', x: [0, 1.5, -1.5, 0] }}
+                                  transition={{
+                                    duration: 1.6 + (v.kind % 3) * 0.35,
+                                    ease: 'linear',
+                                  }}
+                                >
+                                  <span className="cr-vehicle-trail" aria-hidden />
+                                  <Vehicle color={v.color} kind={v.kind} />
+                                </motion.div>
+                              ))
+                          : null}
                       </div>
                     )
                   })}

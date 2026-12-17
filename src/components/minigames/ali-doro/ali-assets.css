@@ -166,6 +166,7 @@
 .ali-play .ali-sky-grad {
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: linear-gradient(
     180deg,
     #07121f 0%,
@@ -176,6 +177,9 @@
     #fda4af calc(86% + var(--ali-alt) * 6%),
     #86efac 100%
   );
+  /* Svani verso lo spazio oltre ~5–10x */
+  opacity: calc(1 - clamp(0, (var(--ali-alt) - 0.28) * 1.9, 1));
+  transition: opacity 0.35s ease;
 }
 
 .ali-sky-haze {
@@ -186,14 +190,105 @@
     rgba(255, 180, 120, 0.22),
     transparent 70%
   );
-  opacity: calc(1 - var(--ali-alt) * 0.55);
+  opacity: calc(1 - var(--ali-alt) * 0.85);
+}
+
+/* Spazio cosmico — emerge da ~5x in poi */
+.ali-space {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  /* Spazio visibile già da ~4–5x, pieno oltre ~15x */
+  opacity: calc(clamp(0, (var(--ali-alt) - 0.28) * 2.35, 1));
+  transform: translateY(calc((1 - var(--ali-alt)) * 6%));
+  will-change: opacity, transform;
+  pointer-events: none;
+  filter: saturate(1.15) brightness(1.05);
+}
+
+.ali-space-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ali-star-twinkle {
+  animation: ali-star-twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes ali-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Fascia atmosferica — picco intorno a 5–10x */
+.ali-atmo-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 18%;
+  height: 42%;
+  z-index: 2;
+  /* Picco fascia ~5–10x (alt ≈ 0.45–0.6) */
+  opacity: calc(clamp(0, var(--ali-alt) * 2.6, 1) * clamp(0, (0.92 - var(--ali-alt)) * 2.4, 1));
+  transform: translateY(calc(var(--ali-alt) * -12%));
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.ali-atmo-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .ali-clouds-layer {
   position: absolute;
   inset: 0;
-  opacity: calc(0.85 + var(--ali-alt) * 0.25);
-  z-index: 1;
+  /* Nuvole più presenti a quota media, poi svaniscono nello spazio */
+  opacity: calc(clamp(0, 0.5 + var(--ali-alt) * 1.1, 1) * clamp(0, (0.95 - var(--ali-alt)) * 1.8, 1));
+  transform: translateY(calc(var(--ali-alt) * -18%));
+  z-index: 3;
+  will-change: transform, opacity;
+}
+
+.ali-speed-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: calc(var(--ali-alt) * 0.55);
+}
+
+.ali-speed-lines span {
+  position: absolute;
+  left: calc(8% + var(--i) * 11%);
+  top: -10%;
+  width: 2px;
+  height: 18%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, transparent, rgba(253, 230, 138, 0.55), transparent);
+  animation: ali-speed-fall 0.85s linear infinite;
+  animation-delay: calc(var(--i) * -0.11s);
+}
+
+@keyframes ali-speed-fall {
+  from {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.8;
+  }
+  to {
+    transform: translateY(120vh);
+    opacity: 0;
+  }
 }
 
 .ali-cloud {
@@ -281,31 +376,28 @@
   will-change: transform, opacity;
 }
 
-/* Layer 1 lontano — scorre poco, scompare oltre ~10x (alt→1) */
+/* Montagne: scompaiono progressivamente verso le nuvole / spazio (~5x) */
 .ali-mtn.l1 {
-  transform: translateY(calc(var(--ali-alt) * 18%));
-  opacity: calc(1 - var(--ali-alt) * 1.15);
+  transform: translateY(calc(var(--ali-alt) * 28%));
+  opacity: calc(1 - var(--ali-alt) * 2.4);
 }
 
-/* Layer 2 medio */
 .ali-mtn.l2 {
-  transform: translateY(calc(var(--ali-alt) * 32%));
-  opacity: calc(1 - var(--ali-alt) * 1.05);
+  transform: translateY(calc(var(--ali-alt) * 42%));
+  opacity: calc(1 - var(--ali-alt) * 2.2);
 }
 
-/* Layer 3 vicino */
 .ali-mtn.l3 {
-  transform: translateY(calc(var(--ali-alt) * 48%));
-  opacity: calc(1 - var(--ali-alt) * 1.15);
+  transform: translateY(calc(var(--ali-alt) * 58%));
+  opacity: calc(1 - var(--ali-alt) * 2.5);
 }
 
-/* Layer 4 colline */
 .ali-mtn.l4 {
-  transform: translateY(calc(var(--ali-alt) * 62%));
-  opacity: calc(1 - var(--ali-alt) * 1.25);
+  transform: translateY(calc(var(--ali-alt) * 72%));
+  opacity: calc(1 - var(--ali-alt) * 2.8);
 }
 
-/* Prato: scompare per primo; neutralizza background legacy */
+/* Prato: scompare per primo (~2x); neutralizza background legacy */
 .ali-play .ali-meadow {
   position: absolute;
   left: 0;
@@ -313,11 +405,11 @@
   bottom: 0;
   height: 34%;
   background: none;
-  transform: translateY(calc(var(--ali-alt) * 78%));
-  opacity: calc(1 - var(--ali-alt) * 1.35);
+  transform: translateY(calc(var(--ali-alt) * 110%));
+  opacity: calc(1 - var(--ali-alt) * 4.2);
   will-change: transform, opacity;
   transition: none;
-  z-index: 3;
+  z-index: 5;
 }
 
 .ali-meadow-svg {

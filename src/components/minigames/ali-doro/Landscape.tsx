@@ -3,6 +3,7 @@
  * Parallasse via --ali-alt.
  */
 
+import { AtmosphereBand, CosmicSpace } from './SpaceLayer'
 import { SkyGradient, SoftClouds } from './SkyClouds'
 
 function Tree({ x, scale = 1 }: { x: number; scale?: number }) {
@@ -284,10 +285,17 @@ export function MeadowAndTrees() {
 export function AliLandscape() {
   return (
     <div className="ali-parallax" aria-hidden>
+      <CosmicSpace />
       <SkyGradient />
+      <AtmosphereBand />
       <SoftClouds />
       <LayeredMountains />
       <MeadowAndTrees />
+      <div className="ali-speed-lines" aria-hidden>
+        {Array.from({ length: 8 }, (_, i) => (
+          <span key={i} style={{ ['--i' as string]: i }} />
+        ))}
+      </div>
     </div>
   )
 }

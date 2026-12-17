@@ -94,9 +94,14 @@ export function AliDoro() {
     [],
   )
 
+  /** Quota 0→1 mappata sui band atmosfera (2x / 5x / 10x / 50x). */
   const altitude = useMemo(() => {
-    const t = Math.log10(Math.max(1, mult)) / Math.log10(12)
-    return Math.min(1, Math.max(0, t))
+    const m = Math.max(1, mult)
+    if (m < 2) return ((m - 1) / 1) * 0.18
+    if (m < 5) return 0.18 + ((m - 2) / 3) * 0.22
+    if (m < 10) return 0.4 + ((m - 5) / 5) * 0.2
+    if (m < 50) return 0.6 + ((m - 10) / 40) * 0.25
+    return Math.min(1, 0.85 + Math.log10(m / 50) * 0.12)
   }, [mult])
 
   const tip = points[points.length - 1] ?? chartPoint(0, 1)
@@ -234,7 +239,7 @@ export function AliDoro() {
       style={
         {
           ['--mg-accent' as string]: meta.accent,
-          ['--ali-alt' as string]: String(altitude),
+          ['--ali-alt' as string]: altitude.toFixed(4),
         } as CSSProperties
       }
     >
@@ -489,14 +494,15 @@ export function AliDoro() {
               animate={
                 flying || crashed
                   ? {
-                      left: `${Math.min(90, tip.x)}%`,
-                      top: `${Math.min(86, tip.y)}%`,
+                      /* Camera: aquila resta in zona comoda mentre il mondo scorre con --ali-alt */
+                      left: `${Math.min(78, Math.max(28, tip.x * 0.72 + 18))}%`,
+                      top: `${Math.min(58, Math.max(26, 52 - altitude * 22))}%`,
                       rotate: eagleTilt,
-                      scale: mult >= 10 ? 0.72 : mult >= 5 ? 0.85 : 1,
+                      scale: mult >= 50 ? 0.78 : mult >= 10 ? 0.88 : mult >= 5 ? 0.94 : 1,
                     }
                   : { left: '12%', top: '66%', rotate: 0, scale: 1 }
               }
-              transition={{ type: 'tween', duration: flying ? 0.06 : 0.4 }}
+              transition={{ type: 'tween', duration: flying ? 0.08 : 0.4 }}
             >
               <GoldenEagle flying={flying} altitude={altitude} />
             </motion.div>

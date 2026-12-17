@@ -413,17 +413,25 @@
   pointer-events: none;
 }
 
-/* Staccionata di sicurezza: dietro la gallina (verso il marciapiede / basso scena) */
+/* Staccionata di sicurezza: barriera orizzontale sulla corsia DIETRO la gallina */
 .cr-fence-slot {
   position: absolute;
-  left: 4%;
-  right: 4%;
-  top: 72%;
-  height: 20%;
-  z-index: 3;
+  left: 6%;
+  right: 6%;
+  top: 38%;
+  height: 24%;
+  z-index: 4;
   pointer-events: none;
-  transform-origin: center bottom;
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
+  transform-origin: center center;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+}
+
+.cr-lane.is-blocked {
+  filter: brightness(0.72) saturate(0.8);
+}
+
+.cr-lane.is-blocked .cr-lane-paint {
+  opacity: 0.35;
 }
 
 .cr-safety-fence {
