@@ -93,10 +93,16 @@
   }
 }
 
-/* Battito d'ali su sprite raster: lieve scaleY + bob (60fps, GPU) */
+/* Battito d'ali continuo su sprite raster (squash/stretch + tilt, GPU) */
 .ali-play .ali-eagle-svg.is-flying,
 .ali-play .ali-eagle-sprite.is-flying {
-  animation: ali-wing-flap 0.34s ease-in-out infinite;
+  animation: ali-wing-flap 0.36s ease-in-out infinite;
+  transform-origin: 50% 55%;
+  will-change: transform;
+}
+
+.ali-play .ali-eagle-sprite.is-flying .ali-eagle-img {
+  animation: ali-wing-pulse 0.36s ease-in-out infinite;
   transform-origin: center center;
   will-change: transform;
 }
@@ -110,10 +116,26 @@
 @keyframes ali-wing-flap {
   0%,
   100% {
-    transform: translateY(0) scaleY(1) rotate(0deg);
+    transform: translateY(0) scaleY(1) scaleX(1) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-3px) scaleY(1.1) scaleX(0.94) rotate(1.2deg);
   }
   50% {
-    transform: translateY(2px) scaleY(0.92) rotate(-1.5deg);
+    transform: translateY(4px) scaleY(0.84) scaleX(1.06) rotate(-2.2deg);
+  }
+  75% {
+    transform: translateY(-2px) scaleY(1.06) scaleX(0.96) rotate(0.6deg);
+  }
+}
+
+@keyframes ali-wing-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.08);
   }
 }
 
@@ -340,6 +362,7 @@
   .ali-cloud,
   .ali-play .ali-eagle-svg.is-flying,
   .ali-play .ali-eagle-sprite.is-flying,
+  .ali-play .ali-eagle-sprite.is-flying .ali-eagle-img,
   .ali-trail-ribbon,
   .ali-trail-spark,
   .ali-eagle-wrap.is-idle .ali-eagle-svg,

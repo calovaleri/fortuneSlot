@@ -359,6 +359,7 @@
   z-index: 1;
   display: flex;
   height: 100%;
+  /* 10 corsie totali, 6 visibili → track = 10/6 della strada */
   width: calc(100% * 10 / 6);
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
@@ -410,6 +411,32 @@
   inset: 0;
   background: linear-gradient(90deg, transparent 47%, rgba(255, 255, 255, 0.1) 50%, transparent 53%);
   pointer-events: none;
+}
+
+/* Staccionata di sicurezza: dietro la gallina (verso il marciapiede / basso scena) */
+.cr-fence-slot {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 72%;
+  height: 20%;
+  z-index: 3;
+  pointer-events: none;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
+}
+
+.cr-safety-fence {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cr-safety-fence-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 /* Tombini */

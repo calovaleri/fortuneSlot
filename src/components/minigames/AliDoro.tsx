@@ -36,9 +36,13 @@ function chipClass(m: number) {
   return 'cold'
 }
 
+/** Crescita esponenziale del moltiplicatore (solo velocità visuale; crash point invariati). */
+const ALI_GROWTH_RATE = 0.21 // era 0.42 → round ~2× più lunghi (−50% velocità)
+
 /** Curva Aviator: x lineare nel tempo, y convessa sul moltiplicatore. */
 function chartPoint(tSec: number, mult: number): Pt {
-  const x = Math.min(94, 3 + tSec * 3.8)
+  // x dimezzato insieme al growth rate così la curva non satura a destra
+  const x = Math.min(94, 3 + tSec * 1.9)
   const rise = Math.pow(Math.max(1, mult), 0.62) - 1
   const y = Math.max(5, 91 - Math.min(84, rise * 26))
   return { x, y }
@@ -176,19 +180,19 @@ export function AliDoro() {
     const tick = (now: number) => {
       if (cashedRef.current) return
       const t = (now - startRef.current) / 1000
-      // Crescita esponenziale realistica (Aviator-like)
-      const current = Number(Math.exp(t * 0.42).toFixed(2))
+      // Crescita esponenziale (−50% vs prima): stesso crash point, più tempo per cashout
+      const current = Number(Math.exp(t * ALI_GROWTH_RATE).toFixed(2))
       const pt = chartPoint(t, current)
       setMult(current)
       setElapsed(t)
       setPoints((pts) => {
         const next = [...pts, pt]
-        return next.length > 140 ? next.slice(next.length - 140) : next
+        return next.length > 220 ? next.slice(next.length - 220) : next
       })
 
       if (t >= nextBubbleAt.current && current < crashRef.current * 0.92) {
         spawnFakeCashout(current, pt)
-        nextBubbleAt.current = t + 0.7 + Math.random() * 1.4
+        nextBubbleAt.current = t + 1.2 + Math.random() * 2.2
       }
 
       if (autoRef.current.on && current >= autoRef.current.target) {

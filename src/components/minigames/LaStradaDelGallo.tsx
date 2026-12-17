@@ -14,7 +14,7 @@ import { formatEuro } from '../../game/money'
 import { useMiniGameBalance } from '../../hooks/useMiniGameBalance'
 import { CountUp } from './CountUp'
 import { screenShake } from './miniSounds'
-import { Chicken, Manhole, Vehicle, type VehicleKind } from './strada-del-gallo'
+import { Chicken, Manhole, SafetyFence, Vehicle, type VehicleKind } from './strada-del-gallo'
 import './strada-del-gallo/strada-assets.css'
 
 const VEHICLE_COLORS = ['#ef4444', '#3b82f6', '#eab308', '#22c55e', '#f97316', '#ffffff', '#a855f7']
@@ -416,21 +416,38 @@ export function LaStradaDelGallo() {
                 <div
                   className="cr-lanes-track"
                   style={{
-                    transform: `translateX(calc(${-(passing ? trackScroll : scrollIndex)} * (100% / ${VISIBLE_LANES})))`,
+                    // 1 step di scroll = 1 corsia (track larga lanes/VISIBLE_LANES della strada)
+                    transform: `translateX(calc(${-(passing ? trackScroll : scrollIndex)} * (100% / ${lanes})))`,
                   }}
                 >
                   {steps.map((m, i) => {
-                    const done = step > i
-                    const current = active && step === i && !bust
-                    const state = done ? 'done' : current ? 'current' : 'upcoming'
+                    // Gallina su lane index step-1; corsie con i < step sono superate/sicure.
+                    const cleared = step > i
+                    const standing = active && step > 0 && i === step - 1 && !bust
+                    const showFence = cleared
+                    const state = standing ? 'current' : cleared ? 'done' : 'upcoming'
                     return (
                       <div
                         key={`${difficulty}-${m}-${i}`}
                         className={`cr-lane ${state}`}
-                        style={{ flex: `0 0 calc(100% / ${VISIBLE_LANES})` }}
+                        style={{ flex: `0 0 calc(100% / ${lanes})` }}
                       >
                         <div className="cr-lane-paint" />
                         <Manhole mult={m} state={state} />
+                        <AnimatePresence>
+                          {showFence ? (
+                            <motion.div
+                              key={`fence-${difficulty}-${i}`}
+                              className="cr-fence-slot"
+                              initial={{ opacity: 0, y: 18, scaleY: 0.35 }}
+                              animate={{ opacity: 1, y: 0, scaleY: 1 }}
+                              exit={{ opacity: 0, scaleY: 0.4 }}
+                              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                            >
+                              <SafetyFence tone={i} />
+                            </motion.div>
+                          ) : null}
+                        </AnimatePresence>
                         <AnimatePresence>
                           {traffic && traffic.lane === i ? (
                             <motion.div

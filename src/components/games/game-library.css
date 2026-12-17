@@ -44,18 +44,6 @@
     font-size: 0.68rem;
   }
 
-  .game-rail-head h3 {
-    font-size: 0.72rem;
-  }
-
-  .game-rail-track {
-    gap: 0.85rem;
-  }
-
-  .game-rail-track .game-cover-card {
-    flex: 0 0 min(9.5rem, 42vw);
-  }
-
   .game-grid {
     gap: 1rem;
   }
@@ -194,34 +182,6 @@
 .game-tabs button.is-active {
   color: var(--gold-soft);
   border-bottom-color: var(--gold);
-}
-
-.game-rail {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.game-rail-head h3 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 0.85rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-
-.game-rail-track {
-  display: flex;
-  gap: 1rem;
-  overflow-x: auto;
-  padding-bottom: 0.25rem;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-}
-
-.game-rail-track .game-cover-card {
-  flex: 0 0 min(10.5rem, 68vw);
-  scroll-snap-align: start;
 }
 
 .game-grid {

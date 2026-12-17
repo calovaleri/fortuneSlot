@@ -4,7 +4,6 @@ import { createPortal } from 'react-dom'
 import {
   CATALOG_GAMES,
   filterCatalog,
-  getCatalogGame,
   type CatalogKind,
   type CatalogSort,
 } from '../../game/catalog'
@@ -26,7 +25,7 @@ type FilterState = {
 }
 
 export function GameLibrary({ defaultKind = 'all', title }: GameLibraryProps) {
-  const { favorites, recents, isFavorite, toggleFavorite } = useGameLibrary()
+  const { favorites, isFavorite, toggleFavorite } = useGameLibrary()
   const lockedKind = defaultKind === 'slot' || defaultKind === 'mini' ? defaultKind : null
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState<ViewTab>('all')
@@ -72,16 +71,6 @@ export function GameLibrary({ defaultKind = 'all', title }: GameLibraryProps) {
         a.localeCompare(b, 'it'),
       ),
     [scopedGames],
-  )
-
-  const recentGames = useMemo(
-    () =>
-      recents
-        .map((id) => getCatalogGame(id))
-        .filter((game): game is NonNullable<typeof game> => Boolean(game))
-        .filter((game) => (lockedKind ? game.kind === lockedKind : true))
-        .slice(0, 3),
-    [recents, lockedKind],
   )
 
   const filtered = useMemo(
@@ -247,26 +236,6 @@ export function GameLibrary({ defaultKind = 'all', title }: GameLibraryProps) {
           Preferiti{favorites.length ? ` · ${favorites.length}` : ''}
         </button>
       </div>
-
-      {recentGames.length > 0 ? (
-        <div className="game-rail">
-          <div className="game-rail-head">
-            <h3>Continua a giocare</h3>
-          </div>
-          <div className="game-rail-track">
-            {recentGames.map((game) =>
-              game ? (
-                <GameCoverCard
-                  key={`recent-${game.id}`}
-                  game={game}
-                  favorite={isFavorite(game.id)}
-                  onToggleFavorite={toggleFavorite}
-                />
-              ) : null,
-            )}
-          </div>
-        </div>
-      ) : null}
 
       {filtered.length === 0 ? (
         <div className="game-empty">
