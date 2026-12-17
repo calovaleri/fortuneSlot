@@ -29,9 +29,9 @@ html.play-immersive body {
   html.play-immersive,
   html.play-immersive body,
   html.play-immersive #root {
-    height: 100%;
-    max-height: 100dvh;
-    overflow: hidden;
+    height: 100% !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
     overscroll-behavior: none;
   }
 }

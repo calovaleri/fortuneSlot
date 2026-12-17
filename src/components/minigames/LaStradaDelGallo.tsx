@@ -358,10 +358,6 @@ export function LaStradaDelGallo() {
             ref={stageRef}
             className={`cr-stage ${flash ? 'is-flash' : ''} ${shake ? 'is-shake' : ''}`}
           >
-            <button type="button" className="cr-ui-chip" aria-label="Info">
-              ↗
-            </button>
-
             <div className="cr-world" aria-label="Strada del Gallo">
               {/* Aiuola */}
               <div className="cr-garden" aria-hidden>

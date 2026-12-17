@@ -1,4 +1,4 @@
-/* Mobile scroll + performance — Slot / Mini-Giochi listing & play */
+/* Mobile scroll + performance — listing pages scroll; play locked by play-mobile.css */
 
 html {
   -webkit-text-size-adjust: 100%;
@@ -16,7 +16,20 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
+/* Listing / lobby: vertical scroll must work; never lock body here */
 @media (max-width: 1023px) {
+  html:not(.play-immersive):not(.scroll-lock),
+  html:not(.play-immersive):not(.scroll-lock) body,
+  html:not(.play-immersive):not(.scroll-lock) #root {
+    height: auto !important;
+    max-height: none !important;
+    overflow-x: clip !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+
   body {
     background-attachment: scroll;
   }
@@ -31,6 +44,7 @@ body {
     overflow-x: clip;
     overflow-y: visible;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
   }
 
   /* Closed overlays must never steal touches */
@@ -78,35 +92,14 @@ body {
   }
 }
 
-/* Slot / play performance on phone + tablet */
+/* Slot / play performance on phone + tablet — do NOT unlock play-shell scroll */
 @media (max-width: 1023px) {
-  .play-shell {
-    overflow-x: clip;
-    overflow-y: visible;
-    height: auto;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
-    overscroll-behavior-y: auto;
-    animation: none;
-  }
-
   .play-shell.is-exiting {
     animation: none;
     opacity: 0.92;
   }
 
-  .play-shell-stage,
-  .mg-play-wrap,
-  .mg-play,
-  .mg-play-main,
-  .caduta-stage,
-  .caduta-canvas,
-  .cristallo-board,
-  .ali-stage,
-  .gallo-stage {
-    touch-action: pan-y;
-  }
-
+  .play-shell-bar,
   .play-shell .mg-play-side,
   .play-shell .cr-panel,
   .play-shell .action-row {

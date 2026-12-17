@@ -130,21 +130,6 @@
   }
 }
 
-.cr-ui-chip {
-  position: absolute;
-  top: 0.65rem;
-  right: 0.65rem;
-  z-index: 6;
-  width: 44px;
-  height: 44px;
-  border: none;
-  border-radius: 0.65rem;
-  background: linear-gradient(180deg, #7c3aed, #5b21b6);
-  color: #fff;
-  font-size: 1.1rem;
-  cursor: pointer;
-}
-
 /* Mondo: aiuola | marciapiede | strada */
 .cr-world {
   position: absolute;
@@ -1072,9 +1057,15 @@
 }
 
 @media (max-width: 719px) {
+  /* Solo fuori da PlayShell: in play-mobile.css lo stage è absolute inset 0 */
   .cr-play .cr-stage {
     min-height: 48vh;
     height: 48vh;
+  }
+
+  .play-shell .cr-play .cr-stage {
+    min-height: 0;
+    height: auto;
   }
 
   .cr-play .cr-chicken-svg,
