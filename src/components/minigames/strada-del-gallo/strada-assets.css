@@ -52,6 +52,11 @@
   min-height: 45vh;
 }
 
+.game-root .cr-stage-wrap,
+.play-shell .cr-play .cr-stage-wrap {
+  min-height: 0;
+}
+
 .cr-play .cr-stage {
   position: relative;
   width: 100%;
@@ -1073,9 +1078,10 @@
     height: 48vh;
   }
 
+  .game-root .cr-stage,
   .play-shell .cr-play .cr-stage {
-    min-height: 0;
-    height: auto;
+    min-height: 0 !important;
+    height: auto !important;
   }
 
   .cr-play .cr-chicken-svg,

@@ -377,7 +377,7 @@
     background-attachment: scroll !important;
   }
 
-  /* Generic game root */
+  /* Generic game root — slots stay flex; minigames with .game-root use grid in play-mini-mobile.css */
   .play-shell .mg-play,
   .play-shell .slot-shell,
   .play-shell .bj-play,
@@ -393,6 +393,19 @@
     gap: 0.3rem !important;
     width: 100%;
     padding: 0 !important;
+  }
+
+  .play-shell .mg-play.game-root,
+  .play-shell .bj-play.game-root,
+  .play-shell .ali-play.game-root,
+  .play-shell .cr-play.game-root {
+    display: grid !important;
+    grid-template-rows: 56px minmax(0, 1fr) auto !important;
+    flex-direction: unset !important;
+    flex: none !important;
+    gap: 0 !important;
+    height: var(--app-height, 100dvh) !important;
+    max-height: var(--app-height, 100dvh) !important;
   }
 
   /* Kill desktop/tablet min-heights that blow past the viewport */
@@ -686,11 +699,11 @@
     flex: 0 0 auto !important;
     flex-shrink: 0 !important;
     height: auto !important;
-    max-height: none !important;
+    max-height: 230px !important;
     gap: 0.18rem !important;
     padding: 0.22rem 0.35rem !important;
     position: relative;
-    overflow: visible !important;
+    overflow: hidden !important;
   }
 
   .play-shell .caduta-play .mg-bet-block {
@@ -1033,11 +1046,11 @@
     flex: 0 0 auto !important;
     flex-shrink: 0 !important;
     height: auto !important;
-    max-height: none !important;
+    max-height: 230px !important;
     gap: 0.18rem !important;
     padding: 0.22rem 0.35rem !important;
     position: relative;
-    overflow: visible !important;
+    overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
   }
@@ -1045,7 +1058,7 @@
   .play-shell .bj-panel-body {
     flex: 0 0 auto !important;
     min-height: 0 !important;
-    overflow: visible !important;
+    overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
     gap: 0.14rem;

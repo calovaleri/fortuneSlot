@@ -235,7 +235,7 @@ export function AliDoro() {
 
   return (
     <div
-      className={`mg-play ali-play${tab === 'auto' || autoEnabled ? ' is-tab-auto' : ''}`}
+      className={`mg-play ali-play game-root${tab === 'auto' || autoEnabled ? ' is-tab-auto' : ''}`}
       style={
         {
           ['--mg-accent' as string]: meta.accent,

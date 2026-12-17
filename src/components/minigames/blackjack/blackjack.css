@@ -366,6 +366,11 @@
   min-height: 45vh;
 }
 
+.game-root .bj-table-wrap,
+.play-shell .bj-table-wrap {
+  min-height: 0;
+}
+
 .bj-table {
   position: relative;
   width: 100%;
@@ -830,6 +835,12 @@
   .bj-table {
     min-height: 45vh;
     height: 45vh;
+  }
+
+  .game-root .bj-table,
+  .play-shell .bj-table {
+    min-height: 0;
+    height: auto;
   }
 
   .bj-card {

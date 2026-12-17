@@ -396,7 +396,7 @@ export function CadutaDoro() {
   const riskLabel = risk === 'low' ? 'Basso' : risk === 'medium' ? 'Medio' : 'Alto'
 
   return (
-    <div className="caduta-play">
+    <div className="caduta-play game-root-host">
       <MiniGameShell
         meta={meta}
         balance={balance}

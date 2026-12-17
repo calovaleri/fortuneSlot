@@ -336,7 +336,7 @@ export function LaStradaDelGallo() {
 
   return (
     <div
-      className={`mg-play cr-play${active ? ' is-live' : ''}`}
+      className={`mg-play cr-play game-root${active ? ' is-live' : ''}`}
       style={{ ['--mg-accent' as string]: meta.accent } as CSSProperties}
     >
       <header className="mg-play-top cr-top">

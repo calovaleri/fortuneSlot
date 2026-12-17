@@ -17,7 +17,7 @@ export type DeviceLayout = {
   orientationClass: 'is-portrait' | 'is-landscape'
 }
 
-const MOBILE_MAX = 767
+const MOBILE_MAX = 768
 const TABLET_MAX = 1023
 
 function readLayout(): DeviceLayout {

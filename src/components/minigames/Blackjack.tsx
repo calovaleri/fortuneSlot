@@ -525,7 +525,7 @@ export function Blackjack() {
 
   return (
     <div
-      className={`mg-play bj-play${phase !== 'idle' && phase !== 'done' ? ' is-live' : ''}`}
+      className={`mg-play bj-play game-root${phase !== 'idle' && phase !== 'done' ? ' is-live' : ''}`}
       style={{ ['--mg-accent' as string]: meta.accent } as CSSProperties}
     >
       <header className="mg-play-top bj-top">

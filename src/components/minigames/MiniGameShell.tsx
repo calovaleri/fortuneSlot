@@ -43,7 +43,7 @@ export function MiniGameShell({
 }: MiniGameShellProps) {
   return (
     <div
-      className="mg-play"
+      className="mg-play game-root"
       style={
         {
           ['--mg-accent' as string]: meta.accent,
